@@ -620,6 +620,7 @@ if (mentett) { document.getElementById("kod").value = mentett; profilBetolt(ment
 // a !vesz szabályaival végrehajtja. A coin csak a botnál vonódik le (dupla költés nem lehet); itt előre levonva mutatjuk.
 let AKT_KOD = null;
 const G = { ful: "kaja", fuggo: [], kovetkezo: 0, uzenet: "", hibas: false, ora: null };
+const TITKOS_TOJAS = "titkos tojás"; // easter egg (a fejléc tojása), lásd lent és a postalada.js-ben
 async function titkosit(obj, kod) {
   const kulcs = await crypto.subtle.importKey("raw", await sha256("chovy-kulcs|" + normalizal(kod)), "AES-GCM", false, ["encrypt"]);
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -677,9 +678,13 @@ function gondozasRajzol() {
       <div class="hatas">${vedd(a.hatas)}</div><div style="font-weight:700;color:var(--legendas)">${a.ar ?? "–"} coin</div>
       <button ${ok ? "disabled" : ""} onclick="gondozasKuld('${encodeURIComponent(a.nev)}')">${ok || (a.fajta === "kaja" ? "🍖 Megetetem" : "Megveszem")}</button></div>`;
   }).join("");
-  const fuggoLista = G.fuggo.map((f) => `<li>⏳ ${vedd(f.mit === "vitrin" ? "Vitrinhely" : f.mit)} <span style="color:var(--halvany)">(−${arOf(f.mit)} coin)</span>
+  const fuggoLista = G.fuggo.map((f) => f.mit === TITKOS_TOJAS
+    ? `<li>⏳ 🥚 Titkos tojás <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
+    : `<li>⏳ ${vedd(f.mit === "vitrin" ? "Vitrinhely" : f.mit)} <span style="color:var(--halvany)">(−${arOf(f.mit)} coin)</span>
       <span class="ido">${idoSzoveg(f.erkezett)}</span><button onclick="gondozasVissza('${f.id}')">Visszavonás</button></li>`).join("");
-  const regiek = (p.gondozas ?? []).map((g) => `<li>${g.siker ? "✅" : "❌"} ${vedd(g.mit === "vitrin" ? "Vitrinhely" : g.mit)}
+  const regiek = (p.gondozas ?? []).map((g) => g.mit === TITKOS_TOJAS
+    ? `<li>${g.siker ? "✅" : "❌"} <span style="color:var(--epikus)">${vedd(g.szoveg)}</span><span class="ido">${idoSzoveg(g.erkezett)}</span></li>`
+    : `<li>${g.siker ? "✅" : "❌"} ${vedd(g.mit === "vitrin" ? "Vitrinhely" : g.mit)}
       <span style="color:var(--halvany)">${vedd(g.szoveg)}</span><span class="ido">${idoSzoveg(g.erkezett)}</span></li>`).join("");
   const ful = (k, felirat) => `<button class="ful ${G.ful === k ? "aktiv" : ""}" onclick="G.ful='${k}';gondozasRajzol()">${felirat}</button>`;
   doboz.innerHTML = `
@@ -727,6 +732,30 @@ async function gondozasVissza(id) {
   }
   gondozasFrissit();
 }
+
+// --- Easter egg: a fejléc tojására belépve 22-szer kattintva egyszer egy véletlen, még nem látott epikus faj kerül az
+// albumba (a postaládán át, mint a gondozás; a bot postalada.js titkosTojas). Kijelentkezve semmi sem történik.
+let tojasKatt = 0, tojasKuldve = false;
+document.querySelector(".hos-tojas").addEventListener("click", async (ev) => {
+  if (!AKT_KOD || !PROFIL || PROFIL.titkosTojas || tojasKuldve || !POSTALADA_URL) return;
+  const tojas = ev.currentTarget;
+  if (++tojasKatt < 22) return;
+  tojasKuldve = true;
+  const id = hex(crypto.getRandomValues(new Uint8Array(8)));
+  try {
+    const v = await fetch(`${POSTALADA_URL}/keres`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hash: await hashel(AKT_KOD), id, tojas: true, uzenet: await titkosit({ mit: TITKOS_TOJAS, ido: most() }, AKT_KOD),
+        torlo: hex(await sha256(await torloTitok(AKT_KOD, id))) }) });
+    if (!v.ok) return; // már beküldte (vagy hiba): csendben marad
+  } catch { tojasKuldve = false; tojasKatt = 0; return; }
+  tojas.animate([{ transform: "rotate(0)" }, { transform: "rotate(-14deg)" }, { transform: "rotate(14deg)" }, { transform: "rotate(-8deg)" },
+                 { transform: "rotate(0)", filter: "drop-shadow(0 0 40px var(--epikus)) brightness(1.6)" }, { transform: "none" }],
+                { duration: 1200, easing: "ease-in-out" });
+  const felirat = document.getElementById("valto-nev");
+  setTimeout(() => { felirat.textContent = "🥚 Valami kikelt!"; }, 900);
+  [G.uzenet, G.hibas] = ["🥚 Valami kikelt a tojásból! Egy titkos epikus faj hamarosan az albumodba kerül.", false];
+  gondozasFrissit();
+});
 </script>
 </body>
 </html>
