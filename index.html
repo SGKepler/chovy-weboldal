@@ -297,7 +297,7 @@
     <div><h2 style="margin:0">Discordon is játszhatsz 💬</h2>
       <p>Stream nélkül is: leltár, piac, csere, ranglista és napi jutalom. Csak kösd össze a fiókod:
          Discordon <code>/osszekot</code>, utána a stream chatbe <code>!osszekot &lt;kód&gt;</code>.</p></div>
-    <a class="gomb" href="#">Csatlakozom</a>
+    <a class="gomb" href="https://discord.gg/tW82aYTGXk" target="_blank" rel="noopener">Csatlakozom</a>
   </div>
   <table style="margin-top:18px">
     <tr><td><code>/napi</code></td><td>Napi coin és egy tárgy.</td></tr>
@@ -693,7 +693,7 @@ function gondozasRajzol() {
     <p class="gondozas-info">Óránként egyszer gondozhatod a Chovydat. Stream alatt kb. egy percen belül megkapja, egyébként
       a bot következő indulásakor; az eredmény a következő weboldal-frissítés után látszik itt. Ha közben elköltöd a coint, a kérés elmarad.</p>`;
   clearTimeout(G.ora);
-  if (varni) G.ora = setTimeout(gondozasRajzol, 30000); // a visszaszámláló frissüljön
+  if (varni || G.fuggo.length) G.ora = setTimeout(gondozasFrissit, 30000); // a visszaszámláló és a függők frissüljenek
 }
 
 async function gondozasKuld(nevKodolt) {
