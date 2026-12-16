@@ -169,6 +169,27 @@
   .album-sor { display: grid; grid-template-columns: 120px 1fr 60px; gap: 10px; align-items: center; font-size: 14px; margin: 6px 0; }
   .sav { height: 10px; background: #221d33; border-radius: 99px; overflow: hidden; } .sav i { display: block; height: 100%; }
   @media (max-width: 800px) { .profil { grid-template-columns: 1fr; } }
+  .gondozas { margin-top: 18px; }
+  .gondozas-fej { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 14px; }
+  .gondozas-fej h3 { margin: 0; }
+  .gondozas-fej .egyenleg { margin-left: auto; color: var(--halvany); font-size: 14px; }
+  .gondozas-fej .egyenleg b { color: var(--legendas); font-size: 17px; }
+  .gondozas .fulek { margin-bottom: 0; }
+  .aruk { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .aru { background: #221d33; border-radius: 12px; padding: 12px; text-align: center; display: flex; flex-direction: column; gap: 4px; }
+  .aru img { width: 72px; height: 72px; object-fit: contain; margin: 0 auto; }
+  .aru .aru-ikon { font-size: 48px; line-height: 72px; }
+  .aru .nev { font-weight: 700; font-size: 14px; }
+  .aru .hatas { color: var(--halvany); font-size: 12px; min-height: 2.4em; }
+  .aru button { margin-top: auto; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 13px;
+    background: var(--lila); color: #fff; padding: 8px 10px; border-radius: 9px; }
+  .aru button:disabled { background: var(--vonal); color: var(--halvany); cursor: default; }
+  .gondozas-info { color: var(--halvany); font-size: 13px; margin: 12px 0 0; }
+  .gondozas-uzenet { min-height: 1.3em; margin: 10px 0 0; font-size: 14px; }
+  .gondozas-lista { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; }
+  .gondozas-lista li { padding: 7px 10px; background: #221d33; border-radius: 9px; margin-bottom: 6px; display: flex; gap: 10px; align-items: center; }
+  .gondozas-lista li .ido { margin-left: auto; color: var(--halvany); font-size: 12px; }
+  .gondozas-lista button { border: 1px solid var(--vonal); background: none; color: var(--szoveg); border-radius: 8px; cursor: pointer; font: inherit; font-size: 12px; padding: 3px 8px; }
   footer { padding: 30px 0 50px; color: var(--halvany); font-size: 14px; text-align: center; }
 
   @media (max-width: 800px) {
@@ -332,7 +353,9 @@ const KATALOGUS = { faj: {}, targy: {} };
 for (const r in ALLATOK) KATALOGUS.faj[r] = ALLATOK[r].split(",").map((x) => { const [n, k] = x.split("|"); return n === "?" ? [null, null] : [n, k + ".png"]; });
 for (const r in TARGYAK) KATALOGUS.targy[r] = TARGYAK[r].split("|").map((n) => (n === "?" ? [null, null] : [n, n + ".png"]));
 // A képek helye; a feltöltéskor (weboldal.js) a képútvonalak a kepek/ mappára cserélődnek
-const KEP_UT = { faj: "kepek/allatok/", targy: "kepek/targyak/" };
+const KEP_UT = { faj: "kepek/allatok/", targy: "kepek/targyak/", kaja: "kepek/food/", erosito: "kepek/erosito/" };
+// A postaláda (Cloudflare Worker) címe; üresen a Gondozás doboz nem látszik. Leírás: docs/superpowers/specs/2026-12-16-postalada-design.md
+const POSTALADA_URL = "https://chovy-postalada.postalada.workers.dev";
 const vedd = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 // Egy kártya HTML-je. A megvan/nincs állapot data-allapot-ban jön, osztályként a galeriaFrissit teszi fel,
@@ -547,6 +570,10 @@ function profilRajzol(p) {
     </div>
 `;
   PROFIL = p;
+  if (POSTALADA_URL) {
+    document.getElementById("profil-tartalom").insertAdjacentHTML("beforeend", '<div id="gondozas" class="kartya gondozas"></div>');
+    gondozasFrissit();
+  }
   // belépve: nem kell a belépő doboz, a fő gyűjtemény átvált a saját gyűjteményre
   document.querySelector(".profil-belepo").classList.add("rejtve");
   document.getElementById("profil").hidden = false;
@@ -565,6 +592,7 @@ async function profilBetolt(kod) {
   try {
     const v = await fetch(`profil/${await hashel(kod)}.json`, { cache: "no-store" });
     if (!v.ok) throw 0;
+    AKT_KOD = kod;
     profilRajzol(await kibont(await v.json(), kod));
     localStorage.setItem("chovyKod", kod); // ezen a gépen megjegyzi
   } catch {
@@ -573,6 +601,7 @@ async function profilBetolt(kod) {
   }
 }
 function kilep() {
+  AKT_KOD = null;
   localStorage.removeItem("chovyKod");
   PROFIL = null;
   document.querySelector(".profil-belepo").classList.remove("rejtve");
@@ -586,6 +615,118 @@ function kilep() {
 document.getElementById("kod-urlap").onsubmit = (e) => { e.preventDefault(); profilBetolt(document.getElementById("kod").value); };
 const mentett = localStorage.getItem("chovyKod");
 if (mentett) { document.getElementById("kod").value = mentett; profilBetolt(mentett); }
+// --- 🍖 Gondozás (postaláda): stream nélkül is lehet coinból kaját, erősítőt, vitrinhelyet venni. A kérést a kódból
+// képzett kulccsal titkosítjuk (mint a profilt), a postaláda csak tárolja; a bot a következő percben/indításkor
+// a !vesz szabályaival végrehajtja. A coin csak a botnál vonódik le (dupla költés nem lehet); itt előre levonva mutatjuk.
+let AKT_KOD = null;
+const G = { ful: "kaja", fuggo: [], kovetkezo: 0, uzenet: "", hibas: false, ora: null };
+async function titkosit(obj, kod) {
+  const kulcs = await crypto.subtle.importKey("raw", await sha256("chovy-kulcs|" + normalizal(kod)), "AES-GCM", false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const adat = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, kulcs, new TextEncoder().encode(JSON.stringify(obj))));
+  const b64 = (b) => btoa(String.fromCharCode(...b));
+  return { v: 1, iv: b64(iv), adat: b64(adat) };
+}
+const torloTitok = async (kod, id) => hex(await sha256(`chovy-torlo|${normalizal(kod)}|${id}`));
+const most = () => Math.floor(Date.now() / 1000);
+const arOf = (mit) => (mit === "vitrin" ? PROFIL.vitrin?.ar ?? 0 : PROFIL.bolt?.find((a) => a.nev === mit)?.ar ?? 0);
+const idoSzoveg = (mp) => new Date(mp * 1000).toLocaleString("hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
+async function gondozasFrissit() {
+  if (!POSTALADA_URL || !PROFIL || !AKT_KOD) return;
+  try {
+    const v = await fetch(`${POSTALADA_URL}/fuggo?hash=${await hashel(AKT_KOD)}`, { cache: "no-store" });
+    const d = await v.json();
+    G.kovetkezo = d.kovetkezo ?? 0;
+    G.fuggo = [];
+    for (const f of d.fuggo ?? []) {
+      try { G.fuggo.push({ id: f.id, erkezett: f.erkezett, mit: (await kibont(f.uzenet, AKT_KOD)).mit }); } catch {}
+    }
+  } catch {
+    [G.uzenet, G.hibas] = ["A postaláda most nem érhető el, próbáld később.", true];
+  }
+  gondozasRajzol();
+}
+
+function gondozasRajzol() {
+  const doboz = document.getElementById("gondozas");
+  if (!doboz || !PROFIL) return;
+  const p = PROFIL;
+  const fuggoAr = G.fuggo.reduce((s, f) => s + arOf(f.mit), 0);
+  const coin = p.coin - fuggoAr;
+  const varni = Math.max(0, G.kovetkezo - most());
+  const vanChovy = Boolean(p.allat?.faj);
+  const fuggoErosito = G.fuggo.some((f) => p.bolt?.find((a) => a.nev === f.mit)?.fajta === "erosito");
+  const fuggoVitrin = G.fuggo.some((f) => f.mit === "vitrin");
+  const miert = (aru) => {
+    if (varni) return `⏳ ${Math.ceil(varni / 60)} perc`;
+    if (aru.fajta !== "vitrin" && !vanChovy) return "Kikelt Chovy kell";
+    if (aru.fajta === "erosito" && (p.erosito || fuggoErosito)) return "Már van erősítőd";
+    if (aru.fajta === "vitrin" && (aru.ar === null || fuggoVitrin)) return aru.ar === null ? "A vitrined teli" : "Már kérted";
+    if (coin < aru.ar) return "Kevés a coin";
+    return "";
+  };
+  const aruk = G.ful === "vitrin"
+    ? [{ nev: "vitrin", fajta: "vitrin", ar: p.vitrin?.ar ?? null, hatas: `+1 vitrinhely (most ${p.vitrin?.hely ?? 1})` }]
+    : (p.bolt ?? []).filter((a) => a.fajta === G.ful);
+  const kartyak = aruk.map((a) => {
+    const ok = miert(a);
+    const kep = a.fajta === "vitrin" ? '<div class="aru-ikon">🏆</div>'
+      : `<img src="${KEP_UT[a.fajta]}${encodeURIComponent(a.nev)}.png" alt="" onerror="this.style.visibility='hidden'">`;
+    return `<div class="aru">${kep}<div class="nev">${vedd(a.fajta === "vitrin" ? "Vitrinhely" : a.nev)}</div>
+      <div class="hatas">${vedd(a.hatas)}</div><div style="font-weight:700;color:var(--legendas)">${a.ar ?? "–"} coin</div>
+      <button ${ok ? "disabled" : ""} onclick="gondozasKuld('${encodeURIComponent(a.nev)}')">${ok || (a.fajta === "kaja" ? "🍖 Megetetem" : "Megveszem")}</button></div>`;
+  }).join("");
+  const fuggoLista = G.fuggo.map((f) => `<li>⏳ ${vedd(f.mit === "vitrin" ? "Vitrinhely" : f.mit)} <span style="color:var(--halvany)">(−${arOf(f.mit)} coin)</span>
+      <span class="ido">${idoSzoveg(f.erkezett)}</span><button onclick="gondozasVissza('${f.id}')">Visszavonás</button></li>`).join("");
+  const regiek = (p.gondozas ?? []).map((g) => `<li>${g.siker ? "✅" : "❌"} ${vedd(g.mit === "vitrin" ? "Vitrinhely" : g.mit)}
+      <span style="color:var(--halvany)">${vedd(g.szoveg)}</span><span class="ido">${idoSzoveg(g.erkezett)}</span></li>`).join("");
+  const ful = (k, felirat) => `<button class="ful ${G.ful === k ? "aktiv" : ""}" onclick="G.ful='${k}';gondozasRajzol()">${felirat}</button>`;
+  doboz.innerHTML = `
+    <div class="gondozas-fej"><h3>🍖 Gondozás</h3>
+      <div class="fulek">${ful("kaja", "🍖 Kaja")}${ful("erosito", "⚡ Erősítő")}${ful("vitrin", "🏆 Vitrin")}</div>
+      <div class="egyenleg">Elkölthető: <b>${coin}</b> coin${fuggoAr ? ` <span>(${fuggoAr} függőben)</span>` : ""}</div></div>
+    <div class="aruk">${kartyak}</div>
+    <p class="gondozas-uzenet" style="color:${G.hibas ? "var(--ultra)" : "var(--zold, #4ade80)"}">${vedd(G.uzenet)}</p>
+    ${fuggoLista ? `<h3 style="margin-top:14px">Függőben</h3><ul class="gondozas-lista">${fuggoLista}</ul>` : ""}
+    ${regiek ? `<h3 style="margin-top:14px">Legutóbbi gondozások</h3><ul class="gondozas-lista">${regiek}</ul>` : ""}
+    <p class="gondozas-info">Óránként egyszer gondozhatod a Chovydat. Stream alatt kb. egy percen belül megkapja, egyébként
+      a bot következő indulásakor; az eredmény a következő weboldal-frissítés után látszik itt. Ha közben elköltöd a coint, a kérés elmarad.</p>`;
+  clearTimeout(G.ora);
+  if (varni) G.ora = setTimeout(gondozasRajzol, 30000); // a visszaszámláló frissüljön
+}
+
+async function gondozasKuld(nevKodolt) {
+  const mit = decodeURIComponent(nevKodolt);
+  if (!AKT_KOD || !PROFIL) return;
+  const id = hex(crypto.getRandomValues(new Uint8Array(8)));
+  try {
+    const v = await fetch(`${POSTALADA_URL}/keres`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hash: await hashel(AKT_KOD), id, uzenet: await titkosit({ mit, ido: most() }, AKT_KOD),
+        torlo: hex(await sha256(await torloTitok(AKT_KOD, id))) }) });
+    const d = await v.json();
+    if (v.ok) [G.uzenet, G.hibas] = ["Elküldve! ⏳ A bot hamarosan teljesíti.", false];
+    else if (d.hiba === "korlat") [G.uzenet, G.hibas] = ["Óránként csak egyszer gondozhatod.", true];
+    else if (d.hiba === "tele") [G.uzenet, G.hibas] = ["Túl sok függő kérésed van, várd meg, míg a bot feldolgozza.", true];
+    else if (d.hiba === "nincs-profil") [G.uzenet, G.hibas] = ["A kódod még nincs fent a weboldalon (a következő frissítés után lesz).", true];
+    else [G.uzenet, G.hibas] = ["Nem sikerült elküldeni.", true];
+  } catch {
+    [G.uzenet, G.hibas] = ["A postaláda most nem érhető el, próbáld később.", true];
+  }
+  gondozasFrissit();
+}
+
+async function gondozasVissza(id) {
+  try {
+    const v = await fetch(`${POSTALADA_URL}/visszavon`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hash: await hashel(AKT_KOD), id, titok: await torloTitok(AKT_KOD, id) }) });
+    const d = await v.json();
+    [G.uzenet, G.hibas] = d.ok ? ["Visszavonva.", false] : ["Már nem vonható vissza (a bot feldolgozta).", true];
+  } catch {
+    [G.uzenet, G.hibas] = ["A postaláda most nem érhető el.", true];
+  }
+  gondozasFrissit();
+}
 </script>
 </body>
 </html>
