@@ -401,7 +401,7 @@
     <div><h3>💬 Discord</h3>
   <table>
     <tr><td><code>/napi</code></td><td>Napi coin és egy tárgy (a weboldalon belépve a 🎁 gombbal is, naponta egyszer).</td></tr>
-    <tr><td><code>/expedicio</code></td><td>4, 6 vagy 8 órás expedícióra küldöd a Chovydat, zsákmánnyal jön vissza. Ezen az oldalon is indítható, stream nélkül.</td></tr>
+    <tr><td><code>/expedicio</code></td><td>4, 6 vagy 8 órás expedícióra küldöd a Chovydat, zsákmánnyal jön vissza. Naponta egy (hazahívás után aznap újra). Ezen az oldalon is indítható, stream nélkül.</td></tr>
     <tr><td><code>/haza</code></td><td>Hazahívod az expedícióról (zsákmány nélkül).</td></tr>
     <tr><td><code>/leltar</code></td><td>A Chovyd, a coinod és a tárgyaid (csak te látod).</td></tr>
     <tr><td><code>/album [ritkaság]</code></td><td>A gyűjteményed, ritkaságonként is (csak te látod).</td></tr>
@@ -1113,7 +1113,8 @@ function expedicioRajzol() {
   const doboz = document.getElementById("expedicio");
   if (!doboz || !PROFIL) return;
   const a = expedicioAllapot();
-  doboz.classList.toggle("exp-hiv", Boolean(PROFIL.allat?.faj) && a.tip === "itthon"); // itthon: lüktet, hívogat
+  const maraVolt = PROFIL.expNap === maiNap(); // naponta egy expedíció (Budapest szerint éjfélkor vált)
+  doboz.classList.toggle("exp-hiv", Boolean(PROFIL.allat?.faj) && a.tip === "itthon" && !maraVolt); // itthon: lüktet, hívogat
   let tartalom;
   if (!PROFIL.allat?.faj) tartalom = '<p class="exp-allapot">Expedícióra csak kikelt Chovy mehet.</p>';
   else if (a.tip === "haza") tartalom = '<p class="exp-allapot">🏠 Hazahívás elküldve, a bot hamarosan feldolgozza.</p>';
@@ -1124,11 +1125,13 @@ function expedicioRajzol() {
       <button class="exp-haza" onclick="expedicioHaza()">🏠 Hazahívás (zsákmány nélkül)</button>`;
   } else if (a.tip === "uton") {
     tartalom = '<p class="exp-allapot">🎒 Hazaért! A zsákmányt a bot következő indulásakor kapod (stream alatt egy percen belül).</p>';
+  } else if (maraVolt) {
+    tartalom = '<p class="exp-allapot">✅ Mára megvolt az expedíció. Éjfél után újra elküldheted.</p>';
   } else {
     tartalom = `<div class="exp-gombok">${[4, 6, 8].map((o) => `<button onclick="expedicioIndit(${o})"><b>🧭 ${o} óra</b><span>${EXP_ORAK[o]}</span></button>`).join("")}</div>`;
   }
   doboz.innerHTML = `<div class="gondozas-fej"><h3><span class="exp-iranytu">🧭</span> Expedíció</h3><span class="exp-uj">ÚJ</span></div>${tartalom}
-    <p class="gondozas-info">Az idő a küldéstől számít, stream nélkül is. Úton a Chovyd nem kalandozhat, nem párbajozhat, nem simogatható
+    <p class="gondozas-info">Naponta egy expedíció. Az idő a küldéstől számít, stream nélkül is. Úton a Chovyd nem kalandozhat, nem párbajozhat, nem simogatható
       és nem szállhat be raidbe. Hazahívhatod itt, a chatben (<code>!haza</code>) vagy Discordon (<code>/haza</code>), de akkor nincs zsákmány.
       Nem számít bele az óránkénti gondozásba.</p>`;
 }
