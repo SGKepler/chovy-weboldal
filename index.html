@@ -223,6 +223,8 @@
   .gondozas-lista { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; }
   .gondozas-lista li { padding: 7px 10px; background: #221d33; border-radius: 9px; margin-bottom: 6px; display: flex; gap: 10px; align-items: center; }
   .gondozas-lista li .ido { margin-left: auto; color: var(--halvany); font-size: 12px; }
+  .regi-tobbi summary { cursor: pointer; color: var(--halvany); font-size: 13px; padding: 4px 2px; user-select: none; }
+  .regi-tobbi summary:hover { color: var(--szoveg); }
   .gondozas-lista button { border: 1px solid var(--vonal); background: none; color: var(--szoveg); border-radius: 8px; cursor: pointer; font: inherit; font-size: 12px; padding: 3px 8px; }
   footer { padding: 30px 0 50px; color: var(--halvany); font-size: 14px; text-align: center; }
 
@@ -692,7 +694,8 @@ if (mentett) { document.getElementById("kod").value = mentett; profilBetolt(ment
 // képzett kulccsal titkosítjuk (mint a profilt), a postaláda csak tárolja; a bot a következő percben/indításkor
 // a !vesz szabályaival végrehajtja. A coin csak a botnál vonódik le (dupla költés nem lehet); itt előre levonva mutatjuk.
 let AKT_KOD = null;
-const G = { ful: "kaja", fuggo: [], kovetkezo: 0, uzenet: "", hibas: false, ora: null };
+const G = { ful: "kaja", fuggo: [], kovetkezo: 0, uzenet: "", hibas: false, ora: null, regiNyitva: false };
+const REGI_LATSZIK = 2; // ennyi legutóbbi gondozás látszik lenyitás nélkül
 const TITKOS_TOJAS = "titkos tojás"; // easter egg (a fejléc tojása), lásd lent és a postalada.js-ben
 async function titkosit(obj, kod) {
   const kulcs = await crypto.subtle.importKey("raw", await sha256("chovy-kulcs|" + normalizal(kod)), "AES-GCM", false, ["encrypt"]);
@@ -756,10 +759,16 @@ function gondozasRajzol() {
     : EXP_MIT.test(f.mit) ? `<li>⏳ 🧭 ${vedd(expNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : `<li>⏳ ${vedd(f.mit === "vitrin" ? "Vitrinhely" : f.mit)} <span style="color:var(--halvany)">(−${arOf(f.mit)} coin)</span>
       <span class="ido">${idoSzoveg(f.erkezett)}</span><button onclick="gondozasVissza('${f.id}')">Visszavonás</button></li>`).join("");
-  const regiek = (p.gondozas ?? []).map((g) => g.mit === TITKOS_TOJAS
+  const regiSorok = (p.gondozas ?? []).map((g) => g.mit === TITKOS_TOJAS
     ? `<li>${g.siker ? "✅" : "❌"} <span style="color:var(--epikus)">${vedd(g.szoveg)}</span><span class="ido">${idoSzoveg(g.erkezett)}</span></li>`
     : `<li>${g.siker ? "✅" : "❌"} ${vedd(g.mit === "vitrin" ? "Vitrinhely" : EXP_MIT.test(g.mit) ? "🧭 " + expNev(g.mit) : g.mit)}
-      <span style="color:var(--halvany)">${vedd(g.szoveg)}</span><span class="ido">${idoSzoveg(g.erkezett)}</span></li>`).join("");
+      <span style="color:var(--halvany)">${vedd(g.szoveg)}</span><span class="ido">${idoSzoveg(g.erkezett)}</span></li>`);
+  // Csak az első REGI_LATSZIK látszik, a többi lenyitható (különben a gyűjteményt nagyon lefelé tolja)
+  const tobbi = regiSorok.slice(REGI_LATSZIK);
+  const regiek = regiSorok.length ? `<ul class="gondozas-lista">${regiSorok.slice(0, REGI_LATSZIK).join("")}</ul>` + (tobbi.length
+    ? `<details class="regi-tobbi" ${G.regiNyitva ? "open" : ""} ontoggle="G.regiNyitva=this.open;this.firstElementChild.textContent=this.open?'Kevesebb':'Továbbiak (${tobbi.length})'">
+        <summary>${G.regiNyitva ? "Kevesebb" : `Továbbiak (${tobbi.length})`}</summary><ul class="gondozas-lista">${tobbi.join("")}</ul></details>`
+    : "") : "";
   const ful = (k, felirat) => `<button class="ful ${G.ful === k ? "aktiv" : ""}" onclick="G.ful='${k}';gondozasRajzol()">${felirat}</button>`;
   doboz.innerHTML = `
     <div class="gondozas-fej"><h3>🍖 Gondozás</h3>
@@ -768,7 +777,7 @@ function gondozasRajzol() {
     <div class="aruk">${kartyak}</div>
     <p class="gondozas-uzenet" style="color:${G.hibas ? "var(--ultra)" : "var(--zold, #4ade80)"}">${vedd(G.uzenet)}</p>
     ${fuggoLista ? `<h3 style="margin-top:14px">Függőben</h3><ul class="gondozas-lista">${fuggoLista}</ul>` : ""}
-    ${regiek ? `<h3 style="margin-top:14px">Legutóbbi gondozások</h3><ul class="gondozas-lista">${regiek}</ul>` : ""}
+    ${regiek ? `<h3 style="margin-top:14px">Legutóbbi gondozások</h3>${regiek}` : ""}
     <p class="gondozas-info">Óránként egyszer gondozhatod a Chovydat. Stream alatt kb. egy percen belül megkapja, egyébként
       a bot következő indulásakor; az eredmény utána fél percen belül itt is látszik. Ha közben elköltöd a coint, a kérés elmarad.</p>`;
   expedicioRajzol();
