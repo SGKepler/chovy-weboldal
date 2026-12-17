@@ -191,6 +191,28 @@
     background: var(--lila); color: #fff; padding: 5px 6px; border-radius: 8px; }
   .vitrin-targyak button.ki { background: var(--vonal); color: var(--szoveg); }
   .vitrin-targyak button:disabled { background: #2a2540; color: var(--halvany); cursor: default; }
+  /* Felszerelés: 4 hely a leltár-négyzetek méretében, típus-szalag és szett-felugró (a felhasználó a „B” mintát választotta) */
+  .felsz-helyek { display: grid; grid-template-columns: repeat(4, minmax(0, 110px)); gap: 8px; margin-bottom: 10px; }
+  .felsz-helyek .ures { border: 2px dashed var(--vonal); border-radius: 10px; min-height: 120px; display: grid; place-items: center;
+    color: #5d5672; font-size: 12px; text-align: center; padding: 6px; }
+  .felsz-osszeg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; background: #221d33; border-radius: 10px; padding: 8px 12px; margin-bottom: 4px; }
+  .felsz-osszeg b { color: #7dffa1; } .felsz-osszeg .aktiv { color: #7dffa1; font-weight: 700; }
+  .ero-cimke { color: #7dffa1; font-weight: 700; font-size: 11px; }
+  .szalag { margin-top: 4px; background: #2f2847; border-radius: 6px; padding: 2px 4px; font-size: 11px; cursor: pointer; color: var(--lila2);
+    border: 0; font-family: inherit; width: 100%; }
+  .szalag:hover, .szalag.nyitva { background: var(--lila); color: #fff; }
+  .targy, .allat { position: relative; }
+  .felugro { position: absolute; z-index: 20; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: 250px; text-align: left;
+    background: #14111f; border: 1px solid var(--lila); border-radius: 12px; padding: 12px; box-shadow: 0 8px 30px #000a; font-size: 13px; cursor: default; }
+  .felugro::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -7px; border: 7px solid transparent; border-top-color: var(--lila); }
+  .felugro.lent { bottom: auto; top: calc(100% + 8px); }
+  .felugro.lent::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--lila); }
+  .felugro h4 { margin: 0 0 4px; font-size: 15px; } .felugro .hatas-sor { color: #7dffa1; margin: 0 0 8px; }
+  .felugro .allas { color: var(--halvany); margin: 0 0 6px; font-size: 12px; }
+  .felugro .lista div { display: flex; justify-content: space-between; gap: 6px; padding: 1px 0; }
+  .felugro .van { color: var(--szoveg); } .felugro .nincs { color: #5d5672; } .felugro .rajta { color: #7dffa1; }
+  .db-bal { position: absolute; top: 6px; left: 9px; font-weight: 800; font-size: 13px; }
+  @media (max-width: 800px) { .felugro { width: 220px; } .felsz-helyek .szalag-nev { display: none; } .felsz-helyek .szalag { font-size: 13px; } .felsz-helyek { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .profil h3 { margin: 0 0 4px; }
   .adatok { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 18px; }
   .adat { background: #221d33; border-radius: 10px; padding: 10px 12px; }
@@ -294,7 +316,7 @@
     <div class="kartya"><div class="ikon">🗺️</div><h3>3. Kalandozz</h3>
       <p>A <b>Kaland</b> coint és tárgyat hoz. Néha felbukkan valakinek a Chovyja: az első <code>!collect</code> viszi!</p></div>
     <div class="kartya"><div class="ikon">⚔️</div><h3>Párbaj</h3>
-      <p>Hívj ki bárkit. A győztes tárgyat visz el – kivéve, ami a <b>vitrinben</b> van.</p></div>
+      <p>Hívj ki bárkit. A győztes tárgyat visz el – kivéve, ami a <b>vitrinben</b> van. A Chovyra tett ⚔️ <b>felszerelés</b> (a Profilomban) erősebbé teszi.</p></div>
     <div class="kartya"><div class="ikon">🐉</div><h3>Raid boss</h3>
       <p>Néha megjelenik egy boss. <code>!join</code>, aztán üssétek együtt 3 percig!</p></div>
     <div class="kartya"><div class="ikon">📖</div><h3>Album</h3>
@@ -422,6 +444,12 @@ const TARGYAK = {
   "Legendás": "?|?|?|?|?",
   "Ultra Legendás": "?|?|?"
 };
+// Felszerelés (a felszereles.json-ból; új tárgynál frissíteni kell). A titkos ritkaságok tárgyai nincsenek benne:
+// a néző saját titkos tárgyainak erejét és típusát a profil adja, a többi helyén típusonként csak a ritkaság (TITKOS_TIPUS).
+const TIPUSOK = {"utazo":["🧭","Utazó","Expedícióról +1 biztos tárgy"],"szerencse":["🍀","Szerencse","Ritkább tárgyak nagyobb eséllyel (kaland, napi, expedíció)"],"vedo":["🛡️","Védő","Párbajban vesztve nem visznek el tárgyat"],"harcos":["⚔️","Harcos","Raidben +25% sebzés"],"kincs":["🪙","Kincsvadász","+25% coin (kaland, napi, expedíció, collect, raid)"]}; // típus -> [ikon, név, szetthatás]
+const TARGY_INFO = {"bot":[2,"harcos"],"kavics":[1,"harcos"],"lyukas zokni":[1,"vedo"],"fakanál":[2,"harcos"],"gumikacsa":[2,"szerencse"],"parafadugó":[1,"vedo"],"féltett gomb":[1,"szerencse"],"régi buszjegy":[1,"utazo"],"csorba bögre":[2,"vedo"],"madzag":[2,"utazo"],"toboz":[1,"kincs"],"papírhajó":[1,"utazo"],"rozsdás kulcs":[2,"kincs"],"halszálka":[1,"harcos"],"üveggolyó":[1,"szerencse"],"pattogós labda":[2,"szerencse"],"maradék pogácsa":[1,"kincs"],"egér alakú radír":[1,"kincs"],"hiányos puzzle":[2,"kincs"],"kósza pillecukor":[1,"vedo"],"gyűrött térkép":[2,"utazo"],"fél pár papucs":[1,"utazo"],"szappanbuborék-fújó":[1,"szerencse"],"törött ceruza":[1,"harcos"],"kartondoboz":[2,"vedo"],"piros masni":[3,"kincs"],"csengő":[3,"harcos"],"csíkos sál":[3,"vedo"],"bőr nyakörv":[4,"vedo"],"pörgettyű":[3,"szerencse"],"iránytű":[4,"utazo"],"mini hátizsák":[3,"utazo"],"bojtos sapka":[3,"vedo"],"szerencsepatkó":[4,"szerencse"],"zenélő doboz":[4,"kincs"],"nagyító":[3,"kincs"],"csillámos labda":[3,"szerencse"],"kalózkendő":[4,"harcos"],"horgászbot":[3,"utazo"],"varázskalap":[6,"szerencse"],"napszemüveg":[5,"szerencse"],"lovagi sisak":[7,"vedo"],"világító lámpás":[5,"kincs"],"repülő szőnyeg":[7,"utazo"],"sárkánytojás-héj":[7,"harcos"],"űrhajós sisak":[6,"vedo"],"arany horgony":[6,"kincs"],"időutazó zsebóra":[6,"utazo"]}; // tárgy -> [erő, típus]
+const TITKOS_TIPUS = {"kincs":["Legendás"],"utazo":["Legendás","Ultra Legendás"],"harcos":["Legendás","Ultra Legendás"],"szerencse":["Legendás","Ultra Legendás"],"vedo":["Legendás"]};
+const FELSZ_HELYEK = 4, SZETT_DB = 3, EXP_MAX = 50;
 // fajta -> ritkaság -> [[név, képfájl]]; titkosnál a név null
 const KATALOGUS = { faj: {}, targy: {} };
 for (const r in ALLATOK) KATALOGUS.faj[r] = ALLATOK[r].split(",").map((x) => { const [n, k] = x.split("|"); return n === "?" ? [null, null] : [n, k + ".png"]; });
@@ -441,9 +469,10 @@ function kartya(fajta, r, nev, kep, allapot, kulcs) {
   const fej = `class="allat${nev ? "" : " titkos"}${shiny}" data-r="${r}" data-kulcs="${vedd(kulcs)}" data-allapot="${allapot ?? ""}" style="--szin:${szin}"`;
   if (!nev) return `<div ${fej}><div class="titok-kep"><img src="kepek/allatok/tojas-overlay.png" alt="">
     <span>?</span></div><div class="nev">???</div><div class="ritk" style="color:${szin}">${r}</div></div>`;
-  return `<div ${fej}>
+  const darab = fajta === "targy" && allapot === "megvan" ? PROFIL?.targyak?.find((t) => t.nev === nev)?.darab ?? 0 : 0;
+  return `<div ${fej}>${darab > 1 ? `<span class="db-bal">x${darab}</span>` : ""}
     <img loading="lazy" src="${KEP_UT[fajta]}${encodeURIComponent(kep)}" alt="" onerror="this.style.visibility='hidden'">
-    <div class="nev">${vedd(nev)}</div><div class="ritk" style="color:${szin}">${r}</div></div>`;
+    <div class="nev">${vedd(nev)}</div><div class="ritk" style="color:${szin}">${r}</div>${fajta === "targy" ? szalagHTML(nev) : ""}</div>`;
 }
 
 // sajat: { ritkasag: { megvan: [nevek], kepek: {név: fájl} } } (a profilból); nélküle a nyilvános katalógus
@@ -640,7 +669,7 @@ function profilRajzol(p) {
 `;
   PROFIL = p;
   if (POSTALADA_URL) {
-    document.getElementById("profil-tartalom").insertAdjacentHTML("beforeend", '<div id="expedicio" class="kartya gondozas"></div>');
+    document.getElementById("profil-tartalom").insertAdjacentHTML("beforeend", '<div id="felszereles" class="kartya gondozas"></div><div id="expedicio" class="kartya gondozas"></div>');
     gondozasFrissit();
   }
   // belépve: nem kell a belépő doboz, a fő gyűjtemény átvált a saját gyűjteményre
@@ -726,7 +755,10 @@ const most = () => Math.floor(Date.now() / 1000);
 // Vitrinpakolás a weboldalról (postalada.js VITRIN_MIT): ingyenes, nem számít az óránkénti gondozásba (kulon)
 const VITRIN_MIT = /^vitrin(be|ből) (.+)$/;
 const vitrinNev = (mit) => { const m = VITRIN_MIT.exec(mit); return m[1] === "be" ? `🛡️ Vitrinbe: ${m[2]}` : `Kivétel a vitrinből: ${m[2]}`; };
-const gondNev = (mit) => mit === "vitrin" ? "Vitrinhely" : VITRIN_MIT.test(mit) ? vitrinNev(mit) : EXP_MIT.test(mit) ? "🧭 " + expNev(mit) : mit;
+// Felszerelés a weboldalról (postalada.js FELSZ_MIT): ingyenes, nem számít az óránkénti gondozásba (kulon)
+const FELSZ_MIT = /^(felrak|levesz) (.+)$/;
+const felszNev = (mit) => { const m = FELSZ_MIT.exec(mit); return m[1] === "felrak" ? `⚔️ Felrakás: ${m[2]}` : `Levétel: ${m[2]}`; };
+const gondNev = (mit) => mit === "vitrin" ? "Vitrinhely" : FELSZ_MIT.test(mit) ? felszNev(mit) : VITRIN_MIT.test(mit) ? vitrinNev(mit) : EXP_MIT.test(mit) ? "🧭 " + expNev(mit) : mit;
 const arOf = (mit) => (mit === "vitrin" ? PROFIL.vitrin?.ar ?? 0 : PROFIL.bolt?.find((a) => a.nev === mit)?.ar ?? 0);
 const idoSzoveg = (mp) => new Date(mp * 1000).toLocaleString("hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -778,6 +810,7 @@ function gondozasRajzol() {
   const fuggoLista = G.fuggo.map((f) => f.mit === TITKOS_TOJAS
     ? `<li>⏳ 🥚 Titkos tojás <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : EXP_MIT.test(f.mit) ? `<li>⏳ 🧭 ${vedd(expNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
+    : FELSZ_MIT.test(f.mit) ? `<li>⏳ ${vedd(felszNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span><button onclick="gondozasVissza('${f.id}')">Visszavonás</button></li>`
     : VITRIN_MIT.test(f.mit) ? `<li>⏳ ${vedd(vitrinNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span><button onclick="gondozasVissza('${f.id}')">Visszavonás</button></li>`
     : `<li>⏳ ${vedd(f.mit === "vitrin" ? "Vitrinhely" : f.mit)} <span style="color:var(--halvany)">(−${arOf(f.mit)} coin)</span>
       <span class="ido">${idoSzoveg(f.erkezett)}</span><button onclick="gondozasVissza('${f.id}')">Visszavonás</button></li>`).join("");
@@ -798,9 +831,118 @@ function gondozasRajzol() {
     ${fuggoLista ? `<h3 style="margin-top:14px">Függőben</h3><ul class="gondozas-lista">${fuggoLista}</ul>` : ""}
     ${regiek}
     <p class="gondozas-info">Óránként egy gondozás. Stream alatt kb. 1 perc, különben a bot következő indulásakor teljesül.</p>`;
+  felszerelesRajzol();
   expedicioRajzol();
   clearTimeout(G.ora);
   if (varni || G.fuggo.length || PROFIL.expedicio) G.ora = setTimeout(gondozasFrissit, 30000); // a visszaszámláló és a függők frissüljenek
+}
+
+// --- ⚔️ Felszerelés (felszereles.js): a felrakás / levétel a postaládán megy, mint a vitrinpakolás ---
+const targyInfo = (nev) => {
+  const i = TARGY_INFO[nev];
+  if (i) return { ero: i[0], tipus: i[1] };
+  const t = PROFIL?.targyak?.find((x) => x.nev === nev) ?? PROFIL?.felszereles?.find((x) => x.nev === nev);
+  return t?.tipus ? { ero: t.ero, tipus: t.tipus } : null;
+};
+// a függő kérésekkel együtt (előre mutatjuk, amit a bot hamarosan teljesít)
+function felszFuggo() {
+  return new Map(G.fuggo.filter((f) => FELSZ_MIT.test(f.mit)).map((f) => { const m = FELSZ_MIT.exec(f.mit); return [m[2], m[1]]; }));
+}
+function felszRajta() {
+  const fuggo = felszFuggo();
+  const rajta = new Set((PROFIL?.felszereles ?? []).map((t) => t.nev));
+  for (const [nev, mi] of fuggo) mi === "felrak" ? rajta.add(nev) : rajta.delete(nev);
+  return rajta;
+}
+function szalagHTML(nev) {
+  const i = targyInfo(nev);
+  if (!i) return "";
+  const [ikon, tnev] = TIPUSOK[i.tipus];
+  return `<button type="button" class="szalag" onclick="szettNyit(event, this, '${i.tipus}')" title="${vedd(tnev)} szett">${ikon}<span class="szalag-nev"> ${vedd(tnev)}</span></button>`;
+}
+function szettNyit(ev, gomb, tipus) {
+  ev.stopPropagation();
+  const kartya = gomb.closest(".targy, .allat");
+  const nyitva = kartya.querySelector(".felugro");
+  szettZar();
+  if (nyitva) return;
+  const [ikon, nev, hatas] = TIPUSOK[tipus];
+  const rajta = PROFIL ? felszRajta() : new Set();
+  const megvan = new Set((PROFIL?.targyak ?? []).map((t) => t.nev));
+  const allapot = (n) => rajta.has(n) ? ["rajta", "✔ rajta"] : megvan.has(n) ? ["van", "megvan"] : ["nincs", "—"];
+  const sorok = Object.entries(TARGY_INFO).filter(([, i]) => i[1] === tipus).map(([n]) => n);
+  const sajatTitkos = (PROFIL?.targyak ?? []).filter((t) => t.tipus === tipus && !TARGY_INFO[t.nev]).map((t) => t.nev);
+  const titkosSorok = (TITKOS_TIPUS[tipus] ?? []).slice(sajatTitkos.length);
+  const db = [...rajta].filter((n) => targyInfo(n)?.tipus === tipus).length;
+  const div = document.createElement("div");
+  div.className = "felugro";
+  div.onclick = (e) => e.stopPropagation();
+  div.innerHTML = `<h4>${ikon} ${vedd(nev)} szett</h4><p class="hatas-sor">${vedd(hatas)}</p>
+    <p class="allas">${PROFIL ? `Felszerelve: ${Math.min(db, SZETT_DB)}/${SZETT_DB} · ` : ""}bármelyik ${SZETT_DB} ebből:</p>
+    <div class="lista">${[...sorok, ...sajatTitkos].map((n) => { const [o, sz] = allapot(n);
+      return `<div class="${o}"><span>${vedd(n)}</span><span>${PROFIL ? sz : "+" + targyInfo(n).ero}</span></div>`; }).join("")}
+    ${titkosSorok.map((r) => `<div class="nincs"><span>??? (${r})</span><span>—</span></div>`).join("")}</div>`;
+  kartya.append(div);
+  // ha fölötte nincs hely (a lap teteje vagy a fejléc), a tárgy alá nyílik; oldalt a képernyőn belül marad
+  if (div.getBoundingClientRect().top < 70) div.classList.add("lent");
+  const b = div.getBoundingClientRect();
+  if (b.left < 8) div.style.transform = `translateX(calc(-50% + ${8 - b.left}px))`;
+  else if (b.right > innerWidth - 8) div.style.transform = `translateX(calc(-50% - ${b.right - innerWidth + 8}px))`;
+  gomb.classList.add("nyitva");
+}
+function szettZar() {
+  document.querySelectorAll(".felugro").forEach((x) => x.remove());
+  document.querySelectorAll(".szalag.nyitva").forEach((x) => x.classList.remove("nyitva"));
+}
+document.addEventListener("click", szettZar);
+
+function targyNegyzet(t, gomb) {
+  const i = targyInfo(t.nev);
+  return `<div class="targy" style="border:1px solid ${szinRitk(t.ritkasag)}">
+    <span class="db">${t.darab > 1 ? "x" + t.darab : ""}</span>
+    <img src="kepek/targyak/${encodeURIComponent(t.nev)}.png" alt="" onerror="this.style.visibility='hidden'">
+    <div>${vedd(t.nev)}</div>${i ? `<div class="ero-cimke">+${i.ero} erő</div>` : ""}${szalagHTML(t.nev)}${gomb}</div>`;
+}
+
+function felszerelesRajzol() {
+  const doboz = document.getElementById("felszereles");
+  if (!doboz || !PROFIL) return;
+  const p = PROFIL;
+  if (!p.allat?.faj) {
+    doboz.innerHTML = '<div class="gondozas-fej"><h3>⚔️ Felszerelés</h3></div><p class="gondozas-info">Tárgyat csak kikelt Chovyra tehetsz.</p>';
+    return;
+  }
+  const fuggo = felszFuggo();
+  const rajta = felszRajta();
+  const uton = expedicioAllapot().tip !== "itthon";
+  const tele = rajta.size >= FELSZ_HELYEK;
+  const kuld = (mi, nev) => `gondozasKuld('${encodeURIComponent(mi + " " + nev)}', true)`;
+  const targy = (nev) => p.targyak.find((t) => t.nev === nev) ?? { nev, darab: 1, ritkasag: p.felszereles?.find((t) => t.nev === nev)?.ritkasag };
+  const helyek = [...rajta].map((nev) => targyNegyzet(targy(nev), fuggo.has(nev) ? '<button disabled>⏳ Elküldve</button>'
+    : uton ? '<button disabled>Úton</button>' : `<button class="ki" onclick="${kuld("levesz", nev)}">Levesz</button>`));
+  while (helyek.length < FELSZ_HELYEK) helyek.push('<div class="ures">üres hely</div>');
+  const felszEro = [...rajta].reduce((o, n) => o + (targyInfo(n)?.ero ?? 0), 0);
+  const bonusz = Math.min(EXP_MAX, felszEro);
+  const tipusDb = {};
+  for (const n of rajta) { const t = targyInfo(n)?.tipus; if (t) tipusDb[t] = (tipusDb[t] ?? 0) + 1; }
+  const szettSor = Object.entries(tipusDb).map(([t, n]) => n >= SZETT_DB
+    ? `<span class="aktiv">${TIPUSOK[t][0]} ${TIPUSOK[t][1]} szett aktív</span>` : `<span>${TIPUSOK[t][0]} ${TIPUSOK[t][1]} ${n}/${SZETT_DB}</span>`).join("");
+  const tobbi = p.targyak.filter((t) => !rajta.has(t.nev) && targyInfo(t.nev)).map((t) => {
+    const szabad = t.darab - (t.vitrinben ? 1 : 0);
+    const gomb = fuggo.has(t.nev) ? '<button disabled>⏳ Elküldve</button>'
+      : uton ? '<button disabled>Úton</button>'
+      : szabad < 1 ? '<button disabled title="Az egyetlen példány a vitrinben van">Vitrinben</button>'
+      : tele ? '<button disabled title="Előbb vegyél le egyet">Tele</button>'
+      : `<button onclick="${kuld("felrak", t.nev)}">⚔️ Felrak</button>`;
+    return targyNegyzet(t, gomb);
+  }).join("");
+  doboz.innerHTML = `<div class="gondozas-fej"><h3>⚔️ Felszerelés</h3>
+      <div class="egyenleg">Erő: ${p.allat.ero} <b style="color:#7dffa1">+ ${felszEro}</b> = <b>${p.allat.ero + felszEro}</b></div></div>
+    <div class="felsz-helyek vitrin-targyak">${helyek.join("")}</div>
+    <div class="felsz-osszeg"><span>🧭 Expedíció: <b>+${bonusz}%</b> coin, <b>${bonusz}%</b> esély extra tárgyra</span>${szettSor}</div>
+    ${uton ? '<p class="gondozas-info">Expedíció alatt a felszerelés nem változtatható.</p>' : ""}
+    ${tobbi ? `<h4 class="vitrin-cim">Tárgyaid <span>– legfeljebb ${FELSZ_HELYEK} lehet rajta; 3 azonos típus = szetthatás (kattints a szalagra)</span></h4>
+      <div class="vitrin-targyak">${tobbi}</div>` : '<p class="gondozas-info">Nincs több felrakható tárgyad.</p>'}`;
 }
 
 function vitrinPakolo() {
@@ -814,12 +956,13 @@ function vitrinPakolo() {
     const b = bentE(t), var_ = fuggo.has(t.nev);
     const gomb = var_ ? '<button disabled>⏳ Elküldve</button>'
       : b ? `<button class="ki" onclick="gondozasKuld('${encodeURIComponent("vitrinből " + t.nev)}', true)">Ki</button>`
+      : t.darab < 2 && felszRajta().has(t.nev) ? '<button disabled title="A Chovyd viseli, előbb vedd le">Viseli</button>'
       : bent >= hely ? '<button disabled title="Előbb vegyél ki egyet, vagy vegyél vitrinhelyet">Tele</button>'
       : `<button onclick="gondozasKuld('${encodeURIComponent("vitrinbe " + t.nev)}', true)">🛡️ Be</button>`;
     return `<div class="targy${b ? " bent" : ""}" style="border:1px solid ${szinRitk(t.ritkasag)}">
       <span class="db">${t.darab > 1 ? "x" + t.darab : ""}</span>
       <img src="kepek/targyak/${encodeURIComponent(t.nev)}.png" alt="" onerror="this.style.visibility='hidden'">
-      <div>${vedd(t.nev)}</div>${gomb}</div>`;
+      <div>${vedd(t.nev)}</div>${szalagHTML(t.nev)}${gomb}</div>`;
   }).join("");
   return `<h4 class="vitrin-cim">🛡️ Vitrin: ${bent}/${hely} <span>– ami bent van, párbajban nem vihetik el</span></h4>
     <div class="vitrin-targyak">${tetelek}</div>`;
