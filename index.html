@@ -603,7 +603,7 @@ async function profilBetolt(kod) {
     profilRajzol(await kibont(await v.json(), kod));
     localStorage.setItem("chovyKod", kod); // ezen a gépen megjegyzi
   } catch {
-    hiba.textContent = "Nincs ilyen kód. Lehet, hogy elírtad, vagy azóta új kódot kértél.";
+    hiba.textContent = "Nincs ilyen kód. Ha most kérted, várj pár percet (a weboldal épp frissül), és próbáld újra. Lehet az is, hogy elírtad, vagy azóta új kódot kértél.";
     document.getElementById("profil-tartalom").innerHTML = "";
   }
 }
@@ -720,7 +720,7 @@ async function gondozasKuld(nevKodolt) {
     if (v.ok) [G.uzenet, G.hibas] = ["Elküldve! ⏳ A bot hamarosan teljesíti.", false];
     else if (d.hiba === "korlat") [G.uzenet, G.hibas] = ["Óránként csak egyszer gondozhatod.", true];
     else if (d.hiba === "tele") [G.uzenet, G.hibas] = ["Túl sok függő kérésed van, várd meg, míg a bot feldolgozza.", true];
-    else if (d.hiba === "nincs-profil") [G.uzenet, G.hibas] = ["A kódod még nincs fent a weboldalon (a következő frissítés után lesz).", true];
+    else if (d.hiba === "nincs-profil") [G.uzenet, G.hibas] = ["A kódod még nincs fent a weboldalon, pár perc múlva próbáld újra.", true];
     else [G.uzenet, G.hibas] = ["Nem sikerült elküldeni.", true];
   } catch {
     [G.uzenet, G.hibas] = ["A postaláda most nem érhető el, próbáld később.", true];
