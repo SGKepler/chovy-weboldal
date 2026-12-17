@@ -15,7 +15,7 @@
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   section { scroll-margin-top: 60px; } #belepo, #profil, #gyujtemeny-cim { scroll-margin-top: 90px; }
-  #profil { margin-bottom: 40px; } /* a ragadós menü ne takarja ki a címet */
+  #profil { margin-bottom: 20px; } /* a ragadós menü ne takarja ki a címet */
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body { margin: 0; background: var(--hatter); color: var(--szoveg);
          font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.55; }
@@ -47,7 +47,7 @@
     padding: 3px 10px; border-radius: 99px; letter-spacing: 1px; }
   @media (prefers-reduced-motion: reduce) { nav .linkek a.menu-profil { animation: none; } }
 
-  header { padding: 80px 0 60px; background:
+  header { padding: 56px 0 40px; background:
            radial-gradient(600px 300px at 75% 40%, rgba(155,107,255,.25), transparent 70%); }
   header .belso { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
   h1 { font-size: 52px; line-height: 1.1; margin: 0 0 16px; }
@@ -55,6 +55,7 @@
   header p { font-size: 19px; color: var(--halvany); margin: 0 0 28px; }
   .gomb { display: inline-block; background: var(--lila); color: #fff; padding: 12px 22px;
           border-radius: 10px; font-weight: 700; text-decoration: none; margin-right: 10px; }
+  .hos-gombok { display: flex; flex-wrap: wrap; gap: 10px; } .hos-gombok .gomb { margin: 0; text-align: center; }
   .gomb.masodik { background: transparent; border: 1px solid var(--vonal); color: var(--szoveg); }
   .hos-kep { display: flex; justify-content: center; align-items: center; gap: 10px; }
   .hos-tojas { width: 42%; filter: drop-shadow(0 10px 30px rgba(155,107,255,.45));
@@ -67,9 +68,13 @@
   @keyframes lebeg { 0%, 100% { translate: 0 0; rotate: -3deg; } 50% { translate: 0 -12px; rotate: 3deg; } }
   @media (prefers-reduced-motion: reduce) { .hos-tojas, .valto { animation: none; } }
 
-  section { padding: 60px 0; }
-  h2 { font-size: 32px; margin: 0 0 8px; }
-  .alcim { color: var(--halvany); margin: 0 0 32px; }
+  section { padding: 32px 0; }
+  h2 { font-size: 26px; margin: 0 0 8px; }
+  .alcim { color: var(--halvany); margin: 0 0 18px; }
+  .cim-sor { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .cim-sor h2 { margin: 0; }
+  .info-gomb { border: 1px solid var(--vonal); background: var(--kartya); color: var(--halvany); border-radius: 50%; width: 26px; height: 26px;
+    cursor: pointer; font: 700 14px/1 Georgia, serif; } .info-gomb:hover, .info-gomb[aria-expanded="true"] { color: #fff; border-color: var(--lila); }
+  .info-szoveg { color: var(--halvany); font-size: 14px; margin: 0 0 14px; }
 
   .lepesek { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
   .kartya { background: var(--kartya); border: 1px solid var(--vonal); border-radius: 14px; padding: 22px; }
@@ -158,7 +163,11 @@
   .jutalom { background: #3a2a10; color: var(--legendas); }
 
   .discord { background: linear-gradient(135deg, #2a2160, #1a1726); border: 1px solid var(--vonal);
-             border-radius: 18px; padding: 36px; display: flex; align-items: center; gap: 30px; }
+             border-radius: 16px; padding: 18px 24px; display: flex; align-items: center; gap: 24px; margin-bottom: 18px; }
+  .parancs-oszlopok { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  .parancs-oszlopok h3 { margin: 0 0 8px; font-size: 18px; }
+  .parancs-oszlopok td { padding: 9px 12px; font-size: 14px; } .parancs-oszlopok td:first-child { width: 42%; }
+  .parancs-oszlopok code { font-size: 13px; padding: 2px 6px; }
   .discord p { color: var(--halvany); margin: 6px 0 0; }
   .discord .gomb { margin-left: auto; white-space: nowrap; background: #5865f2; }
 
@@ -171,6 +180,17 @@
   .profil-hiba { color: var(--ultra); min-height: 1em; }
   .profil { display: grid; grid-template-columns: 300px 1fr; gap: 18px; }
   .profil .allat-kep { width: 100%; aspect-ratio: 1; object-fit: contain; }
+  .profil .gondozas { margin-top: 0; }
+  .profil-kis { color: var(--halvany); font-size: 14px; margin-top: 4px; }
+  .frissitve { color: var(--halvany); font-size: 12px; margin: 10px 0 0; }
+  .vitrin-cim { margin: 16px 0 8px; font-size: 15px; } .vitrin-cim span { color: var(--halvany); font-weight: 400; font-size: 13px; }
+  .vitrin-targyak { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .vitrin-targyak .targy img { width: 56px; height: 56px; }
+  .vitrin-targyak .targy.bent { box-shadow: 0 0 0 2px var(--lila); }
+  .vitrin-targyak button { margin-top: 4px; width: 100%; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 12px;
+    background: var(--lila); color: #fff; padding: 5px 6px; border-radius: 8px; }
+  .vitrin-targyak button.ki { background: var(--vonal); color: var(--szoveg); }
+  .vitrin-targyak button:disabled { background: #2a2540; color: var(--halvany); cursor: default; }
   .profil h3 { margin: 0 0 4px; }
   .adatok { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 18px; }
   .adat { background: #221d33; border-radius: 10px; padding: 10px 12px; }
@@ -197,7 +217,7 @@
   .aru button { margin-top: auto; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 13px;
     background: var(--lila); color: #fff; padding: 8px 10px; border-radius: 9px; }
   .aru button:disabled { background: var(--vonal); color: var(--halvany); cursor: default; }
-  .gondozas-info { color: var(--halvany); font-size: 13px; margin: 12px 0 0; }
+  .gondozas-info { color: var(--halvany); font-size: 12px; margin: 8px 0 0; }
   .exp-gombok { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
   .exp-gombok button, .exp-haza { border: 1px solid var(--vonal); background: #221d33; color: var(--szoveg); border-radius: 12px;
     cursor: pointer; font: inherit; padding: 12px; text-align: left; }
@@ -225,7 +245,7 @@
   .gondozas-lista { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; }
   .gondozas-lista li { padding: 7px 10px; background: #221d33; border-radius: 9px; margin-bottom: 6px; display: flex; gap: 10px; align-items: center; }
   .gondozas-lista li .ido { margin-left: auto; color: var(--halvany); font-size: 12px; }
-  .regi-tobbi summary { cursor: pointer; color: var(--halvany); font-size: 13px; padding: 4px 2px; user-select: none; }
+  .regi-tobbi { margin-top: 8px; } .regi-tobbi summary { cursor: pointer; color: var(--halvany); font-size: 12px; padding: 2px; user-select: none; }
   .regi-tobbi summary:hover { color: var(--szoveg); }
   .gondozas-lista button { border: 1px solid var(--vonal); background: none; color: var(--szoveg); border-radius: 8px; cursor: pointer; font: inherit; font-size: 12px; padding: 3px 8px; }
   footer { padding: 30px 0 50px; color: var(--halvany); font-size: 14px; text-align: center; }
@@ -234,6 +254,8 @@
     header .belso, .lepesek { grid-template-columns: 1fr; }
     h1 { font-size: 38px; } nav .linkek a:not(.menu-profil) { display: none; }
     .discord { flex-direction: column; text-align: center; } .discord .gomb { margin: 0; }
+    .parancs-oszlopok { grid-template-columns: 1fr; }
+    .hos-gombok { flex-direction: column; align-items: stretch; max-width: 320px; }
   }
 </style>
 </head>
@@ -252,8 +274,8 @@
     <h1>Szerezd meg a saját <span>Chovydat!</span></h1>
     <p>SGKepler streamjének állatkás játéka. Keltesd ki, etesd, küldd kalandra, párbajozz vele,
        és győzzétek le együtt a raid bosst.</p>
-    <a class="gomb" href="https://twitch.tv/sgkepler">▶ Irány a stream</a>
-    <a class="gomb masodik" href="#hogyan">Hogyan kezdjem?</a>
+    <div class="hos-gombok"><a class="gomb" href="https://twitch.tv/sgkepler">▶ Irány a stream</a>
+    <a class="gomb masodik" href="#hogyan">Hogyan kezdjem?</a></div>
   </div>
   <div class="hos-kep">
     <img class="hos-tojas" src="kepek/allatok/tojas-overlay.png" alt="Misztikus tojás">
@@ -298,8 +320,10 @@
   </div>
   <!-- belépve a belépő sáv helyén a saját profil látszik -->
   <div id="profil" hidden><div id="profil-tartalom"></div></div>
-  <h2 id="gyujtemeny-cim">Gyűjtemény</h2>
-  <p class="alcim">56 Chovy-faj és 56 tárgy, öt ritkaságban. A ritkaság csak kinézet – erőt nem ad.
+  <div class="cim-sor"><h2 id="gyujtemeny-cim">Gyűjtemény</h2>
+    <button class="info-gomb" aria-expanded="false" aria-controls="gyujtemeny-info" title="Mi ez?"
+      onclick="const n=this.getAttribute('aria-expanded')!=='true';this.setAttribute('aria-expanded',n);document.getElementById('gyujtemeny-info').hidden=!n">i</button></div>
+  <p class="info-szoveg" id="gyujtemeny-info" hidden>56 Chovy-faj és 56 tárgy, öt ritkaságban. A ritkaság csak kinézet – erőt nem ad.
      A Legendás és Ultra Legendás titok marad, amíg meg nem szerzed! 🤫</p>
   <div class="vezerlok">
     <div class="fulek" id="fulek"><button class="ful aktiv" data-ful="faj">🐾 Chovyk</button><button class="ful" data-ful="targy">🎁 Tárgyak</button></div>
@@ -317,6 +341,14 @@
 <section id="parancsok"><div class="belso">
   <h2>Parancsok</h2>
   <p class="alcim"><code class="jutalom">sárga</code> = csatornapontos jutalom, <code>lila</code> = chatparancs.</p>
+  <div class="discord" id="discord">
+    <div><h3 style="margin:0;font-size:20px">Discordon is játszhatsz 💬</h3>
+      <p>Stream nélkül is: leltár, piac, csere, ranglista és napi jutalom. Csak kösd össze a fiókod:
+         Discordon <code>/osszekot</code>, utána a stream chatbe <code>!osszekot &lt;kód&gt;</code>.</p></div>
+    <a class="gomb" href="https://discord.gg/tW82aYTGXk" target="_blank" rel="noopener">Csatlakozom</a>
+  </div>
+  <div class="parancs-oszlopok">
+    <div><h3>🟣 Twitch</h3>
   <table>
     <tr><td><code class="jutalom">Új állat</code></td><td>Kapsz egy tojást.</td></tr>
     <tr><td><code class="jutalom">Simogatás</code></td><td>+1 erő, óránként egyszer. Egymás utáni streameken többet ér 🔥</td></tr>
@@ -334,17 +366,9 @@
     <tr><td><code>!haza</code></td><td>Hazahívod a Chovydat az expedícióról (zsákmány nélkül).</td></tr>
     <tr><td><code>!udv</code></td><td>Raiddel jöttél? 10 percig azonnal kapsz egy kikelt Chovyt és 20 coint.</td></tr>
     <tr><td><code>!osszekot &lt;kód&gt;</code></td><td>A Discord-fiókod összekötése (a kódot Discordon a <code>/osszekot</code> adja).</td></tr>
-  </table>
-</div></section>
-
-<section id="discord"><div class="belso">
-  <div class="discord">
-    <div><h2 style="margin:0">Discordon is játszhatsz 💬</h2>
-      <p>Stream nélkül is: leltár, piac, csere, ranglista és napi jutalom. Csak kösd össze a fiókod:
-         Discordon <code>/osszekot</code>, utána a stream chatbe <code>!osszekot &lt;kód&gt;</code>.</p></div>
-    <a class="gomb" href="https://discord.gg/tW82aYTGXk" target="_blank" rel="noopener">Csatlakozom</a>
-  </div>
-  <table style="margin-top:18px">
+  </table></div>
+    <div><h3>💬 Discord</h3>
+  <table>
     <tr><td><code>/napi</code></td><td>Napi coin és egy tárgy.</td></tr>
     <tr><td><code>/expedicio</code></td><td>4, 6 vagy 8 órás expedícióra küldöd a Chovydat, zsákmánnyal jön vissza. Ezen az oldalon is indítható, stream nélkül.</td></tr>
     <tr><td><code>/haza</code></td><td>Hazahívod az expedícióról (zsákmány nélkül).</td></tr>
@@ -359,7 +383,8 @@
     <tr><td><code>/csere</code></td><td>Tárgy- vagy coincsere egy másik játékossal.</td></tr>
     <tr><td><code>/osszekot</code></td><td>Kódot kapsz a Twitch-fiókod összekötéséhez.</td></tr>
     <tr><td><code>/profilkod</code></td><td>Kódot kapsz, amivel ezen az oldalon megnézheted a saját profilod.</td></tr>
-  </table>
+  </table></div>
+  </div>
 </div></section>
 
 
@@ -600,31 +625,22 @@ function profilRajzol(p) {
        <div style="color:var(--halvany)">${vedd(a.szint)} · ${a.ero} erő${a.hely ? ` · ${a.hely}. hely` : ""}</div>`
     : a ? `<h3>Tojás 🥚</h3><div style="color:var(--halvany)">${a.tojas} etetést kapott</div>`
     : `<h3>Még nincs Chovyd</h3><div style="color:var(--halvany)">Váltsd be az Új állat jutalmat!</div>`;
-  const targyak = p.targyak.map((t) => `<div class="targy" style="border:1px solid ${szinRitk(t.ritkasag)}">
-      <span class="db">${t.darab > 1 ? "x" + t.darab : ""}</span>
-      <img src="kepek/targyak/${encodeURIComponent(t.nev)}.png" alt="" onerror="this.style.visibility='hidden'">
-      <div>${t.vitrinben ? "🛡️ " : ""}${vedd(t.nev)}</div></div>`).join("") || "<p style='color:var(--halvany)'>Még nincs tárgyad.</p>";
+  // A tárgyak a gyűjteményben látszanak; itt a Chovy mellett a Gondozás doboz van (alatta az expedíció)
+  const kis = a?.faj ? `<div class="profil-kis">🔥 ${p.sorozat.most} stream sorozat · ⚡ ${vedd(p.erosito ?? "nincs erősítő")}</div>` : "";
   document.getElementById("profil-tartalom").innerHTML = `
     <div class="profil">
-      <div class="kartya" style="text-align:center">${a?.shiny ? `<div class="shiny-kep${a.shinyKep ? "" : " szines"}">${kepHTML}</div>` : kepHTML}${fej}
+      <div class="kartya" style="text-align:center">${a?.shiny ? `<div class="shiny-kep${a.shinyKep ? "" : " szines"}">${kepHTML}</div>` : kepHTML}${fej}${kis}
         <p style="margin-top:14px">${vedd(p.nev ?? "")}</p>
         <a class="gomb" href="#gyujtemeny-cim" style="margin:6px 0 10px">📖 Gyűjteményem</a><br>
-        <button class="szuro" onclick="kilep()">Kilépés</button></div>
-      <div class="kartya">
-        <div class="adatok">
-          <div class="adat"><b>${p.coin}</b><span>coin</span></div>
-          <div class="adat"><b>${p.sorozat.most}</b><span>stream sorozat</span></div>
-          <div class="adat"><b>${p.sorozat.osszes}</b><span>stream összesen</span></div>
-          <div class="adat"><b>${vedd(p.erosito ?? "–")}</b><span>erősítő</span></div>
-        </div>
-        <h3>Tárgyaid</h3><div class="targyak">${targyak}</div>
-        <p style="color:var(--halvany);font-size:13px;margin-top:14px">Frissítve: ${new Date(p.frissitve).toLocaleString("hu-HU")}</p>
-      </div>
+        <button class="szuro" onclick="kilep()">Kilépés</button>
+        <p class="frissitve">Frissítve: ${new Date(p.frissitve).toLocaleString("hu-HU")}</p></div>
+      ${POSTALADA_URL ? '<div id="gondozas" class="kartya gondozas"></div>'
+        : `<div class="kartya"><b style="font-size:22px">${p.coin}</b> coin</div>`}
     </div>
 `;
   PROFIL = p;
   if (POSTALADA_URL) {
-    document.getElementById("profil-tartalom").insertAdjacentHTML("beforeend", '<div id="expedicio" class="kartya gondozas"></div><div id="gondozas" class="kartya gondozas"></div>');
+    document.getElementById("profil-tartalom").insertAdjacentHTML("beforeend", '<div id="expedicio" class="kartya gondozas"></div>');
     gondozasFrissit();
   }
   // belépve: nem kell a belépő doboz, a fő gyűjtemény átvált a saját gyűjteményre
@@ -697,7 +713,6 @@ if (mentett) { document.getElementById("kod").value = mentett; profilBetolt(ment
 // a !vesz szabályaival végrehajtja. A coin csak a botnál vonódik le (dupla költés nem lehet); itt előre levonva mutatjuk.
 let AKT_KOD = null;
 const G = { ful: "kaja", fuggo: [], kovetkezo: 0, uzenet: "", hibas: false, ora: null, regiNyitva: false };
-const REGI_LATSZIK = 2; // ennyi legutóbbi gondozás látszik lenyitás nélkül
 const TITKOS_TOJAS = "titkos tojás"; // easter egg (a fejléc tojása), lásd lent és a postalada.js-ben
 async function titkosit(obj, kod) {
   const kulcs = await crypto.subtle.importKey("raw", await sha256("chovy-kulcs|" + normalizal(kod)), "AES-GCM", false, ["encrypt"]);
@@ -708,6 +723,10 @@ async function titkosit(obj, kod) {
 }
 const torloTitok = async (kod, id) => hex(await sha256(`chovy-torlo|${normalizal(kod)}|${id}`));
 const most = () => Math.floor(Date.now() / 1000);
+// Vitrinpakolás a weboldalról (postalada.js VITRIN_MIT): ingyenes, nem számít az óránkénti gondozásba (kulon)
+const VITRIN_MIT = /^vitrin(be|ből) (.+)$/;
+const vitrinNev = (mit) => { const m = VITRIN_MIT.exec(mit); return m[1] === "be" ? `🛡️ Vitrinbe: ${m[2]}` : `Kivétel a vitrinből: ${m[2]}`; };
+const gondNev = (mit) => mit === "vitrin" ? "Vitrinhely" : VITRIN_MIT.test(mit) ? vitrinNev(mit) : EXP_MIT.test(mit) ? "🧭 " + expNev(mit) : mit;
 const arOf = (mit) => (mit === "vitrin" ? PROFIL.vitrin?.ar ?? 0 : PROFIL.bolt?.find((a) => a.nev === mit)?.ar ?? 0);
 const idoSzoveg = (mp) => new Date(mp * 1000).toLocaleString("hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -759,35 +778,54 @@ function gondozasRajzol() {
   const fuggoLista = G.fuggo.map((f) => f.mit === TITKOS_TOJAS
     ? `<li>⏳ 🥚 Titkos tojás <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : EXP_MIT.test(f.mit) ? `<li>⏳ 🧭 ${vedd(expNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
+    : VITRIN_MIT.test(f.mit) ? `<li>⏳ ${vedd(vitrinNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span><button onclick="gondozasVissza('${f.id}')">Visszavonás</button></li>`
     : `<li>⏳ ${vedd(f.mit === "vitrin" ? "Vitrinhely" : f.mit)} <span style="color:var(--halvany)">(−${arOf(f.mit)} coin)</span>
       <span class="ido">${idoSzoveg(f.erkezett)}</span><button onclick="gondozasVissza('${f.id}')">Visszavonás</button></li>`).join("");
   const regiSorok = (p.gondozas ?? []).map((g) => g.mit === TITKOS_TOJAS
     ? `<li>${g.siker ? "✅" : "❌"} <span style="color:var(--epikus)">${vedd(g.szoveg)}</span><span class="ido">${idoSzoveg(g.erkezett)}</span></li>`
-    : `<li>${g.siker ? "✅" : "❌"} ${vedd(g.mit === "vitrin" ? "Vitrinhely" : EXP_MIT.test(g.mit) ? "🧭 " + expNev(g.mit) : g.mit)}
+    : `<li>${g.siker ? "✅" : "❌"} ${vedd(gondNev(g.mit))}
       <span style="color:var(--halvany)">${vedd(g.szoveg)}</span><span class="ido">${idoSzoveg(g.erkezett)}</span></li>`);
-  // Csak az első REGI_LATSZIK látszik, a többi lenyitható (különben a gyűjteményt nagyon lefelé tolja)
-  const tobbi = regiSorok.slice(REGI_LATSZIK);
-  const regiek = regiSorok.length ? `<ul class="gondozas-lista">${regiSorok.slice(0, REGI_LATSZIK).join("")}</ul>` + (tobbi.length
-    ? `<details class="regi-tobbi" ${G.regiNyitva ? "open" : ""} ontoggle="G.regiNyitva=this.open;this.firstElementChild.textContent=this.open?'Kevesebb':'Továbbiak (${tobbi.length})'">
-        <summary>${G.regiNyitva ? "Kevesebb" : `Továbbiak (${tobbi.length})`}</summary><ul class="gondozas-lista">${tobbi.join("")}</ul></details>`
-    : "") : "";
+  // A korábbi gondozások alapból csukva (a felhasználó kérése: ne foglaljon helyet)
+  const regiek = regiSorok.length ? `<details class="regi-tobbi" ${G.regiNyitva ? "open" : ""} ontoggle="G.regiNyitva=this.open">
+      <summary>Korábbi gondozások (${regiSorok.length})</summary><ul class="gondozas-lista">${regiSorok.join("")}</ul></details>` : "";
   const ful = (k, felirat) => `<button class="ful ${G.ful === k ? "aktiv" : ""}" onclick="G.ful='${k}';gondozasRajzol()">${felirat}</button>`;
   doboz.innerHTML = `
     <div class="gondozas-fej"><h3>🍖 Gondozás</h3>
       <div class="fulek">${ful("kaja", "🍖 Kaja")}${ful("erosito", "⚡ Erősítő")}${ful("vitrin", "🏆 Vitrin")}</div>
       <div class="egyenleg">Elkölthető: <b>${coin}</b> coin${fuggoAr ? ` <span>(${fuggoAr} függőben)</span>` : ""}</div></div>
-    <div class="aruk">${kartyak}</div>
+    <div class="aruk">${kartyak}</div>${G.ful === "vitrin" ? vitrinPakolo() : ""}
     <p class="gondozas-uzenet" style="color:${G.hibas ? "var(--ultra)" : "var(--zold, #4ade80)"}">${vedd(G.uzenet)}</p>
     ${fuggoLista ? `<h3 style="margin-top:14px">Függőben</h3><ul class="gondozas-lista">${fuggoLista}</ul>` : ""}
-    ${regiek ? `<h3 style="margin-top:14px">Legutóbbi gondozások</h3>${regiek}` : ""}
-    <p class="gondozas-info">Óránként egyszer gondozhatod a Chovydat. Stream alatt kb. egy percen belül megkapja, egyébként
-      a bot következő indulásakor; az eredmény utána fél percen belül itt is látszik. Ha közben elköltöd a coint, a kérés elmarad.</p>`;
+    ${regiek}
+    <p class="gondozas-info">Óránként egy gondozás. Stream alatt kb. 1 perc, különben a bot következő indulásakor teljesül.</p>`;
   expedicioRajzol();
   clearTimeout(G.ora);
   if (varni || G.fuggo.length || PROFIL.expedicio) G.ora = setTimeout(gondozasFrissit, 30000); // a visszaszámláló és a függők frissüljenek
 }
 
-// kulon: expedíció / hazahívás (a postaláda nem számítja az óránkénti korlátba)
+function vitrinPakolo() {
+  const p = PROFIL;
+  if (!p.targyak?.length) return '<p class="gondozas-info">Még nincs tárgyad, amit a vitrinbe tehetnél.</p>';
+  const fuggo = new Map(G.fuggo.filter((f) => VITRIN_MIT.test(f.mit)).map((f) => { const m = VITRIN_MIT.exec(f.mit); return [m[2], m[1]]; }));
+  const bentE = (t) => fuggo.has(t.nev) ? fuggo.get(t.nev) === "be" : t.vitrinben;
+  const hely = p.vitrin?.hely ?? 1;
+  const bent = p.targyak.filter(bentE).length;
+  const tetelek = [...p.targyak].sort((x, y) => bentE(y) - bentE(x)).map((t) => {
+    const b = bentE(t), var_ = fuggo.has(t.nev);
+    const gomb = var_ ? '<button disabled>⏳ Elküldve</button>'
+      : b ? `<button class="ki" onclick="gondozasKuld('${encodeURIComponent("vitrinből " + t.nev)}', true)">Ki</button>`
+      : bent >= hely ? '<button disabled title="Előbb vegyél ki egyet, vagy vegyél vitrinhelyet">Tele</button>'
+      : `<button onclick="gondozasKuld('${encodeURIComponent("vitrinbe " + t.nev)}', true)">🛡️ Be</button>`;
+    return `<div class="targy${b ? " bent" : ""}" style="border:1px solid ${szinRitk(t.ritkasag)}">
+      <span class="db">${t.darab > 1 ? "x" + t.darab : ""}</span>
+      <img src="kepek/targyak/${encodeURIComponent(t.nev)}.png" alt="" onerror="this.style.visibility='hidden'">
+      <div>${vedd(t.nev)}</div>${gomb}</div>`;
+  }).join("");
+  return `<h4 class="vitrin-cim">🛡️ Vitrin: ${bent}/${hely} <span>– ami bent van, párbajban nem vihetik el</span></h4>
+    <div class="vitrin-targyak">${tetelek}</div>`;
+}
+
+// kulon: expedíció / hazahívás / vitrinpakolás (a postaláda nem számítja az óránkénti korlátba)
 async function gondozasKuld(nevKodolt, kulon = false) {
   const mit = decodeURIComponent(nevKodolt);
   if (!AKT_KOD || !PROFIL) return;
