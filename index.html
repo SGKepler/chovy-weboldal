@@ -132,6 +132,16 @@
   .allat.megvan::after { content: "✓"; position: absolute; top: 6px; right: 9px; font-weight: 800; color: var(--szin);
                         animation: pipa .5s cubic-bezier(.3,1.6,.6,1); }
   @keyframes pipa { from { transform: scale(0); opacity: 0; } }
+  /* Shiny: az albumban 🌟, ha volt már shinyje abból a fajból; a profilon színeltolás (ha nincs saját shiny kép) és csillámok */
+  .allat.shiny-van::before { content: "🌟"; position: absolute; top: 5px; left: 8px; z-index: 1; animation: pipa .5s cubic-bezier(.3,1.6,.6,1); }
+  .shiny-kep { position: relative; }
+  .shiny-kep.szines img { filter: hue-rotate(150deg) saturate(1.35) drop-shadow(0 0 10px #bff6ff); }
+  .shiny-kep:not(.szines) img { filter: drop-shadow(0 0 10px #bff6ff); }
+  .shiny-kep::before, .shiny-kep::after { content: "✦"; position: absolute; font-size: 28px; color: #e6fdff;
+    text-shadow: 0 0 8px #7deaff, 0 0 16px #fff; animation: shiny-csillog 1.6s ease-in-out infinite; }
+  .shiny-kep::before { top: 8%; left: 10%; } .shiny-kep::after { top: 55%; right: 8%; animation-delay: .8s; }
+  @keyframes shiny-csillog { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(90deg); } }
+  @media (prefers-reduced-motion: reduce) { .shiny-kep::before, .shiny-kep::after { animation: none; opacity: .8; } }
   .esely { display: flex; height: 14px; border-radius: 99px; overflow: hidden; margin: 0 0 8px; }
   .esely-cimkek { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--halvany); margin-bottom: 26px; }
   .esely-cimkek b { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
@@ -228,7 +238,7 @@
   <p class="alcim">Csatornapontból indul minden, a többit a szerencse és a kitartás dönti el.</p>
   <div class="lepesek">
     <div class="kartya"><div class="ikon">🥚</div><h3>1. Kelts ki egyet</h3>
-      <p>Váltsd be az <b>Új állat</b> jutalmat. A tojás 2 etetés után kikel: Közönségestől Ultra Legendásig bármi lehet.</p></div>
+      <p>Váltsd be az <b>Új állat</b> jutalmat. A tojás 2 etetés után kikel: Közönségestől Ultra Legendásig bármi lehet. Nagy ritkán 🌟 <b>shiny</b>, csillogó színváltozat kel ki!</p></div>
     <div class="kartya"><div class="ikon">🍖</div><h3>2. Etesd</h3>
       <p>Minden <b>Etetés</b> +1 erő. 40 erőtől felnőtt, 100-tól végső forma ✨ lesz belőle.</p></div>
     <div class="kartya"><div class="ikon">🗺️</div><h3>3. Kalandozz</h3>
@@ -369,7 +379,9 @@ const vedd = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&
 // hogy a szürkülés fokozatos legyen. A data-kulcs alapján követi a kártyákat az átrendezés animációja.
 function kartya(fajta, r, nev, kep, allapot, kulcs) {
   const szin = `var(${SZINEK[r]})`;
-  const fej = `class="allat${nev ? "" : " titkos"}" data-r="${r}" data-kulcs="${vedd(kulcs)}" data-allapot="${allapot ?? ""}" style="--szin:${szin}"`;
+  // 🌟: a saját gyűjteményben azok a fajok, amelyekből volt már shinyje
+  const shiny = allapot === "megvan" && fajta === "faj" && PROFIL?.album?.shiny?.includes(nev) ? " shiny-van" : "";
+  const fej = `class="allat${nev ? "" : " titkos"}${shiny}" data-r="${r}" data-kulcs="${vedd(kulcs)}" data-allapot="${allapot ?? ""}" style="--szin:${szin}"`;
   if (!nev) return `<div ${fej}><div class="titok-kep"><img src="kepek/allatok/tojas-overlay.png" alt="">
     <span>?</span></div><div class="nev">???</div><div class="ritk" style="color:${szin}">${r}</div></div>`;
   return `<div ${fej}>
@@ -548,9 +560,11 @@ const szinRitk = (r) => `var(${SZINEK[r] ?? "--kozonseges"})`;
 
 function profilRajzol(p) {
   const a = p.allat;
-  const kep = a?.kep ? `kepek/allatok/${encodeURIComponent(a.kep)}` : "kepek/allatok/tojas-overlay.png";
+  const kep = a?.shinyKep ? `kepek/allatok/shiny/${encodeURIComponent(a.shinyKep)}`
+    : a?.kep ? `kepek/allatok/${encodeURIComponent(a.kep)}` : "kepek/allatok/tojas-overlay.png";
+  const kepHTML = `<img class="allat-kep" src="${kep}" alt="">`;
   const fej = a?.faj
-    ? `<h3>${vedd(a.faj)}</h3><div style="color:${szinRitk(a.ritkasag)};font-weight:700">${vedd(a.ritkasag)}</div>
+    ? `<h3>${a.shiny ? "🌟 " : ""}${vedd(a.faj)}</h3>${a.shiny ? '<div style="color:#9ff3ff;font-weight:700">Shiny!</div>' : ""}<div style="color:${szinRitk(a.ritkasag)};font-weight:700">${vedd(a.ritkasag)}</div>
        <div style="color:var(--halvany)">${vedd(a.szint)} · ${a.ero} erő${a.hely ? ` · ${a.hely}. hely` : ""}</div>`
     : a ? `<h3>Tojás 🥚</h3><div style="color:var(--halvany)">${a.tojas} etetést kapott</div>`
     : `<h3>Még nincs Chovyd</h3><div style="color:var(--halvany)">Váltsd be az Új állat jutalmat!</div>`;
@@ -560,7 +574,7 @@ function profilRajzol(p) {
       <div>${t.vitrinben ? "🛡️ " : ""}${vedd(t.nev)}</div></div>`).join("") || "<p style='color:var(--halvany)'>Még nincs tárgyad.</p>";
   document.getElementById("profil-tartalom").innerHTML = `
     <div class="profil">
-      <div class="kartya" style="text-align:center"><img class="allat-kep" src="${kep}" alt="">${fej}
+      <div class="kartya" style="text-align:center">${a?.shiny ? `<div class="shiny-kep${a.shinyKep ? "" : " szines"}">${kepHTML}</div>` : kepHTML}${fej}
         <p style="margin-top:14px">${vedd(p.nev ?? "")}</p>
         <a class="gomb" href="#gyujtemeny-cim" style="margin:6px 0 10px">📖 Gyűjteményem</a><br>
         <button class="szuro" onclick="kilep()">Kilépés</button></div>
