@@ -165,6 +165,7 @@
     border-radius: 10px; padding: 9px 14px; font: 600 16px Consolas, monospace; letter-spacing: 2px; width: 220px; }
   .kod-urlap .gomb { padding: 9px 20px; margin: 0; }
   .kod-urlap .gomb { border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+  .kod-urlap .discord-gomb { background: #5865f2; text-decoration: none; white-space: nowrap; }
   .profil-hiba { color: var(--ultra); min-height: 1em; }
   .profil { display: grid; grid-template-columns: 300px 1fr; gap: 18px; }
   .profil .allat-kep { width: 100%; aspect-ratio: 1; object-fit: contain; }
@@ -195,6 +196,14 @@
     background: var(--lila); color: #fff; padding: 8px 10px; border-radius: 9px; }
   .aru button:disabled { background: var(--vonal); color: var(--halvany); cursor: default; }
   .gondozas-info { color: var(--halvany); font-size: 13px; margin: 12px 0 0; }
+  .exp-gombok { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .exp-gombok button, .exp-haza { border: 1px solid var(--vonal); background: #221d33; color: var(--szoveg); border-radius: 12px;
+    cursor: pointer; font: inherit; padding: 12px; text-align: left; }
+  .exp-gombok button:hover:not(:disabled), .exp-haza:hover { border-color: var(--lila); }
+  .exp-gombok button:disabled { opacity: .5; cursor: default; }
+  .exp-gombok b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .exp-gombok span { color: var(--halvany); font-size: 13px; }
+  .exp-allapot { font-size: 17px; margin: 0 0 12px; }
   .gondozas-uzenet { min-height: 1.3em; margin: 10px 0 0; font-size: 14px; }
   .gondozas-lista { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; }
   .gondozas-lista li { padding: 7px 10px; background: #221d33; border-radius: 9px; margin-bottom: 6px; display: flex; gap: 10px; align-items: center; }
@@ -239,7 +248,7 @@
   <div class="lepesek">
     <div class="kartya"><div class="ikon">🥚</div><h3>1. Kelts ki egyet</h3>
       <p>Váltsd be az <b>Új állat</b> jutalmat. A tojás 2 simogatás után kikel: Közönségestől Ultra Legendásig bármi lehet. Nagy ritkán 🌟 <b>shiny</b>, csillogó színváltozat kel ki!</p></div>
-    <div class="kartya"><div class="ikon">🍖</div><h3>2. Etesd</h3>
+    <div class="kartya"><div class="ikon">🤚</div><h3>2. Simogasd</h3>
       <p>Minden <b>Simogatás</b> +1 erő. 40 erőtől felnőtt, 100-tól végső forma ✨ lesz belőle.</p></div>
     <div class="kartya"><div class="ikon">🗺️</div><h3>3. Kalandozz</h3>
       <p>A <b>Kaland</b> coint és tárgyat hoz. Néha felbukkan valakinek a Chovyja: az első <code>!collect</code> viszi!</p></div>
@@ -264,6 +273,7 @@
     <form id="kod-urlap" class="kod-urlap">
       <input id="kod" placeholder="XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" aria-label="Profilkód">
       <button class="gomb" type="submit">Belépés</button>
+      <a class="gomb discord-gomb" href="https://discord.gg/tW82aYTGXk" target="_blank" rel="noopener" title="A Discord-szerver megnyitása (ha még nem vagy fent, itt csatlakozhatsz)">Discord</a>
     </form>
     <p id="profil-hiba" class="profil-hiba"></p>
   </div>
@@ -302,6 +312,7 @@
     <tr><td><code>!collect</code></td><td>Elkapod a felbukkanó Chovyt: az első kapja a coint.</td></tr>
     <tr><td><code>!join</code> · <code>!tamad</code></td><td>Beszállás a raid boss elleni harcba, támadás.</td></tr>
     <tr><td><code>!album</code></td><td>A gyűjteményed összesítője.</td></tr>
+    <tr><td><code>!haza</code></td><td>Hazahívod a Chovydat az expedícióról (zsákmány nélkül).</td></tr>
     <tr><td><code>!udv</code></td><td>Raiddel jöttél? 10 percig azonnal kapsz egy kikelt Chovyt és 20 coint.</td></tr>
     <tr><td><code>!osszekot &lt;kód&gt;</code></td><td>A Discord-fiókod összekötése (a kódot Discordon a <code>/osszekot</code> adja).</td></tr>
   </table>
@@ -316,6 +327,8 @@
   </div>
   <table style="margin-top:18px">
     <tr><td><code>/napi</code></td><td>Napi coin és egy tárgy.</td></tr>
+    <tr><td><code>/expedicio</code></td><td>4, 6 vagy 8 órás expedícióra küldöd a Chovydat, zsákmánnyal jön vissza. Ezen az oldalon is indítható, stream nélkül.</td></tr>
+    <tr><td><code>/haza</code></td><td>Hazahívod az expedícióról (zsákmány nélkül).</td></tr>
     <tr><td><code>/leltar</code></td><td>A Chovyd, a coinod és a tárgyaid (csak te látod).</td></tr>
     <tr><td><code>/album [ritkaság]</code></td><td>A gyűjteményed, ritkaságonként is (csak te látod).</td></tr>
     <tr><td><code>/vitrin</code></td><td>Tárgy védelembe helyezése (betesz, kivesz).</td></tr>
@@ -592,7 +605,7 @@ function profilRajzol(p) {
 `;
   PROFIL = p;
   if (POSTALADA_URL) {
-    document.getElementById("profil-tartalom").insertAdjacentHTML("beforeend", '<div id="gondozas" class="kartya gondozas"></div>');
+    document.getElementById("profil-tartalom").insertAdjacentHTML("beforeend", '<div id="expedicio" class="kartya gondozas"></div><div id="gondozas" class="kartya gondozas"></div>');
     gondozasFrissit();
   }
   // belépve: nem kell a belépő doboz, a fő gyűjtemény átvált a saját gyűjteményre
@@ -725,11 +738,12 @@ function gondozasRajzol() {
   }).join("");
   const fuggoLista = G.fuggo.map((f) => f.mit === TITKOS_TOJAS
     ? `<li>⏳ 🥚 Titkos tojás <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
+    : EXP_MIT.test(f.mit) ? `<li>⏳ 🧭 ${vedd(expNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : `<li>⏳ ${vedd(f.mit === "vitrin" ? "Vitrinhely" : f.mit)} <span style="color:var(--halvany)">(−${arOf(f.mit)} coin)</span>
       <span class="ido">${idoSzoveg(f.erkezett)}</span><button onclick="gondozasVissza('${f.id}')">Visszavonás</button></li>`).join("");
   const regiek = (p.gondozas ?? []).map((g) => g.mit === TITKOS_TOJAS
     ? `<li>${g.siker ? "✅" : "❌"} <span style="color:var(--epikus)">${vedd(g.szoveg)}</span><span class="ido">${idoSzoveg(g.erkezett)}</span></li>`
-    : `<li>${g.siker ? "✅" : "❌"} ${vedd(g.mit === "vitrin" ? "Vitrinhely" : g.mit)}
+    : `<li>${g.siker ? "✅" : "❌"} ${vedd(g.mit === "vitrin" ? "Vitrinhely" : EXP_MIT.test(g.mit) ? "🧭 " + expNev(g.mit) : g.mit)}
       <span style="color:var(--halvany)">${vedd(g.szoveg)}</span><span class="ido">${idoSzoveg(g.erkezett)}</span></li>`).join("");
   const ful = (k, felirat) => `<button class="ful ${G.ful === k ? "aktiv" : ""}" onclick="G.ful='${k}';gondozasRajzol()">${felirat}</button>`;
   doboz.innerHTML = `
@@ -742,18 +756,20 @@ function gondozasRajzol() {
     ${regiek ? `<h3 style="margin-top:14px">Legutóbbi gondozások</h3><ul class="gondozas-lista">${regiek}</ul>` : ""}
     <p class="gondozas-info">Óránként egyszer gondozhatod a Chovydat. Stream alatt kb. egy percen belül megkapja, egyébként
       a bot következő indulásakor; az eredmény utána fél percen belül itt is látszik. Ha közben elköltöd a coint, a kérés elmarad.</p>`;
+  expedicioRajzol();
   clearTimeout(G.ora);
-  if (varni || G.fuggo.length) G.ora = setTimeout(gondozasFrissit, 30000); // a visszaszámláló és a függők frissüljenek
+  if (varni || G.fuggo.length || PROFIL.expedicio) G.ora = setTimeout(gondozasFrissit, 30000); // a visszaszámláló és a függők frissüljenek
 }
 
-async function gondozasKuld(nevKodolt) {
+// kulon: expedíció / hazahívás (a postaláda nem számítja az óránkénti korlátba)
+async function gondozasKuld(nevKodolt, kulon = false) {
   const mit = decodeURIComponent(nevKodolt);
   if (!AKT_KOD || !PROFIL) return;
   const id = hex(crypto.getRandomValues(new Uint8Array(8)));
   try {
     const v = await fetch(`${POSTALADA_URL}/keres`, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ hash: await hashel(AKT_KOD), id, uzenet: await titkosit({ mit, ido: most() }, AKT_KOD),
-        torlo: hex(await sha256(await torloTitok(AKT_KOD, id))) }) });
+        torlo: hex(await sha256(await torloTitok(AKT_KOD, id))), ...(kulon ? { kulon: true } : {}) }) });
     const d = await v.json();
     if (v.ok) [G.uzenet, G.hibas] = ["Elküldve! ⏳ A bot hamarosan teljesíti.", false];
     else if (d.hiba === "korlat") [G.uzenet, G.hibas] = ["Óránként csak egyszer gondozhatod.", true];
@@ -776,6 +792,51 @@ async function gondozasVissza(id) {
     [G.uzenet, G.hibas] = ["A postaláda most nem érhető el.", true];
   }
   gondozasFrissit();
+}
+
+// --- 🧭 Expedíció (expedicio.js): 4/6/8 órára, a postaládán át (kulon: nem számít a gondozás óránkénti korlátjába).
+// Az idő a küldéstől számít; a zsákmányt a bot adja, amikor fut. Hazahívás: zsákmány nélkül.
+const EXP_MIT = /^(expedíció( \d+| vége)?|hazahívás)$/;
+const EXP_ORAK = { 4: "20–80 coin + 1 tárgy", 6: "30–100 coin + 1–2 tárgy", 8: "40–120 coin + 2 tárgy, és esély egy ritka+ tárgyra" };
+const expNev = (mit) => mit === "hazahívás" ? "Hazahívás" : mit === "expedíció vége" ? "Expedíció vége" : `Expedíció (${mit.split(" ")[1]} óra)`;
+function expHatra(ms) {
+  const perc = Math.max(1, Math.ceil(ms / 60000));
+  return perc >= 60 ? `${Math.floor(perc / 60)} ó ${perc % 60} p` : `${perc} p`;
+}
+function expedicioAllapot() {
+  if (G.fuggo.some((f) => f.mit === "hazahívás")) return { tip: "haza" };
+  const indulo = G.fuggo.filter((f) => /^expedíció \d+$/.test(f.mit)).at(-1);
+  if (indulo) { const ora = Number(indulo.mit.split(" ")[1]); return { tip: "uton", ora, veg: (indulo.erkezett + ora * 3600) * 1000 }; }
+  if (PROFIL.expedicio) return { tip: "uton", ...PROFIL.expedicio };
+  return { tip: "itthon" };
+}
+function expedicioRajzol() {
+  const doboz = document.getElementById("expedicio");
+  if (!doboz || !PROFIL) return;
+  const a = expedicioAllapot();
+  let tartalom;
+  if (!PROFIL.allat?.faj) tartalom = '<p class="exp-allapot">Expedícióra csak kikelt Chovy mehet.</p>';
+  else if (a.tip === "haza") tartalom = '<p class="exp-allapot">🏠 Hazahívás elküldve, a bot hamarosan feldolgozza.</p>';
+  else if (a.tip === "uton" && a.veg > Date.now()) {
+    tartalom = `<p class="exp-allapot">🧭 Expedíción (${a.ora} óra): még <b>${expHatra(a.veg - Date.now())}</b></p>
+      <button class="exp-haza" onclick="expedicioHaza()">🏠 Hazahívás (zsákmány nélkül)</button>`;
+  } else if (a.tip === "uton") {
+    tartalom = '<p class="exp-allapot">🎒 Hazaért! A zsákmányt a bot következő indulásakor kapod (stream alatt egy percen belül).</p>';
+  } else {
+    tartalom = `<div class="exp-gombok">${[4, 6, 8].map((o) => `<button onclick="expedicioIndit(${o})"><b>🧭 ${o} óra</b><span>${EXP_ORAK[o]}</span></button>`).join("")}</div>`;
+  }
+  doboz.innerHTML = `<div class="gondozas-fej"><h3>🧭 Expedíció</h3></div>${tartalom}
+    <p class="gondozas-info">Az idő a küldéstől számít, stream nélkül is. Úton a Chovyd nem kalandozhat, nem párbajozhat, nem simogatható
+      és nem szállhat be raidbe. Hazahívhatod itt, a chatben (<code>!haza</code>) vagy Discordon (<code>/haza</code>), de akkor nincs zsákmány.
+      Nem számít bele az óránkénti gondozásba.</p>`;
+}
+function expedicioIndit(ora) {
+  if (confirm(`Elküldöd a Chovydat ${ora} órás expedícióra? Addig nem használhatod (hazahívni bármikor lehet, de akkor nincs zsákmány).`)) {
+    gondozasKuld(encodeURIComponent(`expedíció ${ora}`), true);
+  }
+}
+function expedicioHaza() {
+  if (confirm("Biztosan hazahívod? Így nem kap zsákmányt.")) gondozasKuld(encodeURIComponent("hazahívás"), true);
 }
 
 // --- Easter egg: a fejléc tojására belépve 22-szer kattintva egyszer egy véletlen, még nem látott epikus faj kerül az
