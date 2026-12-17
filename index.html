@@ -596,17 +596,41 @@ async function profilBetolt(kod) {
   const hiba = document.getElementById("profil-hiba");
   hiba.textContent = "";
   if (normalizal(kod).length !== 12) { hiba.textContent = "A kód 12 karakterből áll (pl. ABCD-EFGH-JKMN)."; return; }
-  try {
-    const v = await fetch(`profil/${await hashel(kod)}.json`, { cache: "no-store" });
-    if (!v.ok) throw 0;
+  const p = await profilLetolt(kod);
+  if (p) {
     AKT_KOD = kod;
-    profilRajzol(await kibont(await v.json(), kod));
+    profilRajzol(p);
     localStorage.setItem("chovyKod", kod); // ezen a gépen megjegyzi
-  } catch {
-    hiba.textContent = "Nincs ilyen kód. Ha most kérted, várj pár percet (a weboldal épp frissül), és próbáld újra. Lehet az is, hogy elírtad, vagy azóta új kódot kértél.";
+  } else {
+    hiba.textContent = "Nincs ilyen kód. Ha most kérted, várj fél percet, és próbáld újra. Lehet az is, hogy elírtad, vagy azóta új kódot kértél.";
     document.getElementById("profil-tartalom").innerHTML = "";
   }
 }
+// Azonnali profil: a bot a változásokat pár másodpercen belül a postaládába teszi (titkosítva, mint a GitHubon);
+// mindkét helyről lekérjük, és a frissebbet mutatjuk (ha a postaláda nem érhető el, marad a GitHubos)
+async function profilLetolt(kod) {
+  const h = await hashel(kod);
+  const leker = async (url) => {
+    try {
+      const v = await fetch(url, { cache: "no-store" });
+      return v.ok ? await kibont(await v.json(), kod) : null;
+    } catch { return null; }
+  };
+  const [elo, github] = await Promise.all([POSTALADA_URL ? leker(`${POSTALADA_URL}/profil?hash=${h}`) : null, leker(`profil/${h}.json`)]);
+  return [elo, github].filter(Boolean).sort((x, y) => new Date(y.frissitve) - new Date(x.frissitve))[0] ?? null;
+}
+// Belépve 20 mp-enként (és amikor a lap újra előtérbe kerül) megnézzük, változott-e; csak változáskor rajzolunk újra
+async function profilUjratolt() {
+  if (!AKT_KOD || !PROFIL || document.hidden) return;
+  const kod = AKT_KOD;
+  const p = await profilLetolt(kod);
+  if (!p || kod !== AKT_KOD || p.frissitve === PROFIL?.frissitve) return;
+  const sajat = sajatMutat.checked; // a néző kapcsolóját nem írjuk felül
+  profilRajzol(p);
+  if (sajatMutat.checked !== sajat) { sajatMutat.checked = sajat; kapcsolokFrissit(); fo.rajzol(); savokFrissit(); }
+}
+setInterval(profilUjratolt, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) profilUjratolt(); });
 function kilep() {
   AKT_KOD = null;
   localStorage.removeItem("chovyKod");
@@ -703,7 +727,7 @@ function gondozasRajzol() {
     ${fuggoLista ? `<h3 style="margin-top:14px">Függőben</h3><ul class="gondozas-lista">${fuggoLista}</ul>` : ""}
     ${regiek ? `<h3 style="margin-top:14px">Legutóbbi gondozások</h3><ul class="gondozas-lista">${regiek}</ul>` : ""}
     <p class="gondozas-info">Óránként egyszer gondozhatod a Chovydat. Stream alatt kb. egy percen belül megkapja, egyébként
-      a bot következő indulásakor; az eredmény a következő weboldal-frissítés után látszik itt. Ha közben elköltöd a coint, a kérés elmarad.</p>`;
+      a bot következő indulásakor; az eredmény utána fél percen belül itt is látszik. Ha közben elköltöd a coint, a kérés elmarad.</p>`;
   clearTimeout(G.ora);
   if (varni || G.fuggo.length) G.ora = setTimeout(gondozasFrissit, 30000); // a visszaszámláló és a függők frissüljenek
 }
