@@ -204,6 +204,21 @@
   .exp-gombok b { display: block; font-size: 18px; margin-bottom: 4px; }
   .exp-gombok span { color: var(--halvany); font-size: 13px; }
   .exp-allapot { font-size: 17px; margin: 0 0 12px; }
+  /* Az expedíció-doboz kiemelve (a felhasználó szerint beleolvadt): türkiz keret és háttér, forgó iránytű; amíg itthon
+     van a Chovy, az egész doboz lüktet (mint a „Saját gyűjteményem” kapcsoló kikapcsolva), úton haladás-sáv */
+  #expedicio { border: 1px solid #2dd4bf88; background: linear-gradient(135deg, #12343a 0%, #1d1830 60%); position: relative; }
+  #expedicio.exp-hiv { animation: exp-pulzal 2.4s ease-out infinite; }
+  @keyframes exp-pulzal { 0% { box-shadow: 0 0 0 0 rgba(45,212,191,.55); } 70%, 100% { box-shadow: 0 0 0 14px rgba(45,212,191,0); } }
+  #expedicio h3 { font-size: 22px; color: #5eead4; }
+  #expedicio .exp-iranytu { display: inline-block; animation: exp-forog 6s ease-in-out infinite; }
+  @keyframes exp-forog { 0%, 100% { rotate: -25deg; } 50% { rotate: 25deg; } }
+  #expedicio .exp-uj { background: #2dd4bf; color: #0b2a2a; font-size: 12px; font-weight: 800; border-radius: 99px; padding: 2px 9px; }
+  #expedicio .exp-gombok button { border-color: #2dd4bf66; background: #163c40; }
+  #expedicio .exp-gombok button:hover:not(:disabled) { border-color: #5eead4; box-shadow: 0 0 18px rgba(45,212,191,.45); transform: translateY(-2px); }
+  #expedicio .exp-gombok button { transition: transform .2s, box-shadow .2s; }
+  .exp-sav { height: 10px; border-radius: 99px; background: #ffffff1a; overflow: hidden; margin: 0 0 12px; }
+  .exp-sav i { display: block; height: 100%; background: linear-gradient(90deg, #2dd4bf, #a7f3d0); border-radius: 99px; }
+  @media (prefers-reduced-motion: reduce) { #expedicio.exp-hiv, #expedicio .exp-iranytu { animation: none; } }
   .gondozas-uzenet { min-height: 1.3em; margin: 10px 0 0; font-size: 14px; }
   .gondozas-lista { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; }
   .gondozas-lista li { padding: 7px 10px; background: #221d33; border-radius: 9px; margin-bottom: 6px; display: flex; gap: 10px; align-items: center; }
@@ -814,18 +829,21 @@ function expedicioRajzol() {
   const doboz = document.getElementById("expedicio");
   if (!doboz || !PROFIL) return;
   const a = expedicioAllapot();
+  doboz.classList.toggle("exp-hiv", Boolean(PROFIL.allat?.faj) && a.tip === "itthon"); // itthon: lüktet, hívogat
   let tartalom;
   if (!PROFIL.allat?.faj) tartalom = '<p class="exp-allapot">Expedícióra csak kikelt Chovy mehet.</p>';
   else if (a.tip === "haza") tartalom = '<p class="exp-allapot">🏠 Hazahívás elküldve, a bot hamarosan feldolgozza.</p>';
   else if (a.tip === "uton" && a.veg > Date.now()) {
+    const kesz = Math.min(100, Math.max(0, 100 - (100 * (a.veg - Date.now())) / (a.ora * 3600000)));
     tartalom = `<p class="exp-allapot">🧭 Expedíción (${a.ora} óra): még <b>${expHatra(a.veg - Date.now())}</b></p>
+      <div class="exp-sav"><i style="width:${kesz.toFixed(1)}%"></i></div>
       <button class="exp-haza" onclick="expedicioHaza()">🏠 Hazahívás (zsákmány nélkül)</button>`;
   } else if (a.tip === "uton") {
     tartalom = '<p class="exp-allapot">🎒 Hazaért! A zsákmányt a bot következő indulásakor kapod (stream alatt egy percen belül).</p>';
   } else {
     tartalom = `<div class="exp-gombok">${[4, 6, 8].map((o) => `<button onclick="expedicioIndit(${o})"><b>🧭 ${o} óra</b><span>${EXP_ORAK[o]}</span></button>`).join("")}</div>`;
   }
-  doboz.innerHTML = `<div class="gondozas-fej"><h3>🧭 Expedíció</h3></div>${tartalom}
+  doboz.innerHTML = `<div class="gondozas-fej"><h3><span class="exp-iranytu">🧭</span> Expedíció</h3><span class="exp-uj">ÚJ</span></div>${tartalom}
     <p class="gondozas-info">Az idő a küldéstől számít, stream nélkül is. Úton a Chovyd nem kalandozhat, nem párbajozhat, nem simogatható
       és nem szállhat be raidbe. Hazahívhatod itt, a chatben (<code>!haza</code>) vagy Discordon (<code>/haza</code>), de akkor nincs zsákmány.
       Nem számít bele az óránkénti gondozásba.</p>`;
