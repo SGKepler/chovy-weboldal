@@ -692,6 +692,7 @@ async function profilBetolt(kod) {
     AKT_KOD = kod;
     profilRajzol(p);
     localStorage.setItem("chovyKod", kod); // ezen a gépen megjegyzi
+    eloKapcsol();
   } else {
     hiba.textContent = "Nincs ilyen kód. Ha most kérted, várj fél percet, és próbáld újra. Lehet az is, hogy elírtad, vagy azóta új kódot kértél.";
     document.getElementById("profil-tartalom").innerHTML = "";
@@ -720,10 +721,57 @@ async function profilUjratolt() {
   profilRajzol(p);
   if (sajatMutat.checked !== sajat) { sajatMutat.checked = sajat; kapcsolokFrissit(); fo.rajzol(); savokFrissit(); }
 }
-setInterval(profilUjratolt, 20000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) profilUjratolt(); });
+// élő kapcsolat mellett csak minden 3. alkalommal (tartalék), nélküle 20 mp-enként
+let ujratoltSzamlalo = 0;
+setInterval(() => { if (!eloVan() || ++ujratoltSzamlalo % 3 === 0) profilUjratolt(); }, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { profilUjratolt(); eloKapcsol(); } });
+
+// Élő kapcsolat a postaládával (terv: docs/superpowers/specs/2026-12-17-azonnali-postalada-design.md): a bot munkája után
+// azonnal jelez: "kesz" = egy kérésed elkészült, "profil" = frissült a profilod (stream közben is). Titkot nem küldünk,
+// csak a profil hash-ét; ha a kapcsolat nincs meg, marad a lekérdezés.
+const ELO = { ws: null, hash: null, var: 3000, pong: 0, volt: false };
+const eloVan = () => ELO.ws?.readyState === 1;
+async function eloKapcsol() {
+  if (!POSTALADA_URL || !AKT_KOD || document.hidden || !("WebSocket" in window)) return;
+  const hash = await hashel(AKT_KOD);
+  if (ELO.ws && ELO.hash === hash && ELO.ws.readyState <= 1) return;
+  eloBont();
+  let ws;
+  try { ws = new WebSocket(`${POSTALADA_URL.replace(/^http/, "ws")}/figyel?hash=${hash}`); } catch { return; }
+  Object.assign(ELO, { ws, hash, pong: Date.now() });
+  ws.onopen = () => {
+    ELO.var = 3000;
+    if (ELO.volt) { gondozasFrissit(); profilUjratolt(); } // újrakapcsolódáskor pótoljuk, ami közben történt
+    ELO.volt = true;
+  };
+  ws.onmessage = (m) => {
+    if (m.data === "pong") { ELO.pong = Date.now(); return; }
+    let d;
+    try { d = JSON.parse(m.data); } catch { return; }
+    if (d.t === "kesz") gondozasFrissit();
+    else if (d.t === "profil") profilUjratolt();
+  };
+  ws.onclose = () => {
+    if (ELO.ws !== ws) return;
+    ELO.ws = null;
+    setTimeout(eloKapcsol, ELO.var);
+    ELO.var = Math.min(ELO.var * 2, 60000);
+  };
+}
+function eloBont() {
+  const ws = ELO.ws;
+  ELO.ws = null;
+  ELO.volt = false;
+  if (ws) try { ws.close(); } catch {}
+}
+setInterval(() => {
+  if (!eloVan()) return;
+  if (Date.now() - ELO.pong > 75000) return ELO.ws.close(); // nem jött pong: halott kapcsolat
+  ELO.ws.send("ping");
+}, 30000);
 function kilep() {
   AKT_KOD = null;
+  eloBont();
   localStorage.removeItem("chovyKod");
   PROFIL = null;
   document.querySelector(".profil-belepo").classList.remove("rejtve");
@@ -764,6 +812,7 @@ const idoSzoveg = (mp) => new Date(mp * 1000).toLocaleString("hu-HU", { month: "
 
 async function gondozasFrissit() {
   if (!POSTALADA_URL || !PROFIL || !AKT_KOD) return;
+  const voltFuggo = G.fuggo.length;
   try {
     const v = await fetch(`${POSTALADA_URL}/fuggo?hash=${await hashel(AKT_KOD)}`, { cache: "no-store" });
     const d = await v.json();
@@ -774,6 +823,14 @@ async function gondozasFrissit() {
     }
   } catch {
     [G.uzenet, G.hibas] = ["A postaláda most nem érhető el, próbáld később.", true];
+  }
+  // ha egy kérés elkészült, a bot már feltette az új profilt: azonnal letöltjük (és pár mp múlva még egyszer, biztosra)
+  // (G.varProfil: a küldés után akkor is, ha a bot olyan gyors volt, hogy függőként sem láttuk)
+  if (G.fuggo.length < voltFuggo || (G.varProfil && !G.fuggo.length)) {
+    if (G.varProfil && !G.hibas) G.uzenet = "✅ Kész! Az eredményt lent, a gondozások között látod.";
+    G.varProfil = false;
+    profilUjratolt();
+    setTimeout(profilUjratolt, 4000);
   }
   gondozasRajzol();
 }
@@ -830,11 +887,14 @@ function gondozasRajzol() {
     <p class="gondozas-uzenet" style="color:${G.hibas ? "var(--ultra)" : "var(--zold, #4ade80)"}">${vedd(G.uzenet)}</p>
     ${fuggoLista ? `<h3 style="margin-top:14px">Függőben</h3><ul class="gondozas-lista">${fuggoLista}</ul>` : ""}
     ${regiek}
-    <p class="gondozas-info">Óránként egy gondozás. Stream alatt kb. 1 perc, különben a bot következő indulásakor teljesül.</p>`;
+    <p class="gondozas-info">Óránként egy gondozás. Pár másodperc alatt teljesül, stream nélkül is.</p>`;
   felszerelesRajzol();
   expedicioRajzol();
   clearTimeout(G.ora);
-  if (varni || G.fuggo.length || PROFIL.expedicio) G.ora = setTimeout(gondozasFrissit, 30000); // a visszaszámláló és a függők frissüljenek
+  // függő kérésnél nézzük, elkészült-e: élő kapcsolattal csak tartaléknak (15 mp), nélküle 4 mp-enként (a bot 5 mp-enként
+  // dolgoz fel); különben a visszaszámláló 30 mp-enként
+  if (G.fuggo.length) G.ora = setTimeout(gondozasFrissit, eloVan() ? 15000 : 4000);
+  else if (varni || PROFIL.expedicio) G.ora = setTimeout(gondozasFrissit, 30000);
 }
 
 // --- ⚔️ Felszerelés (felszereles.js): a felrakás / levétel a postaládán megy, mint a vitrinpakolás ---
@@ -978,7 +1038,7 @@ async function gondozasKuld(nevKodolt, kulon = false) {
       body: JSON.stringify({ hash: await hashel(AKT_KOD), id, uzenet: await titkosit({ mit, ido: most() }, AKT_KOD),
         torlo: hex(await sha256(await torloTitok(AKT_KOD, id))), ...(kulon ? { kulon: true } : {}) }) });
     const d = await v.json();
-    if (v.ok) [G.uzenet, G.hibas] = ["Elküldve! ⏳ A bot hamarosan teljesíti.", false];
+    if (v.ok) { [G.uzenet, G.hibas] = ["Elküldve! ⏳ A bot pár másodpercen belül teljesíti.", false]; G.varProfil = true; }
     else if (d.hiba === "korlat") [G.uzenet, G.hibas] = ["Óránként csak egyszer gondozhatod.", true];
     else if (d.hiba === "tele") [G.uzenet, G.hibas] = ["Túl sok függő kérésed van, várd meg, míg a bot feldolgozza.", true];
     else if (d.hiba === "nincs-profil") [G.uzenet, G.hibas] = ["A kódod még nincs fent a weboldalon, pár perc múlva próbáld újra.", true];
