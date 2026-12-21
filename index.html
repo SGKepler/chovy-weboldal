@@ -424,8 +424,8 @@
     <tr><td><code>/elad</code></td><td>Eladod a tárgyat a botnak, mint a <code>!elad</code> (óránként egyszer, a kettő együtt).</td></tr>
     <tr><td><code>/mutat</code></td><td>Megmutatod a többieknek egy tárgyadat.</td></tr>
     <tr><td><code>/ranglista</code></td><td>A legerősebb Chovyk és a te helyezésed.</td></tr>
-    <tr><td><code>/piac</code> · <code>/keres</code></td><td>Tárgyak eladása és vételi hirdetés (a #piac csatornában).</td></tr>
-    <tr><td><code>/csere</code></td><td>Tárgy- vagy coincsere egy másik játékossal.</td></tr>
+    <tr><td><code>/piac</code> · <code>/keres</code></td><td>Tárgyak eladása és vételi hirdetés (bármelyik Chovy szobában). A <code>/keres</code> több darabot is kérhet.</td></tr>
+    <tr><td><code>/csere</code></td><td>Tárgy- vagy coincsere egy másik játékossal, több darabbal is.</td></tr>
     <tr><td><code>/osszekot</code></td><td>Kódot kapsz a Twitch-fiókod összekötéséhez.</td></tr>
     <tr><td><code>/profilkod</code></td><td>Kódot kapsz, amivel ezen az oldalon megnézheted a saját profilod.</td></tr>
   </table></div>
@@ -1004,7 +1004,7 @@ function felszerelesRajzol() {
   const tele = rajta.size >= FELSZ_HELYEK;
   const kuld = (mi, nev) => `gondozasKuld('${encodeURIComponent(mi + " " + nev)}', true)`;
   const targy = (nev) => p.targyak.find((t) => t.nev === nev) ?? { nev, darab: 1, ritkasag: p.felszereles?.find((t) => t.nev === nev)?.ritkasag };
-  const helyek = [...rajta].map((nev) => targyNegyzet(targy(nev), fuggo.has(nev) ? '<button disabled>⏳ Elküldve</button>'
+  const helyek = [...rajta].map((nev) => targyNegyzet({ ...targy(nev), darab: 1 }, fuggo.has(nev) ? '<button disabled>⏳ Elküldve</button>'
     : uton ? '<button disabled>Úton</button>' : `<button class="ki" onclick="${kuld("levesz", nev)}">Levesz</button>`));
   while (helyek.length < FELSZ_HELYEK) helyek.push('<div class="ures">üres hely</div>');
   const felszEro = [...rajta].reduce((o, n) => o + (targyInfo(n)?.ero ?? 0), 0);
@@ -1013,7 +1013,9 @@ function felszerelesRajzol() {
   for (const n of rajta) { const t = targyInfo(n)?.tipus; if (t) tipusDb[t] = (tipusDb[t] ?? 0) + 1; }
   const szettSor = Object.entries(tipusDb).map(([t, n]) => n >= SZETT_DB
     ? `<span class="aktiv">${TIPUSOK[t][0]} ${TIPUSOK[t][1]} szett aktív</span>` : `<span>${TIPUSOK[t][0]} ${TIPUSOK[t][1]} ${n}/${SZETT_DB}</span>`).join("");
-  const tobbi = p.targyak.filter((t) => !rajta.has(t.nev) && targyInfo(t.nev)).map((t) => {
+  const tobbi = p.targyak.filter((t) => (!rajta.has(t.nev) || t.darab > 1) && targyInfo(t.nev)).map((t) => {
+    // egy tárgyból egy lehet rajta: a többi példány itt marad, a viselt nélkül számolva
+    if (rajta.has(t.nev)) return targyNegyzet({ ...t, darab: t.darab - 1 }, '<button disabled title="Egy tárgyból csak egy lehet rajta">Már viseled</button>');
     const szabad = t.darab - (t.vitrinben ? 1 : 0);
     const gomb = fuggo.has(t.nev) ? '<button disabled>⏳ Elküldve</button>'
       : uton ? '<button disabled>Úton</button>'
@@ -1038,18 +1040,22 @@ function vitrinPakolo() {
   const bentE = (t) => fuggo.has(t.nev) ? fuggo.get(t.nev) === "be" : t.vitrinben;
   const hely = p.vitrin?.hely ?? 1;
   const bent = p.targyak.filter(bentE).length;
-  const tetelek = [...p.targyak].sort((x, y) => bentE(y) - bentE(x)).map((t) => {
+  const kartya = (t, b, darab, gomb) => `<div class="targy${b ? " bent" : ""}" style="border:1px solid ${szinRitk(t.ritkasag)}">
+      <span class="db">${darab > 1 ? "x" + darab : ""}</span>
+      <img src="kepek/targyak/${encodeURIComponent(t.nev)}.png" alt="" onerror="this.style.visibility='hidden'">
+      <div>${vedd(t.nev)}</div>${szalagHTML(t.nev)}${gomb}</div>`;
+  // a vitrin egy példányt véd: az külön kártya, a többi példány nem védett
+  const tetelek = [...p.targyak].sort((x, y) => bentE(y) - bentE(x)).flatMap((t) => {
     const b = bentE(t), var_ = fuggo.has(t.nev);
     const gomb = var_ ? '<button disabled>⏳ Elküldve</button>'
       : b ? `<button class="ki" onclick="gondozasKuld('${encodeURIComponent("vitrinből " + t.nev)}', true)">Ki</button>`
       : t.darab < 2 && felszRajta().has(t.nev) ? '<button disabled title="A Chovyd viseli, előbb vedd le">Viseli</button>'
       : bent >= hely ? '<button disabled title="Előbb vegyél ki egyet, vagy vegyél vitrinhelyet">Tele</button>'
       : `<button onclick="gondozasKuld('${encodeURIComponent("vitrinbe " + t.nev)}', true)">🛡️ Be</button>`;
-    return `<div class="targy${b ? " bent" : ""}" style="border:1px solid ${szinRitk(t.ritkasag)}">
-      <span class="db">${t.darab > 1 ? "x" + t.darab : ""}</span>
-      <img src="kepek/targyak/${encodeURIComponent(t.nev)}.png" alt="" onerror="this.style.visibility='hidden'">
-      <div>${vedd(t.nev)}</div>${szalagHTML(t.nev)}${gomb}</div>`;
-  }).join("");
+    if (!b) return [{ b, html: kartya(t, false, t.darab, gomb) }];
+    const vedett = { b, html: kartya(t, true, 1, gomb) };
+    return t.darab > 1 ? [vedett, { b: false, html: kartya(t, false, t.darab - 1, '<button disabled title="A vitrin egy tárgyból egy példányt véd">Nem védett</button>') }] : [vedett];
+  }).sort((x, y) => y.b - x.b).map((k) => k.html).join("");
   return `<h4 class="vitrin-cim">🛡️ Vitrin: ${bent}/${hely} <span>– ami bent van, párbajban nem vihetik el</span></h4>
     <div class="vitrin-targyak">${tetelek}</div>`;
 }
