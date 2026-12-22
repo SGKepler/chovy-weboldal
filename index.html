@@ -319,6 +319,38 @@
   .nev-urlap { display: flex; gap: 8px; margin-top: 10px; }
   .nev-urlap input { flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--vonal); background: var(--kartya); color: var(--szoveg); }
   .nev-urlap button { border: 0; cursor: pointer; font: inherit; font-weight: 700; background: var(--lila); color: #fff; padding: 8px 12px; border-radius: 9px; }
+  /* 👥 Nyílt profilok (nyilt.js): kapcsoló a profilkártyán, lenyitható lista, más profilja ablakban */
+  .lathato { margin: 16px 0 4px; padding-top: 14px; border-top: 1px solid var(--vonal); font-size: 14px; }
+  .lathato .megj { color: var(--halvany); font-size: 13px; margin: 8px 0 0; }
+  .nyiltak { margin-top: 18px; padding: 0; }
+  .nyiltak > summary { cursor: pointer; padding: 16px 22px; font-weight: 700; user-select: none; }
+  .nyiltak > summary span { color: var(--halvany); font-weight: 600; margin-left: 6px; }
+  .nyiltak > div { padding: 0 22px 20px; }
+  .nyiltak input { width: 100%; max-width: 280px; margin-bottom: 12px; font: inherit; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--vonal); background: #221d33; color: var(--szoveg); }
+  .nyilt-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; max-height: 340px; overflow-y: auto; }
+  .nyilt-lista button { display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; font: inherit; color: var(--szoveg);
+    background: #221d33; border: 1px solid var(--vonal); border-radius: 10px; padding: 8px 12px; min-width: 0; }
+  .nyilt-lista button:hover, .nyilt-lista button:focus-visible { border-color: var(--lila); }
+  .nyilt-lista .kep { flex: none; width: 46px; height: 46px; position: relative; } .nyilt-lista .kep img { width: 100%; height: 100%; object-fit: contain; }
+  .nyilt-lista .kep.titok-kep span { font-size: 24px; }
+  .nyilt-lista .ki { min-width: 0; } .nyilt-lista .ki > * { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .nyilt-lista .ki span { color: var(--halvany); font-size: 13px; }
+  #mas { width: min(1040px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--vonal); border-radius: 18px; background: var(--hatter, #100e1a); color: var(--szoveg); overflow: hidden auto; }
+  #mas::backdrop { background: #07060ccc; backdrop-filter: blur(3px); }
+  .mas-fej { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; background: var(--kartya); border-bottom: 1px solid var(--vonal); }
+  .mas-fej h2 { margin: 0; font-size: 20px; }
+  .mas-fej button { border: 0; background: none; color: var(--szoveg); font-size: 22px; line-height: 1; cursor: pointer; padding: 6px 10px; }
+  .mas-test { display: grid; grid-template-columns: 250px 1fr; gap: 22px; padding: 22px; align-items: start; }
+  .mas-chovy { text-align: center; } .mas-chovy h3 { margin: 8px 0 4px; } .mas-chovy .allat-kep { width: 100%; aspect-ratio: 1; object-fit: contain; }
+  .mas-chovy .titok-kep { border-radius: 14px; box-shadow: 0 0 0 2px var(--szin), 0 0 18px color-mix(in srgb, var(--szin) 35%, transparent); padding: 10px; }
+  .mas-chovy .titok-kep span { font-size: 84px; }
+  .mas-chovy p { margin: 6px 0 0; color: var(--halvany); font-size: 14px; }
+  .mas-galeria { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
+  /* neki megvan, csak nem mutatjuk, mi az: a tojás látszik, nem fekete folt */
+  #mas .megvan .titok-kep img, .mas-chovy .titok-kep img { filter: brightness(.55) saturate(.8) blur(1px); opacity: 1; }
+  .mas-galeria .allat:hover { transform: none; } .mas-galeria .cimke { font-size: 11px; color: var(--halvany); margin-top: 3px; }
+  @media (max-width: 800px) { .mas-test { grid-template-columns: 1fr; padding: 16px; } .mas-chovy .allat-kep, .mas-chovy .titok-kep { max-width: 200px; margin: 0 auto; }
+    .mas-galeria { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } #mas .fulek { display: flex; } #mas .ful { flex: 1; padding: 9px 6px; font-size: 14px; } }
   /* a Kaja/Erősítő/Vitrin fülek kerete lüktet, amíg a néző egyszer rá nem kattint (localStorage chovyFulLatta) */
   .fulek.hiv { animation: pulzal 2.4s ease-out infinite; border-color: rgba(155,107,255,.7); }
 </style>
@@ -365,6 +397,8 @@
       <p>Gyűjtsd össze az összes fajt és tárgyat egy ritkaságból, és jutalmat kapsz érte.</p></div>
     <div class="kartya"><div class="ikon">🤗</div><h3>Barátság</h3>
       <p>Öleld meg óránként egyszer: <code>!oleles</code>, Discordon <code>/oleles</code>, vagy itt a profilodban. Erőt nem ad, de nő a Barátság, és <b>50 ölelés</b> után <b>elnevezheted</b>. Új Chovynál elölről indul.</p></div>
+    <div class="kartya"><div class="ikon">👥</div><h3>Nyílt profilok</h3>
+      <p>Belépve megnézheted a többiek Chovyját, tárgyait és albumát, ha nyíltra állították a profiljukat. A tiéd alapból privát, a profilodon kapcsolhatod.</p></div>
     <div class="kartya"><div class="ikon">🍀</div><h3>Balszerencse ellen</h3>
       <p>Sokáig nem jött jó tárgy? Pár Közönséges után tárgyanként nő az esélyed: a 9. már biztosan <b>Ritka</b> vagy jobb, a 33. pedig <b>Epikus</b> vagy jobb. (Kaland, expedíció, napi jutalom)</p></div>
   </div>
@@ -418,7 +452,9 @@
     <p id="profil-hiba" class="profil-hiba"></p>
   </div>
   <!-- belépve a belépő sáv helyén a saját profil látszik -->
-  <div id="profil" hidden><div id="profil-tartalom"></div></div>
+  <div id="profil" hidden><div id="profil-tartalom"></div>
+    <details class="kartya nyiltak" id="nyiltak"><summary>👥 Nyílt profilok<span id="nyiltak-db"></span></summary><div id="nyiltak-test"></div></details></div>
+  <dialog id="mas" aria-label="Nyílt profil"></dialog>
   <div class="cim-sor"><h2 id="gyujtemeny-cim">Gyűjtemény</h2>
     <button class="info-gomb" aria-expanded="false" aria-controls="gyujtemeny-info" title="Mi ez?"
       onclick="const n=this.getAttribute('aria-expanded')!=='true';this.setAttribute('aria-expanded',n);document.getElementById('gyujtemeny-info').hidden=!n">i</button></div>
@@ -718,9 +754,10 @@ const normalizal = (k) => k.toUpperCase().replace(/[^A-Z0-9]/g, "");
 const sha256 = async (s) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
 const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
 const hashel = async (kod) => hex(await sha256(normalizal(kod)));
-async function kibont({ iv, adat }, kod) {
+const kibont = async (csomag, kod) => kibontKulccsal(csomag, await sha256("chovy-kulcs|" + normalizal(kod)));
+async function kibontKulccsal({ iv, adat }, kulcsBajtok) {
   const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-  const kulcs = await crypto.subtle.importKey("raw", await sha256("chovy-kulcs|" + normalizal(kod)), "AES-GCM", false, ["decrypt"]);
+  const kulcs = await crypto.subtle.importKey("raw", kulcsBajtok, "AES-GCM", false, ["decrypt"]);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(iv) }, kulcs, b64(adat))));
 }
 const szinRitk = (r) => `var(${SZINEK[r] ?? "--kozonseges"})`;
@@ -742,7 +779,8 @@ function profilRajzol(p) {
       <div class="kartya" style="text-align:center"><div id="napi-hely"></div>${a?.shiny ? `<div class="shiny-kep${a.shinyKep ? "" : " szines"}">${kepHTML}</div>` : kepHTML}${fej}${kis}<div id="baratsag-hely"></div>
         <p style="margin-top:14px">${vedd(p.nev ?? "")}</p>
         <a class="gomb" href="#gyujtemeny-cim" style="margin:6px 0 10px">📖 Gyűjteményem</a><br>
-        <button class="szuro" onclick="kilep()">Kilépés</button>
+        <div id="lathato-hely"></div>
+        <button class="szuro" style="margin-top:12px" onclick="kilep()">Kilépés</button>
         <p class="frissitve">Frissítve: ${new Date(p.frissitve).toLocaleString("hu-HU")}</p></div>
       ${POSTALADA_URL ? '<div id="gondozas" class="kartya gondozas"></div>'
         : `<div class="kartya"><b style="font-size:22px">${p.coin}</b> coin</div>`}
@@ -751,6 +789,8 @@ function profilRajzol(p) {
   PROFIL = p;
   napiFrissit();
   baratsagFrissit();
+  lathatoFrissit();
+  nyiltakLeker();
   if (POSTALADA_URL) {
     document.getElementById("profil-tartalom").insertAdjacentHTML("beforeend", '<div id="felszereles" class="kartya gondozas"></div><div id="expedicio" class="kartya gondozas"></div>');
     gondozasFrissit();
@@ -863,6 +903,11 @@ function kilep() {
   if (sajatMutat.checked) { sajatMutat.checked = false; kapcsolokFrissit(); fo.rajzol(); }
   savokFrissit();
   document.getElementById("profil-tartalom").innerHTML = "";
+  NYILT.lista = null;
+  document.getElementById("nyiltak").open = false;
+  document.getElementById("nyiltak-test").innerHTML = document.getElementById("nyiltak-db").textContent = "";
+  document.getElementById("mas").close();
+  document.getElementById("mas").innerHTML = "";
   document.getElementById("kod").value = "";
 }
 document.getElementById("kod-urlap").onsubmit = (e) => { e.preventDefault(); profilBetolt(document.getElementById("kod").value); };
@@ -890,7 +935,8 @@ const vitrinNev = (mit) => { const m = VITRIN_MIT.exec(mit); return m[1] === "be
 const FELSZ_MIT = /^(felrak|levesz) (.+)$/;
 const felszNev = (mit) => { const m = FELSZ_MIT.exec(mit); return m[1] === "felrak" ? `⚔️ Felrakás: ${m[2]}` : `Levétel: ${m[2]}`; };
 const NEV_MIT = /^név (.+)$/; // a Chovy neve (postalada.js)
-const gondNev = (mit) => mit === "ölelés" ? "🤗 Ölelés" : NEV_MIT.test(mit) ? `🏷️ Név: ${NEV_MIT.exec(mit)[1]}` : mit === "napi" ? "🎁 Napi jutalom" : mit === "vitrin" ? "Vitrinhely" : FELSZ_MIT.test(mit) ? felszNev(mit) : VITRIN_MIT.test(mit) ? vitrinNev(mit) : EXP_MIT.test(mit) ? "🧭 " + expNev(mit) : mit;
+const NYILT_MIT = /^profil (nyílt|privát)$/; // nyilt.js
+const gondNev = (mit) => NYILT_MIT.test(mit) ? `👥 Profil: ${NYILT_MIT.exec(mit)[1]}` : mit === "ölelés" ? "🤗 Ölelés" : NEV_MIT.test(mit) ? `🏷️ Név: ${NEV_MIT.exec(mit)[1]}` : mit === "napi" ? "🎁 Napi jutalom" : mit === "vitrin" ? "Vitrinhely" : FELSZ_MIT.test(mit) ? felszNev(mit) : VITRIN_MIT.test(mit) ? vitrinNev(mit) : EXP_MIT.test(mit) ? "🧭 " + expNev(mit) : mit;
 const arOf = (mit) => (mit === "vitrin" ? PROFIL.vitrin?.ar ?? 0 : PROFIL.bolt?.find((a) => a.nev === mit)?.ar ?? 0);
 const idoSzoveg = (mp) => new Date(mp * 1000).toLocaleString("hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -911,7 +957,7 @@ async function gondozasFrissit() {
   // ha egy kérés elkészült, a bot már feltette az új profilt: azonnal letöltjük (és pár mp múlva még egyszer, biztosra)
   // (G.varProfil: a küldés után akkor is, ha a bot olyan gyors volt, hogy függőként sem láttuk)
   if (G.fuggo.length < voltFuggo || (G.varProfil && !G.fuggo.length)) {
-    if (G.varProfil && !G.hibas) G.uzenet = G.utolsoMit === "ölelés" || NEV_MIT.test(G.utolsoMit) ? "" /* a Barátság doboza mutatja */ : "✅ Kész! Az eredményt lent, a gondozások között látod.";
+    if (G.varProfil && !G.hibas) G.uzenet = G.utolsoMit === "ölelés" || NEV_MIT.test(G.utolsoMit) || NYILT_MIT.test(G.utolsoMit) ? "" /* a Barátság doboza mutatja */ : "✅ Kész! Az eredményt lent, a gondozások között látod.";
     G.varProfil = false;
     profilUjratolt();
     setTimeout(profilUjratolt, 4000);
@@ -950,7 +996,7 @@ function gondozasRajzol() {
   }).join("");
   const fuggoLista = G.fuggo.map((f) => f.mit === TITKOS_TOJAS
     ? `<li>⏳ 🥚 Titkos tojás <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
-    : f.mit === "ölelés" || NEV_MIT.test(f.mit) ? `<li>⏳ ${vedd(gondNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
+    : f.mit === "ölelés" || NEV_MIT.test(f.mit) || NYILT_MIT.test(f.mit) ? `<li>⏳ ${vedd(gondNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : f.mit === "napi" ? `<li>⏳ 🎁 Napi jutalom <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : EXP_MIT.test(f.mit) ? `<li>⏳ 🧭 ${vedd(expNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : FELSZ_MIT.test(f.mit) ? `<li>⏳ ${vedd(felszNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span><button onclick="gondozasVissza('${f.id}')">Visszavonás</button></li>`
@@ -978,6 +1024,7 @@ function gondozasRajzol() {
   expedicioRajzol();
   napiFrissit();
   baratsagFrissit();
+  lathatoFrissit();
   clearTimeout(G.ora);
   // függő kérésnél nézzük, elkészült-e: élő kapcsolattal csak tartaléknak (15 mp), nélküle 4 mp-enként (a bot 5 mp-enként
   // dolgoz fel); különben a visszaszámláló 30 mp-enként
@@ -1163,6 +1210,116 @@ async function napiKer(gomb) {
   await gondozasKuld("napi", true);
   napiFrissit();
 }
+
+// --- 👥 Nyílt profilok (nyilt.js). A lista és a profilok a postaládából jönnek, a saját profilban lévő közös kulccsal nyílnak,
+// ezért csak belépve láthatók. A titkos (Legendás, Ultra) dolgok helyén jelölő van: a saját `jelek` alapján ismerjük fel,
+// ami nekünk is megvan; a többi "???", de a megszerzett kerettel.
+const NYILT = { lista: null, keres: "", album: "targyak", mas: null };
+const kulcsBajt = (h) => Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16));
+async function nyiltLeker(cim) {
+  const v = await fetch(`${POSTALADA_URL}/profil?hash=${cim}`, { cache: "no-store" });
+  return v.ok ? kibontKulccsal(await v.json(), kulcsBajt(PROFIL.kozos.kulcs)) : null;
+}
+const feloldva = (x) => (x.jel ? { ...x, ...(PROFIL?.jelek?.[x.jel] ?? {}) } : x); // a név csak akkor kerül bele, ha nekem is megvan
+const titokKep = '<img src="kepek/allatok/tojas-overlay.png" alt=""><span>?</span>';
+
+function lathatoFrissit() {
+  const hely = document.getElementById("lathato-hely");
+  if (!hely) return;
+  if (!POSTALADA_URL || !AKT_KOD || !PROFIL?.kozos) { hely.innerHTML = ""; return; }
+  const fuggo = (G.fuggo ?? []).filter((f) => NYILT_MIT.test(f.mit)).at(-1);
+  const be = fuggo ? fuggo.mit === "profil nyílt" : PROFIL.nyilt;
+  hely.innerHTML = `<div class="lathato"><label class="kapcsolo"><input type="checkbox" ${be ? "checked" : ""} ${fuggo ? "disabled" : ""}
+      onchange="this.disabled=true;gondozasKuld(this.checked?'profil nyílt':'profil privát', true)"><i></i> Nyílt profil</label>
+    <p class="megj">${fuggo ? "⏳ Átállítás…" : be ? "A belépett nézők megnézhetik a Chovydat, a tárgyaidat, az albumodat és a coinodat."
+      : "Most csak te látod. Ha nyíltra állítod, a többi belépett néző is megnézheti."}</p></div>`;
+}
+
+async function nyiltakLeker() {
+  if (!POSTALADA_URL || !PROFIL?.kozos) return;
+  let lista = null;
+  try { lista = (await nyiltLeker(PROFIL.kozos.lista))?.nyiltak ?? null; } catch {}
+  if (!PROFIL) return; // közben kilépett
+  if (lista) NYILT.lista = lista;
+  nyiltakRajzol();
+}
+function nyiltakRajzol() {
+  const test = document.getElementById("nyiltak-test"), lista = NYILT.lista;
+  document.getElementById("nyiltak-db").textContent = lista ? `(${lista.length})` : "";
+  if (!document.getElementById("nyiltak").open) return;
+  if (!lista?.length) {
+    test.innerHTML = `<p>${lista ? "Még senkinek sincs nyílt profilja. Légy te az első: a profilodon kapcsolhatod be." : "A lista most nem érhető el, próbáld később."}</p>`;
+    return;
+  }
+  if (!test.querySelector(".nyilt-lista")) test.innerHTML = `${lista.length > 8 ? '<input type="search" placeholder="Keresés név szerint" aria-label="Keresés név szerint" oninput="NYILT.keres=this.value;nyiltakRajzol()">' : ""}<div class="nyilt-lista"></div>`;
+  const keres = NYILT.keres.trim().toLowerCase();
+  test.querySelector(".nyilt-lista").innerHTML = lista.filter((s) => `${s.nev} ${s.chovyNev ?? ""}`.toLowerCase().includes(keres)).map((s) => {
+    const a = s.allat && feloldva(s.allat);
+    const kep = a?.faj || a?.nev ? `<div class="kep"><img loading="lazy" src="${KEP_UT.faj}${encodeURIComponent(a.kep)}" alt=""></div>`
+      : a?.jel ? `<div class="kep titok-kep">${titokKep}</div>` : '<div class="kep"><img src="kepek/allatok/tojas-overlay.png" alt=""></div>';
+    const chovy = a?.ritkasag ? `<span><b style="color:${szinRitk(a.ritkasag)}">${vedd(s.chovyNev ?? a.faj ?? a.nev ?? "???")}</b> · ${a.teljesEro} erő</span>` : `<span>${a ? "Tojás" : "Nincs Chovyja"}</span>`;
+    return `<button type="button" onclick="masNyit('${s.id}')">${kep}<div class="ki"><b>${vedd(s.nev ?? "?")}</b>${chovy}</div></button>`;
+  }).join("") || "<p>Nincs találat.</p>";
+}
+document.getElementById("nyiltak").addEventListener("toggle", (e) => { if (e.target.open) { nyiltakRajzol(); nyiltakLeker(); } });
+
+async function masNyit(id) {
+  const ablak = document.getElementById("mas");
+  const fej = (cim) => `<div class="mas-fej"><h2>${vedd(cim)}</h2><button type="button" onclick="document.getElementById('mas').close()" aria-label="Bezárás">✕</button></div>`;
+  ablak.innerHTML = fej(NYILT.lista?.find((s) => s.id === id)?.nev ?? "") + '<p style="padding:22px;margin:0">Betöltés…</p>';
+  if (!ablak.open) ablak.showModal();
+  let m = null, hiba = "Ez a profil már nem nyílt.";
+  try { m = await nyiltLeker(id); } catch { hiba = "Most nem érhető el, próbáld később."; }
+  if (!PROFIL || !ablak.open) return;
+  if (!m) { ablak.innerHTML = fej("Nyílt profil") + `<p style="padding:22px;margin:0">${hiba}</p>`; return; }
+  NYILT.mas = m;
+  const a = m.allat && feloldva(m.allat), faj = a?.faj ?? (a?.jel ? a.nev : null);
+  const kep = faj ? `<div class="${a.shiny ? `shiny-kep${a.shinyKepVan ? "" : " szines"}` : ""}"><img class="allat-kep" src="${KEP_UT.faj}${a.shinyKepVan ? "shiny/" : ""}${encodeURIComponent(a.kep)}" alt=""></div>`
+    : a?.jel ? `<div class="titok-kep" style="--szin:${szinRitk(a.ritkasag)}"><img class="allat-kep" src="kepek/allatok/tojas-overlay.png" alt=""><span>?</span></div>`
+    : '<img class="allat-kep" src="kepek/allatok/tojas-overlay.png" alt="">';
+  const nev = m.baratsag?.nev, plusz = a?.ritkasag ? a.teljesEro - a.ero : 0;
+  ablak.innerHTML = `${fej(m.nev ?? "?")}<div class="mas-test"><div class="mas-chovy">${kep}
+      <h3>${a?.shiny ? "🌟 " : ""}${vedd(nev ?? faj ?? (a?.jel ? "???" : a ? "Tojás" : "Nincs Chovyja"))}</h3>
+      ${nev ? `<div>${vedd(faj ?? "???")}</div>` : ""}
+      ${a?.ritkasag ? `<b style="color:${szinRitk(a.ritkasag)}">${vedd(a.ritkasag)}</b><p>${vedd(a.szint)} · ${a.ero} erő${plusz > 0 ? ` <span class="targyero">+${plusz}</span>` : ""}${a.hely ? ` · ${a.hely}. hely` : ""}</p>` : ""}
+      ${m.baratsag?.oleles ? `<p>💞 ${m.baratsag.szint === "Még ismerkedtek" ? "" : vedd(m.baratsag.szint) + " · "}${m.baratsag.oleles} ölelés</p>` : ""}
+      <p>🔥 ${m.sorozat.most} stream sorozat · 🪙 ${m.coin} coin</p>
+      ${m.szettek.length ? `<p>${m.szettek.map((t) => `${TIPUSOK[t][0]} ${TIPUSOK[t][1]} szett`).join(" · ")}</p>` : ""}</div>
+    <div><div class="fulek">${[["targyak", "🎒 Tárgyai"], ["faj", "📖 Chovy-album"], ["targy", "📖 Tárgyalbum"]].map(([k, f]) =>
+      `<button type="button" class="ful" data-ful="${k}" onclick="NYILT.album='${k}';masGaleria()">${f}</button>`).join("")}</div><div class="galeria mas-galeria" id="mas-galeria"></div></div></div>`;
+  masGaleria();
+}
+
+// megvan: a másiknak megvan-e; a név csak akkor látszik, ha nem titkos, vagy nekem is megvan
+function masKartya(fajta, x, { megvan = true, shiny = false, darab = 1, cimke = "" } = {}) {
+  const szin = szinRitk(x.ritkasag);
+  const fej = `<div class="allat ${megvan ? "megvan" : "nincs"}${x.nev ? "" : " titkos"}${shiny ? " shiny-van" : ""}" data-r="${x.ritkasag}" style="--szin:${szin}">${darab > 1 ? `<span class="db-bal">x${darab}</span>` : ""}`;
+  const lent = `<div class="ritk" style="color:${szin}">${x.ritkasag}</div>${cimke ? `<div class="cimke">${cimke}</div>` : ""}</div>`;
+  return x.nev ? `${fej}<img loading="lazy" src="${KEP_UT[fajta]}${encodeURIComponent(x.kep ?? x.nev + ".png")}" alt="" onerror="this.style.visibility='hidden'"><div class="nev">${vedd(x.nev)}</div>${lent}`
+    : `${fej}<div class="titok-kep">${titokKep}</div><div class="nev">???</div>${lent}`;
+}
+function masGaleria() {
+  const m = NYILT.mas, hely = document.getElementById("mas-galeria");
+  document.querySelectorAll("#mas .ful").forEach((f) => f.classList.toggle("aktiv", f.dataset.ful === NYILT.album));
+  if (NYILT.album === "targyak") {
+    const ritk = (t) => Object.keys(ESELY).indexOf(t.ritkasag);
+    const azon = (t) => t.jel ?? t.nev, rajta = new Set(m.felszereles.map(azon));
+    const sorrend = [...m.targyak].sort((x, y) => rajta.has(azon(y)) - rajta.has(azon(x)) || y.vitrinben - x.vitrinben || ritk(y) - ritk(x));
+    hely.innerHTML = sorrend.map((t) => masKartya("targy", feloldva(t), { darab: t.darab,
+      cimke: [rajta.has(azon(t)) && "⚔️ viseli", t.vitrinben && "🛡️ vitrinben"].filter(Boolean).join(" · ") })).join("") || "<p>Még nincs tárgya.</p>";
+    return;
+  }
+  const fajta = NYILT.album, shiny = new Set([...m.album.shiny, ...m.album.shinyJelek]);
+  hely.innerHTML = m.album[fajta].map(({ ritkasag, osszes, megvan, jelek }) => {
+    if (!jelek) {
+      const van = new Set(megvan);
+      return KATALOGUS[fajta][ritkasag].map(([nev, kep]) => masKartya(fajta, { nev, kep, ritkasag }, { megvan: van.has(nev), shiny: fajta === "faj" && van.has(nev) && shiny.has(nev) })).join("");
+    }
+    return jelek.map((jel) => feloldva({ jel, ritkasag })).sort((x, y) => Boolean(y.nev) - Boolean(x.nev))
+      .map((x) => masKartya(fajta, x, { shiny: fajta === "faj" && shiny.has(x.jel) })).join("") + masKartya(fajta, { ritkasag }, { megvan: false }).repeat(Math.max(0, osszes - jelek.length));
+  }).join("");
+}
+document.getElementById("mas").addEventListener("click", (e) => { if (e.target.id === "mas") e.target.close(); }); // a háttérre kattintva
 
 // --- 💞 Barátság (baratsag.js): óránként egy ölelés, közös a chat !oleles-ével és a Discord /oleles-ével; 50 után elnevezhető.
 // A név űrlapja nyitva marad az újrarajzoláskor is (NEVURLAP), és gépelés közben nem rajzolunk rá.
