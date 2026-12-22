@@ -305,6 +305,20 @@
   .napi-gomb:hover { filter: brightness(1.12); }
   .napi-gomb:disabled { cursor: default; animation: none; filter: none; background: var(--kartya); color: var(--halvany);
     border: 1px solid var(--vonal); font-weight: 600; font-size: 14px; }
+  /* 💞 Barátság a profilkártyán (baratsag.js, postaláda „ölelés” és „név ...”) */
+  .baratsag { margin-top: 14px; padding: 12px 14px; background: #221d33; border-radius: 12px; font-size: 14px; }
+  .baratsag-fej { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .baratsag-fej b { color: #ff9ecb; } .baratsag-fej span, .baratsag .megj { color: var(--halvany); font-size: 13px; }
+  .baratsag .sav { background: #ffffff14; } .baratsag .sav i { background: linear-gradient(90deg, #ff7eb6, #ffc2dd); border-radius: 99px; }
+  .baratsag .megj { margin: 8px 0 0; } .baratsag .baj { color: var(--ultra); margin: 8px 0 0; font-size: 13px; }
+  .oleles-gomb { display: block; width: 100%; margin-top: 12px; border: 0; cursor: pointer; font: inherit; font-weight: 700; color: #fff;
+    padding: 10px 14px; border-radius: 10px; background: linear-gradient(135deg, #e0559a, #ff7eb6); }
+  .oleles-gomb:hover { filter: brightness(1.1); }
+  .oleles-gomb:disabled { cursor: default; filter: none; background: var(--vonal); color: var(--halvany); font-weight: 600; }
+  .nev-gomb { margin-top: 8px; border: 0; background: none; color: var(--lila2); cursor: pointer; font: inherit; font-size: 14px; text-decoration: underline; }
+  .nev-urlap { display: flex; gap: 8px; margin-top: 10px; }
+  .nev-urlap input { flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--vonal); background: var(--kartya); color: var(--szoveg); }
+  .nev-urlap button { border: 0; cursor: pointer; font: inherit; font-weight: 700; background: var(--lila); color: #fff; padding: 8px 12px; border-radius: 9px; }
   /* a Kaja/Erősítő/Vitrin fülek kerete lüktet, amíg a néző egyszer rá nem kattint (localStorage chovyFulLatta) */
   .fulek.hiv { animation: pulzal 2.4s ease-out infinite; border-color: rgba(155,107,255,.7); }
 </style>
@@ -349,6 +363,10 @@
       <p>Néha megjelenik egy boss. <code>!join</code>, aztán üssétek együtt 3 percig!</p></div>
     <div class="kartya"><div class="ikon">📖</div><h3>Album</h3>
       <p>Gyűjtsd össze az összes fajt és tárgyat egy ritkaságból, és jutalmat kapsz érte.</p></div>
+    <div class="kartya"><div class="ikon">🤗</div><h3>Barátság</h3>
+      <p>Öleld meg óránként egyszer: <code>!oleles</code>, Discordon <code>/oleles</code>, vagy itt a profilodban. Erőt nem ad, de nő a Barátság, és <b>50 ölelés</b> után <b>elnevezheted</b>. Új Chovynál elölről indul.</p></div>
+    <div class="kartya"><div class="ikon">🍀</div><h3>Balszerencse ellen</h3>
+      <p>Sokáig nem jött jó tárgy? Pár Közönséges után tárgyanként nő az esélyed: a 9. már biztosan <b>Ritka</b> vagy jobb, a 33. pedig <b>Epikus</b> vagy jobb. (Kaland, expedíció, napi jutalom)</p></div>
   </div>
   <h3 class="kuldetes-cim" id="kuldetesek">📜 Stream-küldetések</h3>
   <p class="alcim">Minden streamen 3 feladat vár: egy könnyű, egy közepes és egy nehéz. Mindenki magának teljesíti, a coin magától jár.
@@ -445,6 +463,7 @@
     <tr><td><code>!join</code> · <code>!tamad</code></td><td>Beszállás a raid boss elleni harcba, támadás.</td></tr>
     <tr><td><code>!album</code></td><td>A gyűjteményed összesítője.</td></tr>
     <tr><td><code>!kuldetes</code></td><td>Hol tartasz a <a href="#kuldetesek">mai 3 küldetéssel</a>.</td></tr>
+    <tr><td><code>!oleles</code></td><td>Megöleled a Chovydat: óránként egyszer, nő a Barátság.</td></tr>
     <tr><td><code>!haza</code></td><td>Hazahívod a Chovydat az expedícióról (zsákmány nélkül).</td></tr>
     <tr><td><code>!udv</code></td><td>Raiddel jöttél? 10 percig azonnal kapsz egy kikelt Chovyt és 20 coint.</td></tr>
     <tr><td><code>!osszekot &lt;kód&gt;</code></td><td>A Discord-fiókod összekötése (a kódot Discordon a <code>/osszekot</code> adja).</td></tr>
@@ -454,6 +473,8 @@
     <tr><td><code>/napi</code></td><td>Napi coin és egy tárgy (a weboldalon belépve a 🎁 gombbal is, naponta egyszer).</td></tr>
     <tr><td><code>/expedicio</code></td><td>4, 6 vagy 8 órás expedícióra küldöd a Chovydat, zsákmánnyal jön vissza. Naponta egy (hazahívás után aznap újra). Ezen az oldalon is indítható, stream nélkül.</td></tr>
     <tr><td><code>/haza</code></td><td>Hazahívod az expedícióról (zsákmány nélkül).</td></tr>
+    <tr><td><code>/oleles</code></td><td>Megöleled a Chovydat (óránként egyszer, a chattel és ezzel az oldallal közösen).</td></tr>
+    <tr><td><code>/atnevez</code></td><td>50 ölelés után nevet adsz neki, hetente egyszer módosíthatod. A Discord-neved mellett is látszik; ha nem kéred: <code>becenev: False</code>.</td></tr>
     <tr><td><code>/leltar</code></td><td>A Chovyd, a coinod és a tárgyaid (csak te látod).</td></tr>
     <tr><td><code>/album [ritkaság]</code></td><td>A gyűjteményed, ritkaságonként is (csak te látod).</td></tr>
     <tr><td><code>/vitrin</code></td><td>Tárgy védelembe helyezése (betesz, kivesz).</td></tr>
@@ -710,7 +731,7 @@ function profilRajzol(p) {
     : a?.kep ? `kepek/allatok/${encodeURIComponent(a.kep)}` : "kepek/allatok/tojas-overlay.png";
   const kepHTML = `<img class="allat-kep" src="${kep}" alt="">`;
   const fej = a?.faj
-    ? `<h3>${a.shiny ? "🌟 " : ""}${vedd(a.faj)}</h3>${a.shiny ? '<div style="color:#9ff3ff;font-weight:700">Shiny!</div>' : ""}<div style="color:${szinRitk(a.ritkasag)};font-weight:700">${vedd(a.ritkasag)}</div>
+    ? `<h3>${a.shiny ? "🌟 " : ""}${vedd(p.baratsag?.nev ?? a.faj)}</h3>${p.baratsag?.nev ? `<div>${vedd(a.faj)}</div>` : ""}${a.shiny ? '<div style="color:#9ff3ff;font-weight:700">Shiny!</div>' : ""}<div style="color:${szinRitk(a.ritkasag)};font-weight:700">${vedd(a.ritkasag)}</div>
        <div style="color:var(--halvany)">${vedd(a.szint)} · ${a.ero} erő${a.hely ? ` · ${a.hely}. hely` : ""}</div>${a.teljesEro > a.ero ? `<div class="targyero">+${a.teljesEro - a.ero} tárgyerő</div>` : ""}`
     : a ? `<h3>Tojás 🥚</h3><div style="color:var(--halvany)">${a.tojas} etetést kapott</div>`
     : `<h3>Még nincs Chovyd</h3><div style="color:var(--halvany)">Váltsd be az Új állat jutalmat!</div>`;
@@ -718,7 +739,7 @@ function profilRajzol(p) {
   const kis = a?.faj ? `<div class="profil-kis">🔥 ${p.sorozat.most} stream sorozat · ⚡ ${vedd(p.erosito ?? "nincs erősítő")}</div>` : "";
   document.getElementById("profil-tartalom").innerHTML = `
     <div class="profil">
-      <div class="kartya" style="text-align:center"><div id="napi-hely"></div>${a?.shiny ? `<div class="shiny-kep${a.shinyKep ? "" : " szines"}">${kepHTML}</div>` : kepHTML}${fej}${kis}
+      <div class="kartya" style="text-align:center"><div id="napi-hely"></div>${a?.shiny ? `<div class="shiny-kep${a.shinyKep ? "" : " szines"}">${kepHTML}</div>` : kepHTML}${fej}${kis}<div id="baratsag-hely"></div>
         <p style="margin-top:14px">${vedd(p.nev ?? "")}</p>
         <a class="gomb" href="#gyujtemeny-cim" style="margin:6px 0 10px">📖 Gyűjteményem</a><br>
         <button class="szuro" onclick="kilep()">Kilépés</button>
@@ -729,6 +750,7 @@ function profilRajzol(p) {
 `;
   PROFIL = p;
   napiFrissit();
+  baratsagFrissit();
   if (POSTALADA_URL) {
     document.getElementById("profil-tartalom").insertAdjacentHTML("beforeend", '<div id="felszereles" class="kartya gondozas"></div><div id="expedicio" class="kartya gondozas"></div>');
     gondozasFrissit();
@@ -867,7 +889,8 @@ const vitrinNev = (mit) => { const m = VITRIN_MIT.exec(mit); return m[1] === "be
 // Felszerelés a weboldalról (postalada.js FELSZ_MIT): ingyenes, nem számít az óránkénti gondozásba (kulon)
 const FELSZ_MIT = /^(felrak|levesz) (.+)$/;
 const felszNev = (mit) => { const m = FELSZ_MIT.exec(mit); return m[1] === "felrak" ? `⚔️ Felrakás: ${m[2]}` : `Levétel: ${m[2]}`; };
-const gondNev = (mit) => mit === "napi" ? "🎁 Napi jutalom" : mit === "vitrin" ? "Vitrinhely" : FELSZ_MIT.test(mit) ? felszNev(mit) : VITRIN_MIT.test(mit) ? vitrinNev(mit) : EXP_MIT.test(mit) ? "🧭 " + expNev(mit) : mit;
+const NEV_MIT = /^név (.+)$/; // a Chovy neve (postalada.js)
+const gondNev = (mit) => mit === "ölelés" ? "🤗 Ölelés" : NEV_MIT.test(mit) ? `🏷️ Név: ${NEV_MIT.exec(mit)[1]}` : mit === "napi" ? "🎁 Napi jutalom" : mit === "vitrin" ? "Vitrinhely" : FELSZ_MIT.test(mit) ? felszNev(mit) : VITRIN_MIT.test(mit) ? vitrinNev(mit) : EXP_MIT.test(mit) ? "🧭 " + expNev(mit) : mit;
 const arOf = (mit) => (mit === "vitrin" ? PROFIL.vitrin?.ar ?? 0 : PROFIL.bolt?.find((a) => a.nev === mit)?.ar ?? 0);
 const idoSzoveg = (mp) => new Date(mp * 1000).toLocaleString("hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -888,7 +911,7 @@ async function gondozasFrissit() {
   // ha egy kérés elkészült, a bot már feltette az új profilt: azonnal letöltjük (és pár mp múlva még egyszer, biztosra)
   // (G.varProfil: a küldés után akkor is, ha a bot olyan gyors volt, hogy függőként sem láttuk)
   if (G.fuggo.length < voltFuggo || (G.varProfil && !G.fuggo.length)) {
-    if (G.varProfil && !G.hibas) G.uzenet = "✅ Kész! Az eredményt lent, a gondozások között látod.";
+    if (G.varProfil && !G.hibas) G.uzenet = G.utolsoMit === "ölelés" || NEV_MIT.test(G.utolsoMit) ? "" /* a Barátság doboza mutatja */ : "✅ Kész! Az eredményt lent, a gondozások között látod.";
     G.varProfil = false;
     profilUjratolt();
     setTimeout(profilUjratolt, 4000);
@@ -927,6 +950,7 @@ function gondozasRajzol() {
   }).join("");
   const fuggoLista = G.fuggo.map((f) => f.mit === TITKOS_TOJAS
     ? `<li>⏳ 🥚 Titkos tojás <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
+    : f.mit === "ölelés" || NEV_MIT.test(f.mit) ? `<li>⏳ ${vedd(gondNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : f.mit === "napi" ? `<li>⏳ 🎁 Napi jutalom <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : EXP_MIT.test(f.mit) ? `<li>⏳ 🧭 ${vedd(expNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : FELSZ_MIT.test(f.mit) ? `<li>⏳ ${vedd(felszNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span><button onclick="gondozasVissza('${f.id}')">Visszavonás</button></li>`
@@ -953,11 +977,12 @@ function gondozasRajzol() {
   felszerelesRajzol();
   expedicioRajzol();
   napiFrissit();
+  baratsagFrissit();
   clearTimeout(G.ora);
   // függő kérésnél nézzük, elkészült-e: élő kapcsolattal csak tartaléknak (15 mp), nélküle 4 mp-enként (a bot 5 mp-enként
   // dolgoz fel); különben a visszaszámláló 30 mp-enként
   if (G.fuggo.length) G.ora = setTimeout(gondozasFrissit, eloVan() ? 15000 : 4000);
-  else if (varni || PROFIL.expedicio) G.ora = setTimeout(gondozasFrissit, 30000);
+  else if (varni || PROFIL.expedicio || PROFIL.baratsag?.ujra > Date.now()) G.ora = setTimeout(gondozasFrissit, 30000);
 }
 
 // --- ⚔️ Felszerelés (felszereles.js): a felrakás / levétel a postaládán megy, mint a vitrinpakolás ---
@@ -1101,6 +1126,7 @@ function vitrinPakolo() {
 async function gondozasKuld(nevKodolt, kulon = false) {
   const mit = decodeURIComponent(nevKodolt);
   if (!AKT_KOD || !PROFIL) return;
+  G.utolsoMit = mit;
   const id = hex(crypto.getRandomValues(new Uint8Array(8)));
   try {
     const v = await fetch(`${POSTALADA_URL}/keres`, { method: "POST", headers: { "Content-Type": "application/json" },
@@ -1136,6 +1162,51 @@ async function napiKer(gomb) {
   gomb.disabled = true;
   await gondozasKuld("napi", true);
   napiFrissit();
+}
+
+// --- 💞 Barátság (baratsag.js): óránként egy ölelés, közös a chat !oleles-ével és a Discord /oleles-ével; 50 után elnevezhető.
+// A név űrlapja nyitva marad az újrarajzoláskor is (NEVURLAP), és gépelés közben nem rajzolunk rá.
+const NEVURLAP = { nyitva: false, szoveg: "", baj: "" };
+function baratsagFrissit() {
+  const hely = document.getElementById("baratsag-hely");
+  const b = PROFIL?.baratsag;
+  if (!hely || !b) return;
+  if (hely.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
+  const elozo = [50, 30, 15, 5, 0].find((n) => b.oleles >= n);
+  const arany = b.kovetkezo ? ((b.oleles - elozo) / (b.kovetkezo.kell - elozo)) * 100 : 100;
+  const kuldheto = POSTALADA_URL && AKT_KOD;
+  const perc = Math.ceil((b.ujra - Date.now()) / 60000);
+  const [felirat, tilt] = (G.fuggo ?? []).some((f) => f.mit === "ölelés") ? ["⏳ Úton az ölelés…", true]
+    : PROFIL.expedicio ? ["🧭 Expedíción van, utána ölelheted", true]
+    : perc > 0 ? [`🤗 ${perc} perc múlva újra`, true] : ["🤗 Megölelem", false];
+  const napok = Math.ceil((b.nevUjra - Date.now()) / 86400000);
+  // a bot által elutasított név oka (a gondozások listájából), 10 percig
+  const vissza = (PROFIL.gondozas ?? []).find((g) => NEV_MIT.test(g.mit));
+  const baj = NEVURLAP.baj || (vissza && !vissza.siker && most() - vissza.erkezett < 600 ? `${NEV_MIT.exec(vissza.mit)[1]}: ${vissza.szoveg}` : "");
+  const nevResz = !b.nevezheto ? `<p class="megj">${b.nevhez} ölelés után elnevezheted</p>`
+    : (G.fuggo ?? []).some((f) => NEV_MIT.test(f.mit)) ? '<p class="megj">⏳ Úton az új név…</p>'
+    : napok > 0 ? `<p class="megj">🏷️ ${napok} nap múlva nevezheted át újra</p>`
+    : NEVURLAP.nyitva ? `<form class="nev-urlap" onsubmit="nevKuld(event)"><input maxlength="16" placeholder="A Chovyd neve" aria-label="A Chovyd neve"
+        value="${vedd(NEVURLAP.szoveg)}" oninput="NEVURLAP.szoveg=this.value"><button>Mehet</button></form><p class="megj">2–16 betű vagy szám. Hetente egyszer változtathatod.</p>`
+    : `<button class="nev-gomb" onclick="NEVURLAP.nyitva=true;baratsagFrissit();document.querySelector('.nev-urlap input').focus()">🏷️ ${b.nev ? "Átnevezem" : "Elnevezem"}</button>`;
+  hely.innerHTML = `<div class="baratsag">
+    <div class="baratsag-fej"><b>💞 ${vedd(b.szint)}</b><span>${b.oleles}${b.kovetkezo ? ` / ${b.kovetkezo.kell}` : ""} ölelés</span></div>
+    <div class="sav"><i style="width:${arany.toFixed(0)}%"></i></div>
+    ${b.kovetkezo ? `<p class="megj">Következő: ${vedd(b.kovetkezo.nev)}</p>` : ""}
+    ${kuldheto ? `<button class="oleles-gomb" ${tilt ? "disabled" : ""} onclick="this.disabled=true;gondozasKuld('ölelés', true)">${felirat}</button>${nevResz}` : ""}
+    ${baj ? `<p class="baj">${vedd(baj)}</p>` : ""}</div>`;
+}
+async function nevKuld(e) {
+  e.preventDefault();
+  const nev = NEVURLAP.szoveg.normalize("NFC").replace(/\s+/g, " ").trim();
+  NEVURLAP.baj = nev.length < 2 || nev.length > 16 ? "A név 2–16 karakter lehet"
+    : !/^[\p{Script=Latin}0-9]+(?:[ -][\p{Script=Latin}0-9]+)*$/u.test(nev) ? "A névben csak betű, szám, szóköz és kötőjel lehet" : "";
+  document.activeElement?.blur();
+  if (!NEVURLAP.baj) {
+    NEVURLAP.nyitva = false;
+    await gondozasKuld(encodeURIComponent(`név ${nev}`), true);
+  }
+  baratsagFrissit();
 }
 
 async function gondozasVissza(id) {
