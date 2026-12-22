@@ -94,6 +94,11 @@
   .kartya .ikon { font-size: 30px; }
   .kartya h3 { margin: 8px 0 6px; }
   .kartya p { margin: 0; color: var(--halvany); font-size: 15px; }
+  .kuldetes-cim { margin: 34px 0 6px; font-size: 22px; scroll-margin-top: 80px; } /* a fejléc ne takarja */
+  .kuldetes-lista { list-style: none; margin: 8px 0 0; padding: 0; font-size: 15px; }
+  .kuldetes-lista li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--vonal); }
+  .kuldetes-lista li span { color: var(--halvany); } .kuldetes-lista li b { white-space: nowrap; }
+  .kuldetes-szabaly { margin: 16px 0 0; padding-left: 20px; color: var(--halvany); font-size: 15px; line-height: 1.6; }
 
   .szurok { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
   .szuro { background: var(--kartya); border: 1px solid var(--vonal); color: var(--szoveg);
@@ -345,6 +350,37 @@
     <div class="kartya"><div class="ikon">📖</div><h3>Album</h3>
       <p>Gyűjtsd össze az összes fajt és tárgyat egy ritkaságból, és jutalmat kapsz érte.</p></div>
   </div>
+  <h3 class="kuldetes-cim" id="kuldetesek">📜 Stream-küldetések</h3>
+  <p class="alcim">Minden streamen 3 feladat vár: egy könnyű, egy közepes és egy nehéz. Mindenki magának teljesíti, a coin magától jár.
+     Ha mind a három megvan, kapsz egy <b>Ritka tárgyat</b> is! Hol tartasz? <code>!kuldetes</code></p>
+  <div class="lepesek">
+    <div class="kartya"><h3>🟢 Könnyű</h3><ul class="kuldetes-lista">
+        <li data-kuldetes="simogat"><span>Simogasd meg a Chovydat</span><b>+10</b></li>
+        <li data-kuldetes="chat10"><span>Írj 10 üzenetet a chatbe</span><b>+10</b></li>
+        <li data-kuldetes="album"><span>Nézd meg az albumod: <code>!album</code></span><b>+10</b></li>
+        <li data-kuldetes="elad"><span>Adj el egy tárgyat: <code>!elad</code></span><b>+10</b></li>
+    </ul></div>
+    <div class="kartya"><h3>🟡 Közepes</h3><ul class="kuldetes-lista">
+        <li data-kuldetes="kaland"><span>Menj kalandra</span><b>+20</b></li>
+        <li data-kuldetes="parbaj"><span>Hívj ki valakit párbajra (ha veszítesz, akkor is jó)</span><b>+20</b></li>
+        <li data-kuldetes="bolt"><span>Vegyél valamit a boltban: <code>!vesz</code></span><b>+35</b></li>
+        <li data-kuldetes="chat30"><span>Írj 30 üzenetet a chatbe</span><b>+20</b></li>
+    </ul></div>
+    <div class="kartya"><h3>🔴 Nehéz</h3><ul class="kuldetes-lista">
+        <li data-kuldetes="nyert"><span>Nyerj egy párbajt</span><b>+30</b></li>
+        <li data-kuldetes="collect"><span>Kapj el egy felbukkanó Chovyt: <code>!collect</code></span><b>+30</b></li>
+        <li data-kuldetes="ket"><span>Párbajozz 2 különböző ellenféllel</span><b>+30</b></li>
+        <li data-kuldetes="erosebb"><span>Győzz le egy nálad erősebb Chovyt</span><b>+40</b></li>
+    </ul></div>
+  </div>
+  <ul class="kuldetes-szabaly">
+    <li>Csak élő adás alatt számít, és kell hozzá egy Chovy vagy egy tojás.</li>
+    <li>Az album, az eladás és a vásárlás Discordról is számít: <code>/album</code>, <code>/elad</code>, <code>/vesz</code>. A vásárlás a weboldalról is.</li>
+    <li>Amelyik feladat az előző streamen volt, az most nem jöhet.</li>
+    <li>Üzenetből 20 másodpercenként egy számít, a <code>!</code> parancsok nem.</li>
+    <li>A győzelem akkor is számít, ha téged hívtak ki. A Robi elleni párbaj nem számít.</li>
+    <li>Az erősebb Chovynál a tárgyak ereje is számít. Ha te vagy a legerősebb, neked bármelyik győzelem jó.</li>
+  </ul>
 </div></section>
 
 
@@ -408,6 +444,7 @@
     <tr><td><code>!collect</code></td><td>Elkapod a felbukkanó Chovyt: az első kapja a coint.</td></tr>
     <tr><td><code>!join</code> · <code>!tamad</code></td><td>Beszállás a raid boss elleni harcba, támadás.</td></tr>
     <tr><td><code>!album</code></td><td>A gyűjteményed összesítője.</td></tr>
+    <tr><td><code>!kuldetes</code></td><td>Hol tartasz a <a href="#kuldetesek">mai 3 küldetéssel</a>.</td></tr>
     <tr><td><code>!haza</code></td><td>Hazahívod a Chovydat az expedícióról (zsákmány nélkül).</td></tr>
     <tr><td><code>!udv</code></td><td>Raiddel jöttél? 10 percig azonnal kapsz egy kikelt Chovyt és 20 coint.</td></tr>
     <tr><td><code>!osszekot &lt;kód&gt;</code></td><td>A Discord-fiókod összekötése (a kódot Discordon a <code>/osszekot</code> adja).</td></tr>
