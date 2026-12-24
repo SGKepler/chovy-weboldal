@@ -239,7 +239,29 @@
   .felugro .allas { color: var(--halvany); margin: 0 0 6px; font-size: 12px; }
   .felugro .lista div { display: flex; justify-content: space-between; gap: 6px; padding: 1px 0; }
   .felugro .van { color: var(--szoveg); } .felugro .nincs { color: #5d5672; } .felugro .rajta { color: #7dffa1; }
-  .db-bal { position: absolute; top: 6px; left: 9px; font-weight: 800; font-size: 13px; }
+  .db-sarok { position: absolute; top: 6px; right: 27px; font-weight: 800; font-size: 13px; }
+  /* 💰 Eladás: a saját tárgyak bal felső sarkában (eladGomb) */
+  button.elad-gomb.elad-gomb.elad-gomb { position: absolute; top: 4px; left: 4px; z-index: 5; width: auto; margin: 0; border: 1px solid #ffb02e66; border-radius: 8px; background: #14111fe0; color: var(--legendas);
+    font: inherit; font-size: 11px; font-weight: 700; line-height: 1; padding: 6px 7px; cursor: pointer; white-space: nowrap; }
+  .elad-gomb:hover:not(:disabled) { border-color: var(--legendas); } button.elad-gomb.elad-gomb.elad-gomb:disabled { cursor: default; color: var(--halvany); border-color: var(--vonal); opacity: .75; }
+  button.elad-gomb.elad-gomb.elad-gomb[data-biztos] { background: var(--legendas); color: #14111f; } button.elad-gomb.elad-gomb.elad-gomb[hidden] { display: none; }
+  /* 🎄 Ünnepi ajándék és jelvények (jelveny.js) */
+  .napi-gomb.unnepi { background: linear-gradient(135deg, #b3202e, #1f7a45); animation: unnepi-pulzal 2.4s ease-out infinite; }
+  .napi-gomb.unnepi:disabled { background: var(--kartya); animation: none; } .napi-gomb small { display: block; font-size: 12px; font-weight: 500; margin-top: 3px; opacity: .9; }
+  @keyframes unnepi-pulzal { 0% { box-shadow: 0 0 0 0 rgba(226,75,75,.5); } 70%, 100% { box-shadow: 0 0 0 14px rgba(226,75,75,0); } }
+  /* kis kerek ikonok, hat fér egy sorba; a név és a dátum rámutatásra, fókuszra vagy koppintásra jön elő, a sor közepéhez igazítva */
+  .jelvenyek { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 10px 0 0; }
+  .jelveny { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; cursor: default;
+    font: inherit; font-size: 17px; color: #ffe9b8; border: 1px solid #ffb02e88; background: linear-gradient(135deg, #4a1822, #173d2a); }
+  .jelveny:hover, .jelveny:focus { border-color: #ffd98a; box-shadow: 0 0 12px #ffb02e77; outline: none; }
+  .jelveny img { width: 26px; height: 26px; object-fit: contain; }
+  .jelveny-info { position: absolute; left: 50%; align-self: flex-start; translate: -50% calc(-100% - 9px); z-index: 20; visibility: hidden; opacity: 0; transition: opacity .15s;
+    white-space: nowrap; pointer-events: none; padding: 7px 12px; border-radius: 10px; background: #14111f; border: 1px solid #ffb02e88; box-shadow: 0 8px 24px #000a; font-size: 13px; font-weight: 700; line-height: 1.35; }
+  .jelveny-info small { display: block; font-size: 11px; font-weight: 500; color: var(--halvany); }
+  .jelveny:hover .jelveny-info, .jelveny:focus .jelveny-info { visibility: visible; opacity: 1; }
+  .jelveny.uj { animation: jelveny-uj .9s cubic-bezier(.2,.8,.2,1); }
+  @keyframes jelveny-uj { 0% { transform: scale(.3) rotate(-12deg); opacity: 0; box-shadow: 0 0 0 0 #ffe08a; } 60% { transform: scale(1.15) rotate(3deg); opacity: 1; box-shadow: 0 0 26px 6px #ffe08a99; } 100% { transform: none; box-shadow: none; } }
+  @media (prefers-reduced-motion: reduce) { .napi-gomb.unnepi, .jelveny.uj { animation: none; } }
   @media (max-width: 800px) { .felugro { width: 220px; } .felsz-helyek .szalag-nev { display: none; } .felsz-helyek .szalag { font-size: 13px; } .felsz-helyek { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .profil h3 { margin: 0 0 4px; }
   .adatok { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 18px; }
@@ -473,7 +495,7 @@
   </div>
   <ul class="kuldetes-szabaly">
     <li>Csak élő adás alatt számít, és kell hozzá egy Chovy vagy egy tojás.</li>
-    <li>Az album, az eladás és a vásárlás Discordról is számít: <code>/album</code>, <code>/elad</code>, <code>/vesz</code>. A vásárlás a weboldalról is.</li>
+    <li>Az album, az eladás és a vásárlás Discordról is számít: <code>/album</code>, <code>/elad</code>, <code>/vesz</code>. A vásárlás és az eladás a weboldalról is.</li>
     <li>Amelyik feladat az előző streamen volt, az most nem jöhet.</li>
     <li>Üzenetből 20 másodpercenként egy számít, a <code>!</code> parancsok nem.</li>
     <li>A győzelem akkor is számít, ha téged hívtak ki. A Robi elleni párbaj nem számít.</li>
@@ -542,7 +564,7 @@
     <tr><td><code class="jutalom">Támadás</code> · <code class="jutalom">Erős támadás</code></td><td>Ütés a raid bossra (a Támadás pontja mindig visszajár, az Erős háromszoros, 20 mp-enként; ha még tölt, a pont visszajár).</td></tr>
     <tr><td><code>!leltar</code></td><td>Megnézheted, mid van.</td></tr>
     <tr><td><code>!vesz &lt;név&gt;</code></td><td>Kaja, erősítő vagy vitrinhely vásárlása coinért. Kínálat: <code>!vesz kaja</code>, <code>!vesz erősítő</code>.</td></tr>
-    <tr><td><code>!elad &lt;tárgy&gt;</code></td><td>Eladod a tárgyat a botnak: 5 / 20 / 75 / 300 / 1000 coin ritkaság szerint. Óránként egyszer.</td></tr>
+    <tr><td><code>!elad &lt;tárgy&gt;</code></td><td>Eladod a tárgyat a botnak: 5 / 20 / 75 / 300 / 1000 coin ritkaság szerint. Óránként egyszer, a weboldalon is: belépve a tárgy sarkában a 💰 gomb.</td></tr>
     <tr><td><code>!vitrin</code> · <code>!vitrin &lt;tárgy&gt;</code> · <code>!vitrin ki &lt;tárgy&gt;</code></td><td>Védett hely: párbajban nem lehet elvinni. Megnézés, betétel, kivétel.</td></tr>
     <tr><td><code>!collect</code></td><td>Elkapod a felbukkanó Chovyt: az első kapja a coint.</td></tr>
     <tr><td><code>!join</code> · <code>!tamad</code></td><td>Beszállás a raid boss elleni harcba, támadás.</td></tr>
@@ -564,7 +586,7 @@
     <tr><td><code>/album [ritkaság]</code></td><td>A gyűjteményed, ritkaságonként is (csak te látod).</td></tr>
     <tr><td><code>/vitrin</code></td><td>Tárgy védelembe helyezése (betesz, kivesz).</td></tr>
     <tr><td><code>/bolt</code> · <code>/vesz</code></td><td>Kaják, erősítők és vitrinhely coinért.</td></tr>
-    <tr><td><code>/elad</code></td><td>Eladod a tárgyat a botnak, mint a <code>!elad</code> (óránként egyszer, a kettő együtt).</td></tr>
+    <tr><td><code>/elad</code></td><td>Eladod a tárgyat a botnak, mint a <code>!elad</code> (óránként egyszer, a chattel és ezzel az oldallal együtt).</td></tr>
     <tr><td><code>/mutat</code></td><td>Megmutatod a többieknek egy tárgyadat.</td></tr>
     <tr><td><code>/ranglista</code></td><td>A legerősebb Chovyk és a te helyezésed.</td></tr>
     <tr><td><code>/piac</code> · <code>/keres</code></td><td>Tárgyak eladása és vételi hirdetés (bármelyik Chovy szobában). A <code>/keres</code> több darabot is kérhet.</td></tr>
@@ -666,7 +688,7 @@ function kartya(fajta, r, nev, kep, allapot, kulcs) {
   if (!nev) return `<div ${fej}><div class="titok-kep"><img src="kepek/allatok/tojas-overlay.png" alt="">
     <span>?</span></div><div class="nev">???</div><div class="ritk" style="color:${szin}">${r}</div></div>`;
   const darab = fajta === "targy" && allapot === "megvan" ? PROFIL?.targyak?.find((t) => t.nev === nev)?.darab ?? 0 : 0;
-  return `<div ${fej}>${darab > 1 ? `<span class="db-bal">x${darab}</span>` : ""}
+  return `<div ${fej}>${darab > 1 ? `<span class="db-sarok">x${darab}</span>` : ""}${darab > 0 ? eladGomb(nev) : ""}
     <img loading="lazy" src="${KEP_UT[fajta]}${encodeURIComponent(kep)}" alt="" onerror="this.style.visibility='hidden'">
     <div class="nev">${vedd(nev)}</div><div class="ritk" style="color:${szin}">${r}</div>${fajta === "targy" ? eroHTML(nev) + szalagHTML(nev) : ""}</div>`;
 }
@@ -888,7 +910,7 @@ function profilRajzol(p) {
   const kis = a?.faj ? `<div class="profil-kis">🔥 ${p.sorozat.most} stream sorozat · ⚡ ${vedd(p.erosito ?? "nincs erősítő")}</div>` : "";
   document.getElementById("profil-tartalom").innerHTML = `
     <div class="profil">
-      <div class="kartya" style="text-align:center"><div id="napi-hely"></div>${a?.shiny ? `<div class="shiny-kep${a.shinyKep ? "" : " szines"}">${kepHTML}</div>` : kepHTML}${fej}${kis}<div id="baratsag-hely"></div>
+      <div class="kartya" style="text-align:center"><div id="ajandek-hely"></div><div id="napi-hely"></div>${a?.shiny ? `<div class="shiny-kep${a.shinyKep ? "" : " szines"}">${kepHTML}</div>` : kepHTML}${fej}${jelvenyHTML(p.jelvenyek, true)}${kis}<div id="baratsag-hely"></div>
         <p style="margin-top:14px">${vedd(p.nev ?? "")}</p>
         <a class="gomb" href="#gyujtemeny-cim" style="margin:6px 0 10px">📖 Gyűjteményem</a><br>
         <div id="lathato-hely"></div>
@@ -899,6 +921,7 @@ function profilRajzol(p) {
     </div>
 `;
   PROFIL = p;
+  ajandekFrissit();
   napiFrissit();
   baratsagFrissit();
   guardianFrissit();
@@ -1034,7 +1057,7 @@ if (mentett) { document.getElementById("kod").value = mentett; profilBetolt(ment
 // képzett kulccsal titkosítjuk (mint a profilt), a postaláda csak tárolja; a bot a következő percben/indításkor
 // a !vesz szabályaival végrehajtja. A coin csak a botnál vonódik le (dupla költés nem lehet); itt előre levonva mutatjuk.
 let AKT_KOD = null;
-const G = { ful: "kaja", fuggo: [], kovetkezo: 0, uzenet: "", hibas: false, ora: null, regiNyitva: false, felsz: "fo" };
+const G = { ful: "kaja", fuggo: [], uzenet: "", hibas: false, ora: null, regiNyitva: false, felsz: "fo" };
 const TITKOS_TOJAS = "titkos tojás"; // easter egg (a fejléc tojása), lásd lent és a postalada.js-ben
 async function titkosit(obj, kod) {
   const kulcs = await crypto.subtle.importKey("raw", await sha256("chovy-kulcs|" + normalizal(kod)), "AES-GCM", false, ["encrypt"]);
@@ -1045,10 +1068,10 @@ async function titkosit(obj, kod) {
 }
 const torloTitok = async (kod, id) => hex(await sha256(`chovy-torlo|${normalizal(kod)}|${id}`));
 const most = () => Math.floor(Date.now() / 1000);
-// Vitrinpakolás a weboldalról (postalada.js VITRIN_MIT): ingyenes, nem számít az óránkénti gondozásba (kulon)
+// Vitrinpakolás a weboldalról (postalada.js VITRIN_MIT): ingyenes
 const VITRIN_MIT = /^vitrin(be|ből) (.+)$/;
 const vitrinNev = (mit) => { const m = VITRIN_MIT.exec(mit); return m[1] === "be" ? `🛡️ Vitrinbe: ${m[2]}` : `Kivétel a vitrinből: ${m[2]}`; };
-// Felszerelés a weboldalról (postalada.js FELSZ_MIT): ingyenes, nem számít az óránkénti gondozásba (kulon)
+// Felszerelés a weboldalról (postalada.js FELSZ_MIT): ingyenes
 const FELSZ_MIT = /^(felrak|levesz) (.+)$/;
 const felszNev = (mit) => { const m = FELSZ_MIT.exec(mit); return m[1] === "felrak" ? `⚔️ Felrakás: ${m[2]}` : `Levétel: ${m[2]}`; };
 const NEV_MIT = /^név (.+)$/; // a Chovy neve (postalada.js)
@@ -1059,7 +1082,8 @@ const guardianNev = (mit) => { const [, sima, mi, mivel] = GUARDIAN_MIT.exec(mit
 const NYILT_MIT = /^profil (nyílt|privát)$/; // nyilt.js
 const KISTARS_MIT = /^kistárs (\S+) (.+)$/; // kistars.js
 const KISTARS_NEV = { jelöl: "jelölés", kód: "jelölés kóddal", töröl: "törlés", bök: "bökés", értesítés: "értesítés" };
-const gondNev = (mit) => GUARDIAN_MIT.test(mit) ? guardianNev(mit) : KISTARS_MIT.test(mit) ? `🐾 Kistárs: ${KISTARS_NEV[KISTARS_MIT.exec(mit)[1]]}` : NYILT_MIT.test(mit) ? `👥 Profil: ${NYILT_MIT.exec(mit)[1]}` : mit === "ölelés" ? "🤗 Ölelés" : NEV_MIT.test(mit) ? `🏷️ Név: ${NEV_MIT.exec(mit)[1]}` : mit === "napi" ? "🎁 Napi jutalom" : mit === "vitrin" ? "Vitrinhely" : FELSZ_MIT.test(mit) ? felszNev(mit) : VITRIN_MIT.test(mit) ? vitrinNev(mit) : EXP_MIT.test(mit) ? "🧭 " + expNev(mit) : mit;
+const JELVENY_MIT = /^jelvény (.+)$/; // jelveny.js
+const gondNev = (mit) => ELAD_MIT.test(mit) ? `💰 Eladás: ${ELAD_MIT.exec(mit)[1]}` : JELVENY_MIT.test(mit) ? "🎁 Ünnepi ajándék" : GUARDIAN_MIT.test(mit) ? guardianNev(mit) : KISTARS_MIT.test(mit) ? `🐾 Kistárs: ${KISTARS_NEV[KISTARS_MIT.exec(mit)[1]]}` : NYILT_MIT.test(mit) ? `👥 Profil: ${NYILT_MIT.exec(mit)[1]}` : mit === "ölelés" ? "🤗 Ölelés" : NEV_MIT.test(mit) ? `🏷️ Név: ${NEV_MIT.exec(mit)[1]}` : mit === "napi" ? "🎁 Napi jutalom" : mit === "vitrin" ? "Vitrinhely" : FELSZ_MIT.test(mit) ? felszNev(mit) : VITRIN_MIT.test(mit) ? vitrinNev(mit) : EXP_MIT.test(mit) ? "🧭 " + expNev(mit) : mit;
 const arOf = (mit) => (mit === "guardian etetés" ? PROFIL.guardian?.kajaAr ?? 0 : mit === "vitrin" ? PROFIL.vitrin?.ar ?? 0 : PROFIL.bolt?.find((a) => a.nev === mit)?.ar ?? 0);
 const idoSzoveg = (mp) => new Date(mp * 1000).toLocaleString("hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -1069,7 +1093,6 @@ async function gondozasFrissit() {
   try {
     const v = await fetch(`${POSTALADA_URL}/fuggo?hash=${await hashel(AKT_KOD)}`, { cache: "no-store" });
     const d = await v.json();
-    G.kovetkezo = d.kovetkezo ?? 0;
     G.fuggo = [];
     for (const f of d.fuggo ?? []) {
       try { G.fuggo.push({ id: f.id, erkezett: f.erkezett, mit: (await kibont(f.uzenet, AKT_KOD)).mit }); } catch {}
@@ -1094,12 +1117,10 @@ function gondozasRajzol() {
   const p = PROFIL;
   const fuggoAr = G.fuggo.reduce((s, f) => s + arOf(f.mit), 0);
   const coin = p.coin - fuggoAr;
-  const varni = Math.max(0, G.kovetkezo - most());
   const vanChovy = Boolean(p.allat?.faj);
   const fuggoErosito = G.fuggo.some((f) => p.bolt?.find((a) => a.nev === f.mit)?.fajta === "erosito");
   const fuggoVitrin = G.fuggo.some((f) => f.mit === "vitrin");
   const miert = (aru) => {
-    if (varni) return `⏳ ${Math.ceil(varni / 60)} perc`;
     if (aru.fajta !== "vitrin" && !vanChovy) return "Kikelt Chovy kell";
     if (aru.fajta === "erosito" && (p.erosito || fuggoErosito)) return "Már van erősítőd";
     if (aru.fajta === "vitrin" && (aru.ar === null || fuggoVitrin)) return aru.ar === null ? "A vitrined teli" : "Már kérted";
@@ -1115,12 +1136,13 @@ function gondozasRajzol() {
       : `<img src="${KEP_UT[a.fajta]}${encodeURIComponent(a.nev)}.png" alt="" onerror="this.style.visibility='hidden'">`;
     return `<div class="aru">${kep}<div class="nev">${vedd(a.fajta === "vitrin" ? "Vitrinhely" : a.nev)}</div>
       <div class="hatas">${vedd(a.hatas)}</div><div style="font-weight:700;color:var(--legendas)">${a.ar ?? "–"} coin</div>
-      <button ${ok ? "disabled" : ""} onclick="gondozasKuld('${encodeURIComponent(a.nev)}')">${ok || (a.fajta === "kaja" ? "🍖 Megetetem" : "Megveszem")}</button></div>`;
+      <button ${ok ? "disabled" : ""} onclick="gondozasKuld('${encodeURIComponent(a.nev)}', true)">${ok || (a.fajta === "kaja" ? "🍖 Megetetem" : "Megveszem")}</button></div>`;
   }).join("");
   const fuggoLista = G.fuggo.map((f) => f.mit === TITKOS_TOJAS
     ? `<li>⏳ 🥚 Titkos tojás <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : f.mit === "ölelés" || NEV_MIT.test(f.mit) || NYILT_MIT.test(f.mit) || KISTARS_MIT.test(f.mit) ? `<li>⏳ ${vedd(gondNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : GUARDIAN_MIT.test(f.mit) ? `<li>⏳ ${vedd(guardianNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span>${f.mit === "guardian ölelés" ? "" : `<button onclick="gondozasVissza('${f.id}')">Visszavonás</button>`}</li>`
+    : ELAD_MIT.test(f.mit) || JELVENY_MIT.test(f.mit) ? `<li>⏳ ${vedd(gondNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : f.mit === "napi" ? `<li>⏳ 🎁 Napi jutalom <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : EXP_MIT.test(f.mit) ? `<li>⏳ 🧭 ${vedd(expNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : FELSZ_MIT.test(f.mit) ? `<li>⏳ ${vedd(felszNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span><button onclick="gondozasVissza('${f.id}')">Visszavonás</button></li>`
@@ -1143,7 +1165,7 @@ function gondozasRajzol() {
     <p class="gondozas-uzenet" style="color:${G.hibas ? "var(--ultra)" : "var(--zold, #4ade80)"}">${vedd(G.uzenet)}</p>
     ${fuggoLista ? `<h3 style="margin-top:14px">Függőben</h3><ul class="gondozas-lista">${fuggoLista}</ul>` : ""}
     ${regiek}
-    <p class="gondozas-info">Óránként egy gondozás. Pár másodperc alatt teljesül, stream nélkül is.</p>`;
+    <p class="gondozas-info">Annyit vehetsz, amennyire futja a coinodból. Pár másodperc alatt teljesül, stream nélkül is.</p>`;
   felszerelesRajzol();
   expedicioRajzol();
   napiFrissit();
@@ -1151,11 +1173,13 @@ function gondozasRajzol() {
   guardianFrissit();
   lathatoFrissit();
   kistarsFrissit();
+  ajandekFrissit();
+  eladFrissit();
   clearTimeout(G.ora);
   // függő kérésnél nézzük, elkészült-e: élő kapcsolattal csak tartaléknak (15 mp), nélküle 4 mp-enként (a bot 5 mp-enként
   // dolgoz fel); különben a visszaszámláló 30 mp-enként
   if (G.fuggo.length) G.ora = setTimeout(gondozasFrissit, eloVan() ? 15000 : 4000);
-  else if (varni || PROFIL.expedicio || PROFIL.baratsag?.ujra > Date.now() || PROFIL.guardian?.ujra > Date.now()) G.ora = setTimeout(gondozasFrissit, 30000);
+  else if (PROFIL.elad?.ujra > Date.now() || PROFIL.expedicio || PROFIL.baratsag?.ujra > Date.now() || PROFIL.guardian?.ujra > Date.now()) G.ora = setTimeout(gondozasFrissit, 30000);
 }
 
 // --- ⚔️ Felszerelés (felszereles.js): a felrakás / levétel a postaládán megy, mint a vitrinpakolás ---
@@ -1221,9 +1245,9 @@ function szettZar() {
 }
 document.addEventListener("click", szettZar);
 
-function targyNegyzet(t, gomb) {
+function targyNegyzet(t, gomb, elado = false) {
   return `<div class="targy" style="border:1px solid ${szinRitk(t.ritkasag)}">
-    <span class="db">${t.darab > 1 ? "x" + t.darab : ""}</span>
+    <span class="db">${t.darab > 1 ? "x" + t.darab : ""}</span>${elado ? eladGomb(t.nev) : ""}
     <img src="kepek/targyak/${encodeURIComponent(t.nev)}.png" alt="" onerror="this.style.visibility='hidden'">
     <div>${vedd(t.nev)}</div>${eroHTML(t.nev)}${szalagHTML(t.nev)}${gomb}</div>`;
 }
@@ -1257,7 +1281,7 @@ function felszerelesRajzol() {
     ? `<span class="aktiv">${TIPUSOK[t][0]} ${TIPUSOK[t][1]} szett aktív${ki === "guardian" ? ` (${gu.szazalek}%-on)` : ""}</span>` : `<span>${TIPUSOK[t][0]} ${TIPUSOK[t][1]} ${n}/${SZETT_DB}</span>`).join("");
   const tobbi = rendezettek(p.targyak.filter((t) => (!rajta.has(t.nev) || t.darab > 1) && targyInfo(t.nev))).map((t) => {
     // egy tárgyból egy lehet rajta: a többi példány itt marad, a viselt nélkül számolva
-    if (rajta.has(t.nev)) return targyNegyzet({ ...t, darab: t.darab - 1 }, '<button disabled title="Egy tárgyból csak egy lehet rajta">Már viseled</button>');
+    if (rajta.has(t.nev)) return targyNegyzet({ ...t, darab: t.darab - 1 }, '<button disabled title="Egy tárgyból csak egy lehet rajta">Már viseled</button>', true);
     const szabad = t.darab - (t.vitrinben ? 1 : 0) - (masikon.has(t.nev) ? 1 : 0);
     const gomb = fuggo.has(t.nev) ? '<button disabled>⏳ Elküldve</button>'
       : uton ? '<button disabled>Úton</button>'
@@ -1265,7 +1289,7 @@ function felszerelesRajzol() {
       : szabad < 1 ? '<button disabled title="Az egyetlen példány a vitrinben van">Vitrinben</button>'
       : tele ? '<button disabled title="Előbb vegyél le egyet">Tele</button>'
       : `<button onclick="${kuld("felrak", t.nev)}">⚔️ Felrak</button>`;
-    return targyNegyzet(t, gomb);
+    return targyNegyzet(t, gomb, true);
   }).join("");
   const gPlusz = gu?.plusz ?? 0;
   const fulek = gu ? `<div class="fulek">${[["fo", "🐾 Chovy"], ["guardian", "🛡️ Guardian"]].map(([k, f]) => `<button class="ful ${ki === k ? "aktiv" : ""}" onclick="G.felsz='${k}';felszerelesRajzol()">${f}</button>`).join("")}</div>` : "";
@@ -1281,6 +1305,50 @@ function felszerelesRajzol() {
   ketSor(document.getElementById("felsz-targyaid"), "targyaid");
 }
 
+// --- 💰 Eladás a botnak (postaláda „elad <tárgy>”, bot.js elad): egyszerre egy darab, óránként egyszer, közös a !elad-dal és az /elad-dal.
+// A vitrines és a viselt példány nem eladó. Két kattintás kell hozzá; a másodikat csak fél mp után fogadja el (dupla kattintás ellen).
+const ELAD_MIT = /^elad (.+)$/;
+let eladBiztos = null; // { nev, ido }: megerősítésre vár (4 mp-ig); itt tároljuk, hogy az oldal közbeni újrarajzolása ne nullázza
+function eladGombAllapot(nev) {
+  const e = PROFIL?.elad, t = PROFIL?.targyak?.find((x) => x.nev === nev);
+  if (!e || !t || !POSTALADA_URL || !AKT_KOD) return null;
+  const vitrinKeres = G.fuggo.filter((f) => VITRIN_MIT.test(f.mit) && VITRIN_MIT.exec(f.mit)[2] === nev).at(-1);
+  const vitrinben = vitrinKeres ? VITRIN_MIT.exec(vitrinKeres.mit)[1] === "be" : t.vitrinben;
+  if (t.darab - (vitrinben ? 1 : 0) - viseltDb(nev) < 1) return null;
+  const ar = e.arak[t.ritkasag] ?? 5, fuggo = G.fuggo.find((f) => ELAD_MIT.test(f.mit));
+  if (fuggo) return { ar, felirat: ELAD_MIT.exec(fuggo.mit)[1] === nev ? "⏳ Eladás…" : `💰 ${ar}`, tilt: "Egy eladás már úton van" };
+  if (e.ujra > Date.now()) return { ar, felirat: `💰 ${ar}`, tilt: `Óránként egy tárgyat adhatsz el, még ${Math.ceil((e.ujra - Date.now()) / 60000)} perc` };
+  if (eladBiztos?.nev === nev && Date.now() - eladBiztos.ido < 4000) return { ar, felirat: `Biztos? +${ar} coin`, biztos: true };
+  return { ar, felirat: `💰 ${ar}` };
+}
+function eladGomb(nev) {
+  if (!PROFIL?.elad) return "";
+  const a = eladGombAllapot(nev);
+  if (!a) return `<button type="button" class="elad-gomb" data-elad="${vedd(nev)}" hidden></button>`;
+  return `<button type="button" class="elad-gomb" data-elad="${vedd(nev)}" ${a.biztos ? "data-biztos" : ""} ${a.tilt ? "disabled" : ""} title="${a.tilt ?? `Eladás a botnak: 1 db, +${a.ar} coin`}" aria-label="${a.biztos ? "Biztosan eladod" : "Eladás"}: ${vedd(nev)}, ${a.ar} coin" onclick="eladKatt(event, this)">${a.felirat}</button>`;
+}
+// A gyűjtemény kártyái nem rajzolódnak újra a függő kérésekkel, ezért a gombokat helyben frissítjük
+function eladFrissit() {
+  for (const g of document.querySelectorAll(".elad-gomb")) {
+    const fokusz = g === document.activeElement, elozo = g.previousSibling, szulo = g.parentNode;
+    g.outerHTML = eladGomb(g.dataset.elad);
+    if (fokusz) (elozo ? elozo.nextSibling : szulo.firstChild)?.focus?.();
+  }
+}
+function eladKatt(ev, gomb) {
+  ev.stopPropagation();
+  const nev = gomb.dataset.elad;
+  if (eladBiztos?.nev === nev && Date.now() - eladBiztos.ido < 4000) {
+    if (Date.now() - eladBiztos.ido < 500) return;
+    eladBiztos = null;
+    gomb.disabled = true;
+    return gondozasKuld(encodeURIComponent("elad " + nev), true);
+  }
+  eladBiztos = { nev, ido: Date.now() };
+  eladFrissit();
+  setTimeout(eladFrissit, 4050);
+}
+
 function vitrinPakolo() {
   const p = PROFIL;
   if (!p.targyak?.length) return '<p class="gondozas-info">Még nincs tárgyad, amit a vitrinbe tehetnél.</p>';
@@ -1289,7 +1357,7 @@ function vitrinPakolo() {
   const hely = p.vitrin?.hely ?? 1;
   const bent = p.targyak.filter(bentE).length;
   const kartya = (t, b, darab, gomb) => `<div class="targy${b ? " bent" : ""}" style="border:1px solid ${szinRitk(t.ritkasag)}">
-      <span class="db">${darab > 1 ? "x" + darab : ""}</span>
+      <span class="db">${darab > 1 ? "x" + darab : ""}</span>${b ? "" : eladGomb(t.nev)}
       <img src="kepek/targyak/${encodeURIComponent(t.nev)}.png" alt="" onerror="this.style.visibility='hidden'">
       <div>${vedd(t.nev)}</div>${eroHTML(t.nev)}${szalagHTML(t.nev)}${gomb}</div>`;
   // a vitrin egy példányt véd: az külön kártya, a többi példány nem védett
@@ -1308,11 +1376,13 @@ function vitrinPakolo() {
     ${rendezoHTML()}<div class="vitrin-targyak">${tetelek}</div>`;
 }
 
-// kulon: expedíció / hazahívás / vitrinpakolás (a postaláda nem számítja az óránkénti korlátba)
+// kulon: a postaláda (Worker) ne alkalmazza a régi óránkénti korlátját; 2026-12-24 óta a vásárlásra sincs ilyen, ezért minden kérés így megy
 async function gondozasKuld(nevKodolt, kulon = false) {
   const mit = decodeURIComponent(nevKodolt);
   if (!AKT_KOD || !PROFIL) return;
+  if (G.utolsoMit === mit && Date.now() - G.utolsoIdo < 1000) return; // véletlen dupla kattintás: ne vegyen kettőt
   G.utolsoMit = mit;
+  G.utolsoIdo = Date.now();
   const id = hex(crypto.getRandomValues(new Uint8Array(8)));
   try {
     const v = await fetch(`${POSTALADA_URL}/keres`, { method: "POST", headers: { "Content-Type": "application/json" },
@@ -1348,6 +1418,33 @@ async function napiKer(gomb) {
   gomb.disabled = true;
   await gondozasKuld("napi", true);
   napiFrissit();
+}
+
+// --- 🎄 Ünnepi ajándék (jelveny.js, postaláda „jelvény <id>”): a megadott napig bontható ki, örök jelvényt ad és egy ételt a kikelt Chovynak
+const jelvenyKep = (id, ikon) => `<img src="kepek/jelveny/${id}.png" alt="" onerror="this.replaceWith('${ikon} ')">`;
+let bontott = null; // most bontotta ki: a jelvény egyszer beugrik
+function jelvenyHTML(lista, sajat = false) {
+  if (!lista?.length) return "";
+  return `<div class="jelvenyek">${lista.map((j) => {
+    const uj = sajat && bontott === j.id;
+    if (uj) bontott = null;
+    const nap = new Date(j.ido).toLocaleDateString("hu-HU", { year: "numeric", month: "long", day: "numeric", timeZone: "Europe/Budapest" });
+    return `<button type="button" class="jelveny${uj ? " uj" : ""}" aria-label="${vedd(j.nev)} jelvény, ${nap}">${jelvenyKep(j.id, j.ikon)}<span class="jelveny-info">${vedd(j.nev)}<small>Megszerezve: ${nap}</small></span></button>`; }).join("")}</div>`;
+}
+function ajandekFrissit() {
+  const hely = document.getElementById("ajandek-hely");
+  if (!hely) return;
+  const lista = POSTALADA_URL && AKT_KOD ? (PROFIL?.ajandekok ?? []).filter((a) => a.ig > Date.now()) : [];
+  hely.innerHTML = lista.map((a) => {
+    if (G.fuggo.some((f) => f.mit === "jelvény " + a.id)) return '<button class="napi-gomb unnepi" disabled>⏳ Bontogatjuk…</button>';
+    const nap = new Date(a.ig - 1).toLocaleDateString("hu-HU", { month: "long", day: "numeric", timeZone: "Europe/Budapest" });
+    return `<button class="napi-gomb unnepi" onclick="ajandekBont(this, '${a.id}')"><img src="kepek/jelveny/ajandek.png" alt="" onerror="this.remove()"><span>${vedd(a.ajandek)} kibontása<small>Jelvény a profilodra${PROFIL.allat?.faj ? ` és egy ${vedd(a.etel)}` : " (kikelt Chovyval étel is jár)"} · ${nap} éjfélig</small></span></button>`;
+  }).join("");
+}
+async function ajandekBont(gomb, id) {
+  gomb.disabled = true;
+  bontott = id;
+  await gondozasKuld("jelvény " + id, true);
 }
 
 // --- 👥 Nyílt profilok (nyilt.js). A lista és a profilok a postaládából jönnek, a saját profilban lévő közös kulccsal nyílnak,
@@ -1497,7 +1594,7 @@ async function masNyit(id) {
   ablak.innerHTML = `${fej(m.nev ?? "?")}<div class="mas-test"><div class="mas-chovy">${kep}
       <h3>${a?.shiny ? "🌟 " : ""}${vedd(nev ?? faj ?? (a?.jel ? "???" : a ? "Tojás" : "Nincs Chovyja"))}</h3>
       ${nev ? `<div>${vedd(faj ?? "???")}</div>` : ""}
-      ${a?.ritkasag ? `<b style="color:${szinRitk(a.ritkasag)}">${vedd(a.ritkasag)}</b><p>${vedd(a.szint)} · ${a.ero} erő${plusz > 0 ? ` <span class="targyero">+${plusz}</span>` : ""}${a.hely ? ` · ${a.hely}. hely` : ""}</p>` : ""}
+      ${a?.ritkasag ? `<b style="color:${szinRitk(a.ritkasag)}">${vedd(a.ritkasag)}</b><p>${vedd(a.szint)} · ${a.ero} erő${plusz > 0 ? ` <span class="targyero">+${plusz}</span>` : ""}${a.hely ? ` · ${a.hely}. hely` : ""}</p>` : ""}${jelvenyHTML(m.jelvenyek)}
       ${m.baratsag?.oleles ? `<p>💞 ${m.baratsag.szint === "Még ismerkedtek" ? "" : vedd(m.baratsag.szint) + " · "}${m.baratsag.oleles} ölelés</p>` : ""}
       ${mg ? `<div class="guardian guardian-fej">${mgFaj ? `<img src="${KEP_UT.faj}${encodeURIComponent(mg.kep)}" alt="">` : `<div class="titok-kep" style="--szin:${szinRitk(mg.ritkasag)};width:84px">${titokKep}</div>`}<div><b>🛡️ ${vedd(m.guardian.nev ?? mgFaj ?? "???")}</b><div style="color:${szinRitk(mg.ritkasag)}">${m.guardian.nev ? vedd(mgFaj ?? "???") : "Guardian"}</div><div class="targyero">+${m.guardian.plusz} erő</div><div style="color:var(--halvany);font-size:12px">${m.guardian.targyak.map((t) => vedd(feloldva(t).nev ?? "???")).join(", ") || "nincs rajta tárgy"}</div></div></div>` : ""}
       <p>🔥 ${m.sorozat.most} stream sorozat · 🪙 ${m.coin} coin</p>
@@ -1510,7 +1607,7 @@ async function masNyit(id) {
 // megvan: a másiknak megvan-e; a név csak akkor látszik, ha nem titkos, vagy nekem is megvan
 function masKartya(fajta, x, { megvan = true, shiny = false, darab = 1, cimke = "" } = {}) {
   const szin = szinRitk(x.ritkasag);
-  const fej = `<div class="allat ${megvan ? "megvan" : "nincs"}${x.nev ? "" : " titkos"}${shiny ? " shiny-van" : ""}" data-r="${x.ritkasag}" style="--szin:${szin}">${darab > 1 ? `<span class="db-bal">x${darab}</span>` : ""}`;
+  const fej = `<div class="allat ${megvan ? "megvan" : "nincs"}${x.nev ? "" : " titkos"}${shiny ? " shiny-van" : ""}" data-r="${x.ritkasag}" style="--szin:${szin}">${darab > 1 ? `<span class="db-sarok">x${darab}</span>` : ""}`;
   const lent = `<div class="ritk" style="color:${szin}">${x.ritkasag}</div>${cimke ? `<div class="cimke">${cimke}</div>` : ""}</div>`;
   return x.nev ? `${fej}<img loading="lazy" src="${KEP_UT[fajta]}${encodeURIComponent(x.kep ?? x.nev + ".png")}" alt="" onerror="this.style.visibility='hidden'"><div class="nev">${vedd(x.nev)}</div>${lent}`
     : `${fej}<div class="titok-kep">${titokKep}</div><div class="nev">???</div>${lent}`;
@@ -1648,7 +1745,7 @@ async function gondozasVissza(id) {
   gondozasFrissit();
 }
 
-// --- 🧭 Expedíció (expedicio.js): 4/6/8 órára, a postaládán át (kulon: nem számít a gondozás óránkénti korlátjába).
+// --- 🧭 Expedíció (expedicio.js): 4/6/8 órára, a postaládán át (kulon).
 // Az idő a küldéstől számít; a zsákmányt a bot adja, amikor fut. Hazahívás: zsákmány nélkül.
 const EXP_MIT = /^(expedíció( \d+| vége)?|hazahívás)$/;
 const EXP_ORAK = { 4: "20–80 coin + 1 tárgy", 6: "30–100 coin + 1–2 tárgy", 8: "40–120 coin + 2 tárgy, és esély egy ritka+ tárgyra" };
@@ -1688,7 +1785,7 @@ function expedicioRajzol() {
   doboz.innerHTML = `<div class="gondozas-fej"><h3><span class="exp-iranytu">🧭</span> Expedíció</h3><span class="exp-uj">ÚJ</span></div>${tartalom}
     <p class="gondozas-info">Naponta egy expedíció. Az idő a küldéstől számít, stream nélkül is. Úton a Chovyd nem kalandozhat, nem párbajozhat, nem simogatható
       és nem szállhat be raidbe. Hazahívhatod itt, a chatben (<code>!haza</code>) vagy Discordon (<code>/haza</code>), de akkor nincs zsákmány.
-      Nem számít bele az óránkénti gondozásba. Ritkán egy másik Chovyval is találkozik útközben: az bekerül az albumodba, vagy ha már megvan, 15 coint kapsz.</p>`;
+      Ritkán egy másik Chovyval is találkozik útközben: az bekerül az albumodba, vagy ha már megvan, 15 coint kapsz.</p>`;
 }
 function expedicioIndit(ora) {
   if (confirm(`Elküldöd a Chovydat ${ora} órás expedícióra? Addig nem használhatod (hazahívni bármikor lehet, de akkor nincs zsákmány).`)) {
