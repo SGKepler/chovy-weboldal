@@ -104,6 +104,10 @@
   .szuro { background: var(--kartya); border: 1px solid var(--vonal); color: var(--szoveg);
            padding: 7px 14px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px; }
   .szuro.aktiv { background: var(--lila); border-color: var(--lila); }
+  /* Hosszú listák: két sor látszik, a többi gombra nyílik (ketSor) */
+  .ket-rejt { display: none !important; }
+  .ket-gomb { display: block; width: 100%; margin: 12px 0 18px; padding: 10px; border: 1px solid var(--vonal); border-radius: 10px; background: #221d33; color: var(--lila2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .ket-gomb:hover { border-color: var(--lila); } .ket-gomb[hidden] { display: none; }
   .galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
   .allat { background: var(--kartya); border: 1px solid var(--vonal); border-radius: 14px;
            padding: 14px 10px 12px; text-align: center; transition: transform .15s; }
@@ -687,12 +691,43 @@ function katalogusHTML(fajta, sajat) {
 
 const MOZGAS = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Hosszú lista rövidítése (a felhasználó kérése): csak az első két sor látszik, a többit a lista alatti gomb nyitja.
+// Az oszlopszámot a rácsból olvassa (nem rácsnál egy elem egy sor), ezért átméretezéskor újraszámol.
+const KET_SOR = 2, NYITOTT = new Set();
+const ketFigyelo = new ResizeObserver((l) => { for (const { target: t } of l) if (t.offsetWidth !== t.ketSzel) ketSor(t, t.ketKulcs); });
+function ketSor(lista, kulcs) {
+  if (!lista) return;
+  if (!lista.ketKulcs) { lista.ketKulcs = kulcs; ketFigyelo.observe(lista); }
+  lista.ketSzel = lista.offsetWidth;
+  if (!lista.ketSzel) return; // rejtve van: a figyelő szól, ha megjelenik
+  const st = getComputedStyle(lista), oszlop = st.display === "grid" ? st.gridTemplateColumns.split(" ").length : 1;
+  const elemek = [...lista.children].filter((c) => c.style.display !== "none"), nyitva = NYITOTT.has(kulcs);
+  const tobb = Math.max(0, elemek.length - KET_SOR * oszlop);
+  elemek.forEach((c, i) => c.classList.toggle("ket-rejt", !nyitva && i >= KET_SOR * oszlop));
+  let gomb = lista.nextElementSibling;
+  if (!gomb?.classList.contains("ket-gomb")) {
+    gomb = document.createElement("button");
+    gomb.type = "button";
+    gomb.className = "ket-gomb";
+    gomb.onclick = () => {
+      const csuk = NYITOTT.delete(kulcs);
+      if (!csuk) NYITOTT.add(kulcs);
+      ketSor(lista, kulcs);
+      if (csuk) gomb.scrollIntoView({ block: "center", behavior: "instant" }); // ne ugorjon az oldal aljára
+    };
+    lista.after(gomb);
+  }
+  gomb.hidden = !tobb;
+  gomb.setAttribute("aria-expanded", nyitva);
+  gomb.textContent = nyitva ? "▲ Kevesebb" : `▼ Mutasd mind (még ${tobb})`;
+}
+
 // Új tartalom a galériába, animálva: a megmaradó kártyák a régi helyükről csúsznak az újra (FLIP),
 // a színváltás a régi állapotból indul (CSS transition), az új kártyák beúsznak.
 function galeriaFrissit(g, html, { elol, ritk, rendez }) {
   const regi = new Map();
   for (const c of g.children) {
-    if (c.style.display !== "none") regi.set(c.dataset.kulcs, { hely: c.getBoundingClientRect(), osztaly: c.dataset.osztaly ?? "" });
+    if (c.offsetWidth) regi.set(c.dataset.kulcs, { hely: c.getBoundingClientRect(), osztaly: c.dataset.osztaly ?? "" });
   }
   g.innerHTML = html;
   let kartyak = [...g.children];
@@ -707,6 +742,7 @@ function galeriaFrissit(g, html, { elol, ritk, rendez }) {
     const o = regi.get(c.dataset.kulcs);
     if (o?.osztaly) c.classList.add(o.osztaly); // a régi állapotból indul
   }
+  ketSor(g, "gyujtemeny");
   void g.offsetWidth; // a böngésző rögzíti a kiinduló állapotot
   let uj = 0;
   for (const c of kartyak) {
@@ -714,7 +750,7 @@ function galeriaFrissit(g, html, { elol, ritk, rendez }) {
     c.classList.remove("megvan", "nincs");
     if (allapot) c.classList.add(allapot);
     c.dataset.osztaly = allapot;
-    if (!MOZGAS || c.style.display === "none") continue;
+    if (!MOZGAS || !c.offsetWidth) continue;
     const o = regi.get(c.dataset.kulcs);
     const most = c.getBoundingClientRect();
     if (o) {
@@ -876,6 +912,7 @@ function profilRajzol(p) {
   // belépve: nem kell a belépő doboz, a fő gyűjtemény átvált a saját gyűjteményre
   document.querySelector(".profil-belepo").classList.add("rejtve");
   document.getElementById("profil").hidden = false;
+  ketSor(document.getElementById("kt-lista"), "kistarsak"); // eddig rejtve volt, nem lehetett kiszámolni
   document.getElementById("menu-profil").href = "#profil";
   sajatMutat.checked = true;
   document.getElementById("sajat-tipp").textContent = "";
@@ -1240,7 +1277,8 @@ function felszerelesRajzol() {
     <div class="felsz-osszeg"><span>🧭 Expedíció: <b>+${bonusz}%</b> coin, <b>${bonusz}%</b> esély extra tárgyra</span>${szettSor}</div>
     ${uton ? '<p class="gondozas-info">Expedíció alatt a felszerelés nem változtatható.</p>' : ""}
     ${tobbi ? `<h4 class="vitrin-cim">Tárgyaid <span>– legfeljebb ${FELSZ_HELYEK} lehet rajta; 3 azonos típus = szetthatás (kattints a szalagra)</span></h4>
-      ${rendezoHTML()}<div class="vitrin-targyak">${tobbi}</div>` : '<p class="gondozas-info">Nincs több felrakható tárgyad.</p>'}`;
+      ${rendezoHTML()}<div class="vitrin-targyak" id="felsz-targyaid">${tobbi}</div>` : '<p class="gondozas-info">Nincs több felrakható tárgyad.</p>'}`;
+  ketSor(document.getElementById("felsz-targyaid"), "targyaid");
 }
 
 function vitrinPakolo() {
@@ -1388,7 +1426,7 @@ function kistarsFrissit() {
     ${valasz ? `<p class="gondozas-info${valasz.siker ? "" : " kt-hiba"}" role="status">${vedd(valasz.szoveg)}</p>` : fuggo.size ? '<p class="gondozas-info" role="status">⏳ Elküldve…</p>' : ""}
     ${k.bokesek.filter((b) => b.nap === nap).map((b) => `<div class="kt-sor hiv"><div class="ki"><b>👉 ${vedd(b.nev)} megbökött: ${BOKES[b.ok] ?? ""}</b></div></div>`).join("")}
     ${k.kapott.map((t) => `<div class="kt-sor hiv"><div class="ki"><b>${vedd(t.nev)}</b><span>Kistársnak jelölt téged</span></div>${gomb("Elfogadom", "jelöl", t.azon)}${gomb("Elutasítom", "töröl", t.azon, true)}</div>`).join("")}
-    ${sorok || (k.kapott.length ? "" : '<p class="gondozas-info">Még nincs kistársad. Jelölj be valakit a nyílt profilok közül, vagy a kistárskódjával!</p>')}
+    ${sorok ? `<div id="kt-lista">${sorok}</div>` : (k.kapott.length ? "" : '<p class="gondozas-info">Még nincs kistársad. Jelölj be valakit a nyílt profilok közül, vagy a kistárskódjával!</p>')}
     ${k.kuldott.map((t) => `<div class="kt-sor"><div class="ki"><b>${vedd(t.nev)}</b><span>⏳ A válaszára vár</span></div>${gomb("Visszavonom", "töröl", t.azon, true)}</div>`).join("")}
     <details class="kt-uj" ${KT.nyitva ? "open" : ""} ontoggle="KT.nyitva=this.open"><summary>➕ Jelölés kistárskóddal</summary><div>
       <p>A te kistárskódod: <code>${k.kod}</code> <button type="button" class="kt-gomb halk" onclick="kistarsMasol(this)">Másolás</button><br>Ezt nyugodtan elküldheted másnak, belépni nem lehet vele. A <b>profilkódodat</b> viszont soha ne add oda senkinek!</p>
@@ -1400,6 +1438,7 @@ function kistarsFrissit() {
   KT.html = kulcs;
   const irt = hely.contains(document.activeElement) && document.activeElement.name === "kod" ? document.activeElement.selectionStart : null;
   hely.innerHTML = html;
+  ketSor(document.getElementById("kt-lista"), "kistarsak");
   if (irt !== null) { const i = hely.querySelector("input[name=kod]"); i.focus(); i.setSelectionRange(irt, irt); }
 }
 // A másik profiljának ablakában: jelölés gomb, vagy hogy hol tartotok
