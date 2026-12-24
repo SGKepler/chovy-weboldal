@@ -248,6 +248,8 @@
   /* 🎄 Ünnepi ajándék és jelvények (jelveny.js) */
   .napi-gomb.unnepi { background: linear-gradient(135deg, #b3202e, #1f7a45); animation: unnepi-pulzal 2.4s ease-out infinite; }
   .napi-gomb.unnepi:disabled { background: var(--kartya); animation: none; } .napi-gomb small { display: block; font-size: 12px; font-weight: 500; margin-top: 3px; opacity: .9; }
+  .napi-gomb.unnepi { display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 14px; } .napi-gomb.unnepi:disabled { justify-content: center; }
+  .napi-gomb.unnepi img { width: 64px; height: 64px; flex: none; }
   @keyframes unnepi-pulzal { 0% { box-shadow: 0 0 0 0 rgba(226,75,75,.5); } 70%, 100% { box-shadow: 0 0 0 14px rgba(226,75,75,0); } }
   /* kis kerek ikonok, hat fér egy sorba; a név és a dátum rámutatásra, fókuszra vagy koppintásra jön elő, a sor közepéhez igazítva */
   .jelvenyek { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 10px 0 0; }
