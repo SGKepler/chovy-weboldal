@@ -94,7 +94,6 @@
   .kartya .ikon { font-size: 30px; }
   .kartya h3 { margin: 8px 0 6px; }
   .kartya p { margin: 0; color: var(--halvany); font-size: 15px; }
-  .kuldetes-cim { margin: 34px 0 6px; font-size: 22px; scroll-margin-top: 80px; } /* a fejléc ne takarja */
   .kuldetes-lista { list-style: none; margin: 8px 0 0; padding: 0; font-size: 15px; }
   .kuldetes-lista li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--vonal); }
   .kuldetes-lista li span { color: var(--halvany); } .kuldetes-lista li b { white-space: nowrap; }
@@ -414,6 +413,18 @@
   .kt-gomb { border: 0; border-radius: 8px; background: var(--lila); color: #fff; font: inherit; font-size: 14px; font-weight: 700; padding: 8px 14px; cursor: pointer; }
   .kt-gomb.halk { background: none; border: 1px solid var(--vonal); color: var(--halvany); font-weight: 600; } .kt-gomb:disabled { background: #2c2740; color: var(--halvany); cursor: default; }
   .kt-gomb:focus-visible { outline: 2px solid var(--lila2); outline-offset: 2px; }
+  /* lenyitható leírások az oldal tetején, hogy a profil közel legyen */
+  #hogyan { padding: 20px 0 0; }
+  .lenyilo { padding: 0; margin-bottom: 10px; scroll-margin-top: 80px; }
+  .lenyilo > summary { display: flex; align-items: center; gap: 12px; padding: 14px 20px; cursor: pointer; user-select: none; list-style: none; border-radius: inherit; }
+  .lenyilo > summary::-webkit-details-marker { display: none; }
+  .lenyilo > summary:hover { background: rgba(155,107,255,.1); }
+  .lenyilo > summary h2 { font-size: 18px; margin: 0; } .lenyilo > summary span { color: var(--halvany); font-size: 14px; }
+  .lenyilo > summary::after { content: "▾"; margin-left: auto; font-size: 20px; line-height: 1; color: var(--lila); transition: transform .2s; }
+  .lenyilo[open] > summary::after { transform: rotate(180deg); }
+  .lenyilo > div { padding: 6px 20px 20px; }
+  .lenyilo .lepesek .kartya { background: #221d33; }
+  @media (max-width: 700px) { .lenyilo > summary span { display: none; } .lenyilo > div { padding: 4px 12px 14px; } }
   .kt-uj { margin-top: 14px; } .kt-uj > summary { cursor: pointer; font-weight: 700; user-select: none; } .kt-uj > div { padding-top: 10px; }
   .kt-uj p { color: var(--halvany); font-size: 14px; margin: 0 0 10px; } .kt-uj form { display: flex; gap: 8px; flex-wrap: wrap; }
   .kt-uj input { font: 600 16px Consolas, monospace; letter-spacing: 1px; width: 170px; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--vonal); background: #221d33; color: var(--szoveg); }
@@ -448,7 +459,7 @@
 </div></header>
 
 <section id="hogyan"><div class="belso">
-  <h2>Hogyan működik?</h2>
+  <details class="kartya lenyilo" id="hogyan-doboz"><summary><h2>❓ Hogyan működik?</h2><span>Így kezdj bele, és ezt mind csinálhatod</span></summary><div>
   <p class="alcim">Csatornapontból indul minden, a többit a szerencse és a kitartás dönti el.</p>
   <div class="lepesek">
     <div class="kartya"><div class="ikon">🥚</div><h3>1. Kelts ki egyet</h3>
@@ -472,7 +483,8 @@
     <div class="kartya"><div class="ikon">🍀</div><h3>Balszerencse ellen</h3>
       <p>Sokáig nem jött jó tárgy? Pár Közönséges után tárgyanként nő az esélyed: a 9. már biztosan <b>Ritka</b> vagy jobb, a 33. pedig <b>Epikus</b> vagy jobb. (Kaland, expedíció, napi jutalom)</p></div>
   </div>
-  <h3 class="kuldetes-cim" id="kuldetesek">📜 Stream-küldetések</h3>
+  </div></details>
+  <details class="kartya lenyilo" id="kuldetesek"><summary><h2>📜 Stream-küldetések</h2><span>Streamenként 3 feladat coinért és tárgyért</span></summary><div>
   <p class="alcim">Minden streamen 3 feladat vár: egy könnyű, egy közepes és egy nehéz. Mindenki magának teljesíti, a coin magától jár.
      Ha mind a három megvan, kapsz egy <b>Ritka tárgyat</b> is! Hol tartasz? <code>!kuldetes</code></p>
   <div class="lepesek">
@@ -503,6 +515,7 @@
     <li>A győzelem akkor is számít, ha téged hívtak ki. A Robi elleni párbaj nem számít.</li>
     <li>Az erősebb Chovynál a tárgyak ereje is számít. Ha te vagy a legerősebb, neked bármelyik győzelem jó.</li>
   </ul>
+  </div></details>
 </div></section>
 
 
@@ -1059,6 +1072,13 @@ if (mentett) { document.getElementById("kod").value = mentett; profilBetolt(ment
 // képzett kulccsal titkosítjuk (mint a profilt), a postaláda csak tárolja; a bot a következő percben/indításkor
 // a !vesz szabályaival végrehajtja. A coin csak a botnál vonódik le (dupla költés nem lehet); itt előre levonva mutatjuk.
 let AKT_KOD = null;
+// A #hogyan és #kuldetesek hivatkozás (menü, „Hogyan kezdjem?”, külső link) ki is nyitja a csukott leírást; újrakattintásra is
+function leirasNyit(hash) {
+  const d = { "#hogyan": "hogyan-doboz", "#kuldetesek": "kuldetesek" }[hash];
+  if (d) document.getElementById(d).open = true;
+}
+document.addEventListener("click", (e) => leirasNyit(e.target.closest?.('a[href^="#"]')?.getAttribute("href")));
+leirasNyit(location.hash);
 const G = { ful: "kaja", fuggo: [], uzenet: "", hibas: false, ora: null, regiNyitva: false, felsz: "fo" };
 const TITKOS_TOJAS = "titkos tojás"; // easter egg (a fejléc tojása), lásd lent és a postalada.js-ben
 async function titkosit(obj, kod) {
@@ -1440,7 +1460,7 @@ function ajandekFrissit() {
   hely.innerHTML = lista.map((a) => {
     if (G.fuggo.some((f) => f.mit === "jelvény " + a.id)) return '<button class="napi-gomb unnepi" disabled>⏳ Bontogatjuk…</button>';
     const nap = new Date(a.ig - 1).toLocaleDateString("hu-HU", { month: "long", day: "numeric", timeZone: "Europe/Budapest" });
-    return `<button class="napi-gomb unnepi" onclick="ajandekBont(this, '${a.id}')"><img src="kepek/jelveny/ajandek.png" alt="" onerror="this.remove()"><span>${vedd(a.ajandek)} kibontása<small>Jelvény a profilodra${PROFIL.allat?.faj ? ` és egy ${vedd(a.etel)}` : " (kikelt Chovyval étel is jár)"} · ${nap} éjfélig</small></span></button>`;
+    return `<button class="napi-gomb unnepi" onclick="ajandekBont(this, '${a.id}')"><img src="kepek/jelveny/ajandek.png" alt="" onerror="this.remove()"><span>${vedd(a.ajandek)} kibontása<small>Jelvény a profilodra${PROFIL.allat?.faj ? ` és egy ${vedd(a.etel)}` : " (kikelt Chovyval étel is jár)"} <br>Kibontható: ${nap} éjfélig</small></span></button>`;
   }).join("");
 }
 async function ajandekBont(gomb, id) {
