@@ -122,6 +122,11 @@
                     font-size: 54px; font-weight: 800; color: var(--szoveg); text-shadow: 0 0 18px var(--lila); }
   .vezerlok { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-bottom: 22px; }
   .vezerlok .fulek { margin-bottom: 0; }
+  .rendezo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--halvany); }
+  .rendezo[hidden] { display: none; }
+  .rendezo button { background: var(--kartya); border: 1px solid var(--vonal); color: var(--szoveg); font: inherit; font-weight: 700; padding: 5px 12px; border-radius: 99px; cursor: pointer; }
+  .rendezo button.aktiv { background: var(--lila); border-color: var(--lila); color: #fff; }
+  .gondozas .rendezo { margin: 0 0 10px; }
   .kapcsolo { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; user-select: none; transition: opacity .3s; }
   .kapcsolo input { display: none; }
   .kapcsolo i { width: 42px; height: 24px; border-radius: 99px; background: var(--vonal); position: relative; transition: background .3s; }
@@ -408,7 +413,7 @@
     <div class="kartya"><div class="ikon">🐉</div><h3>Raid boss</h3>
       <p>Néha megjelenik egy boss. <code>!join</code>, aztán üssétek együtt 3 percig!</p></div>
     <div class="kartya"><div class="ikon">📖</div><h3>Album</h3>
-      <p>Gyűjtsd össze az összes fajt és tárgyat egy ritkaságból, és jutalmat kapsz érte.</p></div>
+      <p>Gyűjtsd össze az összes fajt és tárgyat egy ritkaságból, és jutalmat kapsz érte. Új Chovyval párbajban és ritkán <b>expedíción</b> is találkozhatsz.</p></div>
     <div class="kartya"><div class="ikon">🤗</div><h3>Barátság</h3>
       <p>Öleld meg óránként egyszer: <code>!oleles</code>, Discordon <code>/oleles</code>, vagy itt a profilodban. Erőt nem ad, de nő a Barátság, és <b>50 ölelés</b> után <b>elnevezheted</b>. Új Chovynál elölről indul.</p></div>
     <div class="kartya"><div class="ikon">🐾</div><h3>Kistársak és nyílt profilok</h3>
@@ -479,6 +484,7 @@
     <div class="fulek" id="fulek"><button class="ful aktiv" data-ful="faj">🐾 Chovyk</button><button class="ful" data-ful="targy">🎁 Tárgyak</button></div>
     <label class="kapcsolo kiemelt"><input type="checkbox" id="sajat-mutat"><i></i>✨ Saját gyűjteményem</label>
     <label class="kapcsolo" id="elol-cimke"><input type="checkbox" id="elol"><i></i>Megszerzettek elöl</label>
+    <div id="gyujt-rendezo" hidden></div>
   </div>
   <p class="tipp" id="sajat-tipp"></p>
   <div id="sajat-savok" class="sajat-savok"></div>
@@ -503,7 +509,7 @@
     <tr><td><code class="jutalom">Új állat</code></td><td>Kapsz egy tojást.</td></tr>
     <tr><td><code class="jutalom">Simogatás</code></td><td>+1 erő, óránként egyszer. Egymás utáni streameken többet ér 🔥</td></tr>
     <tr><td><code class="jutalom">Kaland</code></td><td>Coin + 1 tárgy, óránként.</td></tr>
-    <tr><td><code class="jutalom">Párbaj</code></td><td>Írd be az ellenfél nevét. A győztes elvisz egy tárgyat a vesztestől.</td></tr>
+    <tr><td><code class="jutalom">Párbaj</code></td><td>Írd be az ellenfél nevét. A győztes elvisz egy tárgyat a vesztestől. Két egymás utáni győzelemtől ⚔️ győzelmi sorozat látszik a neved mellett.</td></tr>
     <tr><td><code class="jutalom">Örökbeadás</code></td><td>Elengeded a Chovydat: az ereje és a faja elvész, a coin és a tárgyak maradnak.</td></tr>
     <tr><td><code class="jutalom">Támadás</code> · <code class="jutalom">Erős támadás</code></td><td>Ütés a raid bossra (a Támadás pontja mindig visszajár, az Erős háromszoros, 20 mp-enként; ha még tölt, a pont visszajár).</td></tr>
     <tr><td><code>!leltar</code></td><td>Megnézheted, mid van.</td></tr>
@@ -592,6 +598,36 @@ const KEP_UT = { faj: "kepek/allatok/", targy: "kepek/targyak/", kaja: "kepek/fo
 const POSTALADA_URL = "https://chovy-postalada.postalada.workers.dev";
 const vedd = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+// Tárgyak rendezése (gyűjtemény, felszerelés, vitrin; közös, megjegyzett beállítás): effekt = szetthatás szerint csoportosítva,
+// azon belül a legerősebb elöl; erő = a legerősebb elöl. Az ismeretlen (???) tárgyak a végére kerülnek.
+const RENDEZESEK = { alap: "Alap", effekt: "✨ Effekt", ero: "💪 Erő" };
+let RENDEZES = localStorage.getItem("chovyRendezes");
+if (!Object.hasOwn(RENDEZESEK, RENDEZES)) RENDEZES = "alap";
+const rendezoHTML = () => `<div class="rendezo" role="group" aria-label="Tárgyak rendezése">Rendezés: ${Object.entries(RENDEZESEK).map(([k, f]) =>
+  `<button type="button" class="${k === RENDEZES ? "aktiv" : ""}" aria-pressed="${k === RENDEZES}" onclick="rendezesValt('${k}')">${f}</button>`).join("")}</div>`;
+function rendezettek(lista, nevE = (t) => t.nev) {
+  if (RENDEZES === "alap") return [...lista];
+  const tipusok = Object.keys(TIPUSOK);
+  return lista.map((x) => ({ x, i: targyInfo(nevE(x)) })).sort((a, b) => {
+    if (!a.i || !b.i) return Boolean(b.i) - Boolean(a.i);
+    const tipus = tipusok.indexOf(a.i.tipus) - tipusok.indexOf(b.i.tipus), ero = b.i.ero - a.i.ero;
+    return RENDEZES === "effekt" ? tipus || ero : ero || tipus;
+  }).map(({ x }) => x);
+}
+function rendezesValt(mi) {
+  RENDEZES = mi;
+  localStorage.setItem("chovyRendezes", mi);
+  rendezoFrissit();
+  if (fo.fajta === "targy") fo.rajzol();
+  gondozasRajzol(); // a vitrint és a felszerelést is újrarajzolja
+}
+// A gyűjteménynél csak a Tárgyak fülön van értelme
+function rendezoFrissit() {
+  const hely = document.getElementById("gyujt-rendezo");
+  hely.hidden = fo.fajta !== "targy";
+  hely.innerHTML = rendezoHTML();
+}
+
 // Egy kártya HTML-je. A megvan/nincs állapot data-allapot-ban jön, osztályként a galeriaFrissit teszi fel,
 // hogy a szürkülés fokozatos legyen. A data-kulcs alapján követi a kártyákat az átrendezés animációja.
 function kartya(fajta, r, nev, kep, allapot, kulcs) {
@@ -604,7 +640,7 @@ function kartya(fajta, r, nev, kep, allapot, kulcs) {
   const darab = fajta === "targy" && allapot === "megvan" ? PROFIL?.targyak?.find((t) => t.nev === nev)?.darab ?? 0 : 0;
   return `<div ${fej}>${darab > 1 ? `<span class="db-bal">x${darab}</span>` : ""}
     <img loading="lazy" src="${KEP_UT[fajta]}${encodeURIComponent(kep)}" alt="" onerror="this.style.visibility='hidden'">
-    <div class="nev">${vedd(nev)}</div><div class="ritk" style="color:${szin}">${r}</div>${fajta === "targy" ? szalagHTML(nev) : ""}</div>`;
+    <div class="nev">${vedd(nev)}</div><div class="ritk" style="color:${szin}">${r}</div>${fajta === "targy" ? eroHTML(nev) + szalagHTML(nev) : ""}</div>`;
 }
 
 // sajat: { ritkasag: { megvan: [nevek], kepek: {név: fájl} } } (a profilból); nélküle a nyilvános katalógus
@@ -629,15 +665,16 @@ const MOZGAS = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Új tartalom a galériába, animálva: a megmaradó kártyák a régi helyükről csúsznak az újra (FLIP),
 // a színváltás a régi állapotból indul (CSS transition), az új kártyák beúsznak.
-function galeriaFrissit(g, html, { elol, ritk }) {
+function galeriaFrissit(g, html, { elol, ritk, rendez }) {
   const regi = new Map();
   for (const c of g.children) {
     if (c.style.display !== "none") regi.set(c.dataset.kulcs, { hely: c.getBoundingClientRect(), osztaly: c.dataset.osztaly ?? "" });
   }
   g.innerHTML = html;
   let kartyak = [...g.children];
+  if (rendez) { kartyak = rendezettek(kartyak, (c) => c.dataset.kulcs); g.append(...kartyak); }
   if (elol) {
-    // stabil rendezés: a megszerzettek előre, a ritkasági sorrend marad
+    // stabil rendezés: a megszerzettek előre, az eddigi sorrend marad
     kartyak = [...kartyak.filter((c) => c.dataset.allapot === "megvan"), ...kartyak.filter((c) => c.dataset.allapot !== "megvan")];
     g.append(...kartyak);
   }
@@ -670,7 +707,7 @@ function galeriaFrissit(g, html, { elol, ritk }) {
 // Fülek + ritkaságszűrő + galéria együtt; a sajat() adja a saját albumot (vagy null-t)
 function gyujtemeny({ fulek, szurok, galeria, sajat, elol }) {
   const allas = { fajta: "faj", ritk: "Mind" };
-  const rajzol = () => galeriaFrissit(galeria, katalogusHTML(allas.fajta, sajat(allas.fajta)), { elol: elol(), ritk: allas.ritk });
+  const rajzol = () => galeriaFrissit(galeria, katalogusHTML(allas.fajta, sajat(allas.fajta)), { elol: elol(), ritk: allas.ritk, rendez: allas.fajta === "targy" });
   fulek.querySelectorAll(".ful").forEach((f) => (f.onclick = () => {
     fulek.querySelectorAll(".ful").forEach((x) => x.classList.toggle("aktiv", x === f));
     allas.fajta = f.dataset.ful;
@@ -719,7 +756,7 @@ function savokFrissit() {
   }
   hely.classList.toggle("nyitva", Boolean(lathato));
 }
-fo.onFul = savokFrissit;
+fo.onFul = () => { savokFrissit(); rendezoFrissit(); };
 sajatMutat.onchange = () => {
   const tipp = document.getElementById("sajat-tipp");
   if (sajatMutat.checked && !PROFIL) {
@@ -1070,6 +1107,7 @@ function felszRajta() {
   for (const [nev, mi] of fuggo) mi === "felrak" ? rajta.add(nev) : rajta.delete(nev);
   return rajta;
 }
+const eroHTML = (nev) => { const i = targyInfo(nev); return i ? `<div class="ero-cimke">+${i.ero} erő</div>` : ""; };
 function szalagHTML(nev) {
   const i = targyInfo(nev);
   if (!i) return "";
@@ -1113,11 +1151,10 @@ function szettZar() {
 document.addEventListener("click", szettZar);
 
 function targyNegyzet(t, gomb) {
-  const i = targyInfo(t.nev);
   return `<div class="targy" style="border:1px solid ${szinRitk(t.ritkasag)}">
     <span class="db">${t.darab > 1 ? "x" + t.darab : ""}</span>
     <img src="kepek/targyak/${encodeURIComponent(t.nev)}.png" alt="" onerror="this.style.visibility='hidden'">
-    <div>${vedd(t.nev)}</div>${i ? `<div class="ero-cimke">+${i.ero} erő</div>` : ""}${szalagHTML(t.nev)}${gomb}</div>`;
+    <div>${vedd(t.nev)}</div>${eroHTML(t.nev)}${szalagHTML(t.nev)}${gomb}</div>`;
 }
 
 function felszerelesRajzol() {
@@ -1143,7 +1180,7 @@ function felszerelesRajzol() {
   for (const n of rajta) { const t = targyInfo(n)?.tipus; if (t) tipusDb[t] = (tipusDb[t] ?? 0) + 1; }
   const szettSor = Object.entries(tipusDb).map(([t, n]) => n >= SZETT_DB
     ? `<span class="aktiv">${TIPUSOK[t][0]} ${TIPUSOK[t][1]} szett aktív</span>` : `<span>${TIPUSOK[t][0]} ${TIPUSOK[t][1]} ${n}/${SZETT_DB}</span>`).join("");
-  const tobbi = p.targyak.filter((t) => (!rajta.has(t.nev) || t.darab > 1) && targyInfo(t.nev)).map((t) => {
+  const tobbi = rendezettek(p.targyak.filter((t) => (!rajta.has(t.nev) || t.darab > 1) && targyInfo(t.nev))).map((t) => {
     // egy tárgyból egy lehet rajta: a többi példány itt marad, a viselt nélkül számolva
     if (rajta.has(t.nev)) return targyNegyzet({ ...t, darab: t.darab - 1 }, '<button disabled title="Egy tárgyból csak egy lehet rajta">Már viseled</button>');
     const szabad = t.darab - (t.vitrinben ? 1 : 0);
@@ -1160,7 +1197,7 @@ function felszerelesRajzol() {
     <div class="felsz-osszeg"><span>🧭 Expedíció: <b>+${bonusz}%</b> coin, <b>${bonusz}%</b> esély extra tárgyra</span>${szettSor}</div>
     ${uton ? '<p class="gondozas-info">Expedíció alatt a felszerelés nem változtatható.</p>' : ""}
     ${tobbi ? `<h4 class="vitrin-cim">Tárgyaid <span>– legfeljebb ${FELSZ_HELYEK} lehet rajta; 3 azonos típus = szetthatás (kattints a szalagra)</span></h4>
-      <div class="vitrin-targyak">${tobbi}</div>` : '<p class="gondozas-info">Nincs több felrakható tárgyad.</p>'}`;
+      ${rendezoHTML()}<div class="vitrin-targyak">${tobbi}</div>` : '<p class="gondozas-info">Nincs több felrakható tárgyad.</p>'}`;
 }
 
 function vitrinPakolo() {
@@ -1173,9 +1210,9 @@ function vitrinPakolo() {
   const kartya = (t, b, darab, gomb) => `<div class="targy${b ? " bent" : ""}" style="border:1px solid ${szinRitk(t.ritkasag)}">
       <span class="db">${darab > 1 ? "x" + darab : ""}</span>
       <img src="kepek/targyak/${encodeURIComponent(t.nev)}.png" alt="" onerror="this.style.visibility='hidden'">
-      <div>${vedd(t.nev)}</div>${szalagHTML(t.nev)}${gomb}</div>`;
+      <div>${vedd(t.nev)}</div>${eroHTML(t.nev)}${szalagHTML(t.nev)}${gomb}</div>`;
   // a vitrin egy példányt véd: az külön kártya, a többi példány nem védett
-  const tetelek = [...p.targyak].sort((x, y) => bentE(y) - bentE(x)).flatMap((t) => {
+  const tetelek = rendezettek(p.targyak).sort((x, y) => bentE(y) - bentE(x)).flatMap((t) => {
     const b = bentE(t), var_ = fuggo.has(t.nev);
     const gomb = var_ ? '<button disabled>⏳ Elküldve</button>'
       : b ? `<button class="ki" onclick="gondozasKuld('${encodeURIComponent("vitrinből " + t.nev)}', true)">Ki</button>`
@@ -1187,7 +1224,7 @@ function vitrinPakolo() {
     return t.darab > 1 ? [vedett, { b: false, html: kartya(t, false, t.darab - 1, '<button disabled title="A vitrin egy tárgyból egy példányt véd">Nem védett</button>') }] : [vedett];
   }).sort((x, y) => y.b - x.b).map((k) => k.html).join("");
   return `<h4 class="vitrin-cim">🛡️ Vitrin: ${bent}/${hely} <span>– ami bent van, párbajban nem vihetik el</span></h4>
-    <div class="vitrin-targyak">${tetelek}</div>`;
+    ${rendezoHTML()}<div class="vitrin-targyak">${tetelek}</div>`;
 }
 
 // kulon: expedíció / hazahívás / vitrinpakolás (a postaláda nem számítja az óránkénti korlátba)
@@ -1514,7 +1551,7 @@ function expedicioRajzol() {
   doboz.innerHTML = `<div class="gondozas-fej"><h3><span class="exp-iranytu">🧭</span> Expedíció</h3><span class="exp-uj">ÚJ</span></div>${tartalom}
     <p class="gondozas-info">Naponta egy expedíció. Az idő a küldéstől számít, stream nélkül is. Úton a Chovyd nem kalandozhat, nem párbajozhat, nem simogatható
       és nem szállhat be raidbe. Hazahívhatod itt, a chatben (<code>!haza</code>) vagy Discordon (<code>/haza</code>), de akkor nincs zsákmány.
-      Nem számít bele az óránkénti gondozásba.</p>`;
+      Nem számít bele az óránkénti gondozásba. Ritkán egy másik Chovyval is találkozik útközben: az bekerül az albumodba, vagy ha már megvan, 15 coint kapsz.</p>`;
 }
 function expedicioIndit(ora) {
   if (confirm(`Elküldöd a Chovydat ${ora} órás expedícióra? Addig nem használhatod (hazahívni bármikor lehet, de akkor nincs zsákmány).`)) {
