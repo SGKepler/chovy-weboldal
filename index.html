@@ -320,7 +320,15 @@
     padding: 10px 14px; border-radius: 10px; background: linear-gradient(135deg, #e0559a, #ff7eb6); }
   .oleles-gomb:hover { filter: brightness(1.1); }
   .oleles-gomb:disabled { cursor: default; filter: none; background: var(--vonal); color: var(--halvany); font-weight: 600; }
-  /* 🛡️ Guardian: a fő Chovy alatt, ugyanazon a kártyán (a felhasználó a „B” mintát választotta) */
+  /* 🛡️ Guardian: saját széles kártya a Gondozás alatt, a magas Chovy-kártya mellett; telefonon a Chovy után jön */
+  .profil-jobb { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  #guardian-hely { flex: 1 0 auto; display: grid; align-items: center; } #guardian-hely:empty { display: none; }
+  #guardian-hely .guardian { margin: 0; padding: 0; background: none; }
+  #guardian-hely .guardian-van { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 26px; align-items: center; }
+  #guardian-hely .guardian-fej img { width: 120px; height: 120px; } #guardian-hely .guardian-targyak { margin-top: 0; }
+  #guardian-hely .guardian-felt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #guardian-hely .guardian-felt li { padding: 9px 12px; border: 0; border-radius: 9px; background: #221d33; }
+  .guardian-also { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 14px; margin-top: 8px; } .guardian-also > * { margin: 0; } .guardian-also .nev-urlap { flex: 1 1 100%; margin-top: 8px; }
+  @media (max-width: 800px) { #guardian-hely { order: -1; } #guardian-hely .guardian-van, #guardian-hely .guardian-felt { grid-template-columns: 1fr; } }
   .guardian { margin-top: 14px; padding: 14px; background: #221d33; border-radius: 12px; font-size: 14px; }
   .guardian-fej { display: flex; gap: 12px; align-items: center; text-align: left; } .guardian-fej img { width: 84px; height: 84px; object-fit: contain; flex: none; }
   .guardian-fej b { font-size: 17px; } .guardian .megj { color: var(--halvany); font-size: 13px; margin: 8px 0 0; } .guardian .baj { color: var(--ultra); font-size: 13px; margin: 8px 0 0; }
@@ -844,13 +852,13 @@ function profilRajzol(p) {
   const kis = a?.faj ? `<div class="profil-kis">🔥 ${p.sorozat.most} stream sorozat · ⚡ ${vedd(p.erosito ?? "nincs erősítő")}</div>` : "";
   document.getElementById("profil-tartalom").innerHTML = `
     <div class="profil">
-      <div class="kartya" style="text-align:center"><div id="napi-hely"></div>${a?.shiny ? `<div class="shiny-kep${a.shinyKep ? "" : " szines"}">${kepHTML}</div>` : kepHTML}${fej}${kis}<div id="baratsag-hely"></div><div id="guardian-hely"></div>
+      <div class="kartya" style="text-align:center"><div id="napi-hely"></div>${a?.shiny ? `<div class="shiny-kep${a.shinyKep ? "" : " szines"}">${kepHTML}</div>` : kepHTML}${fej}${kis}<div id="baratsag-hely"></div>
         <p style="margin-top:14px">${vedd(p.nev ?? "")}</p>
         <a class="gomb" href="#gyujtemeny-cim" style="margin:6px 0 10px">📖 Gyűjteményem</a><br>
         <div id="lathato-hely"></div>
         <button class="szuro" style="margin-top:12px" onclick="kilep()">Kilépés</button>
         <p class="frissitve">Frissítve: ${new Date(p.frissitve).toLocaleString("hu-HU")}</p></div>
-      ${POSTALADA_URL ? '<div id="gondozas" class="kartya gondozas"></div>'
+      ${POSTALADA_URL ? '<div class="profil-jobb"><div id="gondozas" class="kartya gondozas"></div><div id="guardian-hely" class="kartya"></div></div>'
         : `<div class="kartya"><b style="font-size:22px">${p.coin}</b> coin</div>`}
     </div>
 `;
@@ -1524,7 +1532,7 @@ function baratsagFrissit() {
     ${baj ? `<p class="baj">${vedd(baj)}</p>` : ""}</div>`;
 }
 
-// --- 🛡️ Guardian (guardian.js): a fő Chovy alatt; amíg nincs meg, a feltételek állása. A kiváltás csatornapontos jutalom
+// --- 🛡️ Guardian (guardian.js): saját kártya a Gondozás alatt; amíg nincs meg, a feltételek állása. A kiváltás csatornapontos jutalom
 // (adás alatt), itt csak etetni, ölelni, elnevezni lehet; a tárgyai a Felszerelés doboz Guardian fülén cserélhetők.
 const GNEV = { nyitva: false, szoveg: "" };
 const guardianIdo = (ms) => { const o = Math.ceil((ms - Date.now()) / 3600000); return o > 48 ? `${Math.floor(o / 24)} nap` : o > 1 ? `${o} óra` : "1 órán belül"; };
@@ -1556,16 +1564,15 @@ function guardianFrissit() {
   const vissza = (PROFIL.gondozas ?? []).find((x) => GUARDIAN_MIT.test(x.mit));
   const baj = vissza && !vissza.siker && most() - vissza.erkezett < 600 ? vissza.szoveg : "";
   const targyak = [...g.targyak.map((t) => `<div class="van" style="border-color:${szinRitk(t.ritkasag)}" title="${vedd(t.nev)} (+${t.ero} erő)"><img src="kepek/targyak/${encodeURIComponent(t.nev)}.png" alt="${vedd(t.nev)}"></div>`), ...Array(4 - g.targyak.length).fill("<div></div>")].join("");
-  hely.innerHTML = `<div class="guardian"><div class="guardian-fej"><img src="${KEP_UT.faj}${encodeURIComponent(g.kep)}" alt="">
+  hely.innerHTML = `<div class="guardian guardian-van"><div><div class="guardian-fej"><img src="${KEP_UT.faj}${encodeURIComponent(g.kep)}" alt="">
       <div><b>🛡️ ${vedd(g.nev ?? g.faj)}</b><div style="color:${szinRitk(g.ritkasag)};font-weight:700">${g.nev ? vedd(g.faj) + " · " : ""}${vedd(g.ritkasag)}</div>
         <div style="color:var(--halvany)">${g.alap} + ${g.targyEro} tárgyerő</div><div class="targyero">${g.alszik ? "Új Chovydra vár" : `+${g.plusz} erőt ad (${g.szazalek}%)`}</div></div></div>
     <div class="sav"><i style="width:${g.szazalek * 2}%"></i></div>
-    <p class="megj">${g.csokken ? `${guardianIdo(g.csokken)}${g.csokken - Date.now() > 3600000 ? " múlva" : ""} ${g.szazalek - 10}%-ra csökken, ha nem eteted` : "Éhes! Etesd meg, és újra 50%-on segít."}</p>
-    <div class="guardian-targyak">${targyak}</div>
-    ${kuldheto ? `<button class="nev-gomb" onclick="G.felsz='guardian';felszerelesRajzol();document.getElementById('felszereles').scrollIntoView({block:'center'})">⚔️ Tárgyai cseréje</button>
-    <div class="guardian-gombok">${gomb("guardian etetés", ...etet)}${gomb("guardian ölelés", ...olel)}</div>` : ""}
-    <p class="megj">💞 ${vedd(g.szint)} · ${g.oleles}${g.kovetkezo ? ` / ${g.kovetkezo.kell}` : ""} ölelés</p>
-    ${kuldheto ? nevResz : ""}${baj ? `<p class="baj">${vedd(baj)}</p>` : ""}</div>`;
+    <p class="megj">${g.csokken ? `${guardianIdo(g.csokken)}${g.csokken - Date.now() > 3600000 ? " múlva" : ""} ${g.szazalek - 10}%-ra csökken, ha nem eteted` : "Éhes! Etesd meg, és újra 50%-on segít."}</p></div>
+    <div><div class="guardian-targyak">${targyak}</div>
+    ${kuldheto ? `<div class="guardian-gombok">${gomb("guardian etetés", ...etet)}${gomb("guardian ölelés", ...olel)}</div>` : ""}
+    <div class="guardian-also"><p class="megj">💞 ${vedd(g.szint)} · ${g.oleles}${g.kovetkezo ? ` / ${g.kovetkezo.kell}` : ""} ölelés</p>
+    ${kuldheto ? `<button class="nev-gomb" onclick="G.felsz='guardian';felszerelesRajzol();document.getElementById('felszereles').scrollIntoView({block:'center'})">⚔️ Tárgyai cseréje</button>${nevResz}` : ""}</div>${baj ? `<p class="baj">${vedd(baj)}</p>` : ""}</div></div>`;
 }
 async function guardianNevKuld(e) {
   e.preventDefault();
