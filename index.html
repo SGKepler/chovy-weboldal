@@ -320,6 +320,19 @@
     padding: 10px 14px; border-radius: 10px; background: linear-gradient(135deg, #e0559a, #ff7eb6); }
   .oleles-gomb:hover { filter: brightness(1.1); }
   .oleles-gomb:disabled { cursor: default; filter: none; background: var(--vonal); color: var(--halvany); font-weight: 600; }
+  /* 🛡️ Guardian: a fő Chovy alatt, ugyanazon a kártyán (a felhasználó a „B” mintát választotta) */
+  .guardian { margin-top: 14px; padding: 14px; background: #221d33; border-radius: 12px; font-size: 14px; }
+  .guardian-fej { display: flex; gap: 12px; align-items: center; text-align: left; } .guardian-fej img { width: 84px; height: 84px; object-fit: contain; flex: none; }
+  .guardian-fej b { font-size: 17px; } .guardian .megj { color: var(--halvany); font-size: 13px; margin: 8px 0 0; } .guardian .baj { color: var(--ultra); font-size: 13px; margin: 8px 0 0; }
+  .guardian-targyak { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+  .guardian-targyak div { aspect-ratio: 1; border-radius: 9px; border: 1px dashed #5d5672; display: grid; place-items: center; }
+  .guardian-targyak .van { border-style: solid; } .guardian-targyak img { width: 80%; height: 80%; object-fit: contain; }
+  .guardian .sav { background: #ffffff14; margin-top: 10px; } .guardian .sav i { background: linear-gradient(90deg, #ffb02e, #ffe08a); border-radius: 99px; }
+  .guardian-gombok { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .guardian-gombok button { border: 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.25; padding: 9px 6px; border-radius: 9px; background: var(--lila); color: #fff; }
+  .guardian-gombok button:disabled { cursor: default; background: var(--vonal); color: var(--halvany); font-weight: 600; }
+  .guardian-felt { list-style: none; margin: 10px 0 0; padding: 0; text-align: left; } .guardian-felt li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px solid var(--vonal); }
+  .guardian-felt .kesz { color: #7dffa1; } .guardian-felt span:last-child { white-space: nowrap; }
   .nev-gomb { margin-top: 8px; border: 0; background: none; color: var(--lila2); cursor: pointer; font: inherit; font-size: 14px; text-decoration: underline; }
   .nev-urlap { display: flex; gap: 8px; margin-top: 10px; }
   .nev-urlap input { flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--vonal); background: var(--kartya); color: var(--szoveg); }
@@ -416,6 +429,8 @@
       <p>Gyűjtsd össze az összes fajt és tárgyat egy ritkaságból, és jutalmat kapsz érte. Új Chovyval párbajban és ritkán <b>expedíción</b> is találkozhatsz.</p></div>
     <div class="kartya"><div class="ikon">🤗</div><h3>Barátság</h3>
       <p>Öleld meg óránként egyszer: <code>!oleles</code>, Discordon <code>/oleles</code>, vagy itt a profilodban. Erőt nem ad, de nő a Barátság, és <b>50 ölelés</b> után <b>elnevezheted</b>. Új Chovynál elölről indul.</p></div>
+    <div class="kartya"><div class="ikon">🛡️</div><h3>Guardian</h3>
+      <p>Az erős, elnevezett Chovy mellé társ kelhet ki. Saját 4 tárgya van, és ha rendszeresen <b>eteted</b>, az ereje felével segít a Chovydnak. A feltételeket a Profilomban látod.</p></div>
     <div class="kartya"><div class="ikon">🐾</div><h3>Kistársak és nyílt profilok</h3>
       <p>Belépve jelöld be a barátaidat <b>kistársnak</b>: látod, volt-e ma expedíción a Chovyjuk, és naponta egyszer megbökheted őket Discordon. Ha <b>nyíltra</b> állítod a profilodat, mások is megnézhetik a gyűjteményedet.</p></div>
     <div class="kartya"><div class="ikon">🍀</div><h3>Balszerencse ellen</h3>
@@ -511,6 +526,7 @@
     <tr><td><code class="jutalom">Kaland</code></td><td>Coin + 1 tárgy, óránként.</td></tr>
     <tr><td><code class="jutalom">Párbaj</code></td><td>Írd be az ellenfél nevét. A győztes elvisz egy tárgyat a vesztestől. Kihívni csak akkor tudsz, ha van szabad tárgyad, 20 coinod vagy kőbőr főzeted: ha vesztesz, és nincs elvihető tárgyad, 20 coint fizetsz a győztesnek. Két egymás utáni győzelemtől ⚔️ győzelmi sorozat látszik a neved mellett.</td></tr>
     <tr><td><code class="jutalom">Örökbeadás</code></td><td>Elengeded a Chovydat: az ereje és a faja elvész, a coin és a tárgyak maradnak.</td></tr>
+    <tr><td><code class="jutalom">Guardian</code></td><td>Társat kelt ki a Chovyd mellé. Kell hozzá: elnevezett Chovy, 200 erő tárgyak nélkül, 4 legendás vagy ultra legendás tárgy, 25 megnyert párbaj és 3000 coin (2000 elfogy). Ha valami hiányzik, a pont visszajár.</td></tr>
     <tr><td><code class="jutalom">Támadás</code> · <code class="jutalom">Erős támadás</code></td><td>Ütés a raid bossra (a Támadás pontja mindig visszajár, az Erős háromszoros, 20 mp-enként; ha még tölt, a pont visszajár).</td></tr>
     <tr><td><code>!leltar</code></td><td>Megnézheted, mid van.</td></tr>
     <tr><td><code>!vesz &lt;név&gt;</code></td><td>Kaja, erősítő vagy vitrinhely vásárlása coinért. Kínálat: <code>!vesz kaja</code>, <code>!vesz erősítő</code>.</td></tr>
@@ -821,14 +837,14 @@ function profilRajzol(p) {
   const kepHTML = `<img class="allat-kep" src="${kep}" alt="">`;
   const fej = a?.faj
     ? `<h3>${a.shiny ? "🌟 " : ""}${vedd(p.baratsag?.nev ?? a.faj)}</h3>${p.baratsag?.nev ? `<div>${vedd(a.faj)}</div>` : ""}${a.shiny ? '<div style="color:#9ff3ff;font-weight:700">Shiny!</div>' : ""}<div style="color:${szinRitk(a.ritkasag)};font-weight:700">${vedd(a.ritkasag)}</div>
-       <div style="color:var(--halvany)">${vedd(a.szint)} · ${a.ero} erő${a.hely ? ` · ${a.hely}. hely` : ""}</div>${a.teljesEro > a.ero ? `<div class="targyero">+${a.teljesEro - a.ero} tárgyerő</div>` : ""}`
+       <div style="color:var(--halvany)">${vedd(a.szint)} · ${a.ero} erő${a.hely ? ` · ${a.hely}. hely` : ""}</div>${a.teljesEro - a.ero > (p.guardian?.plusz ?? 0) ? `<div class="targyero">+${a.teljesEro - a.ero - (p.guardian?.plusz ?? 0)} tárgyerő</div>` : ""}${p.guardian?.plusz ? `<div class="targyero">+${p.guardian.plusz} a Guardiantól 🛡️</div>` : ""}`
     : a ? `<h3>Tojás 🥚</h3><div style="color:var(--halvany)">${a.tojas} etetést kapott</div>`
     : `<h3>Még nincs Chovyd</h3><div style="color:var(--halvany)">Váltsd be az Új állat jutalmat!</div>`;
   // A tárgyak a gyűjteményben látszanak; itt a Chovy mellett a Gondozás doboz van (alatta az expedíció)
   const kis = a?.faj ? `<div class="profil-kis">🔥 ${p.sorozat.most} stream sorozat · ⚡ ${vedd(p.erosito ?? "nincs erősítő")}</div>` : "";
   document.getElementById("profil-tartalom").innerHTML = `
     <div class="profil">
-      <div class="kartya" style="text-align:center"><div id="napi-hely"></div>${a?.shiny ? `<div class="shiny-kep${a.shinyKep ? "" : " szines"}">${kepHTML}</div>` : kepHTML}${fej}${kis}<div id="baratsag-hely"></div>
+      <div class="kartya" style="text-align:center"><div id="napi-hely"></div>${a?.shiny ? `<div class="shiny-kep${a.shinyKep ? "" : " szines"}">${kepHTML}</div>` : kepHTML}${fej}${kis}<div id="baratsag-hely"></div><div id="guardian-hely"></div>
         <p style="margin-top:14px">${vedd(p.nev ?? "")}</p>
         <a class="gomb" href="#gyujtemeny-cim" style="margin:6px 0 10px">📖 Gyűjteményem</a><br>
         <div id="lathato-hely"></div>
@@ -841,6 +857,7 @@ function profilRajzol(p) {
   PROFIL = p;
   napiFrissit();
   baratsagFrissit();
+  guardianFrissit();
   lathatoFrissit();
   kistarsFrissit();
   nyiltakLeker();
@@ -972,7 +989,7 @@ if (mentett) { document.getElementById("kod").value = mentett; profilBetolt(ment
 // képzett kulccsal titkosítjuk (mint a profilt), a postaláda csak tárolja; a bot a következő percben/indításkor
 // a !vesz szabályaival végrehajtja. A coin csak a botnál vonódik le (dupla költés nem lehet); itt előre levonva mutatjuk.
 let AKT_KOD = null;
-const G = { ful: "kaja", fuggo: [], kovetkezo: 0, uzenet: "", hibas: false, ora: null, regiNyitva: false };
+const G = { ful: "kaja", fuggo: [], kovetkezo: 0, uzenet: "", hibas: false, ora: null, regiNyitva: false, felsz: "fo" };
 const TITKOS_TOJAS = "titkos tojás"; // easter egg (a fejléc tojása), lásd lent és a postalada.js-ben
 async function titkosit(obj, kod) {
   const kulcs = await crypto.subtle.importKey("raw", await sha256("chovy-kulcs|" + normalizal(kod)), "AES-GCM", false, ["encrypt"]);
@@ -990,11 +1007,15 @@ const vitrinNev = (mit) => { const m = VITRIN_MIT.exec(mit); return m[1] === "be
 const FELSZ_MIT = /^(felrak|levesz) (.+)$/;
 const felszNev = (mit) => { const m = FELSZ_MIT.exec(mit); return m[1] === "felrak" ? `⚔️ Felrakás: ${m[2]}` : `Levétel: ${m[2]}`; };
 const NEV_MIT = /^név (.+)$/; // a Chovy neve (postalada.js)
+// Guardian (guardian.js); a tárgyai a Felszerelés doboz Guardian fülén
+const GUARDIAN_MIT = /^guardian (?:(etetés|ölelés)|(név|felrak|levesz) (.+))$/;
+const guardianNev = (mit) => { const [, sima, mi, mivel] = GUARDIAN_MIT.exec(mit);
+  return "🛡️ Guardian: " + (sima === "etetés" ? "etetés" : sima ? "ölelés" : mi === "név" ? `név: ${mivel}` : mi === "felrak" ? `felrakás: ${mivel}` : `levétel: ${mivel}`); };
 const NYILT_MIT = /^profil (nyílt|privát)$/; // nyilt.js
 const KISTARS_MIT = /^kistárs (\S+) (.+)$/; // kistars.js
 const KISTARS_NEV = { jelöl: "jelölés", kód: "jelölés kóddal", töröl: "törlés", bök: "bökés", értesítés: "értesítés" };
-const gondNev = (mit) => KISTARS_MIT.test(mit) ? `🐾 Kistárs: ${KISTARS_NEV[KISTARS_MIT.exec(mit)[1]]}` : NYILT_MIT.test(mit) ? `👥 Profil: ${NYILT_MIT.exec(mit)[1]}` : mit === "ölelés" ? "🤗 Ölelés" : NEV_MIT.test(mit) ? `🏷️ Név: ${NEV_MIT.exec(mit)[1]}` : mit === "napi" ? "🎁 Napi jutalom" : mit === "vitrin" ? "Vitrinhely" : FELSZ_MIT.test(mit) ? felszNev(mit) : VITRIN_MIT.test(mit) ? vitrinNev(mit) : EXP_MIT.test(mit) ? "🧭 " + expNev(mit) : mit;
-const arOf = (mit) => (mit === "vitrin" ? PROFIL.vitrin?.ar ?? 0 : PROFIL.bolt?.find((a) => a.nev === mit)?.ar ?? 0);
+const gondNev = (mit) => GUARDIAN_MIT.test(mit) ? guardianNev(mit) : KISTARS_MIT.test(mit) ? `🐾 Kistárs: ${KISTARS_NEV[KISTARS_MIT.exec(mit)[1]]}` : NYILT_MIT.test(mit) ? `👥 Profil: ${NYILT_MIT.exec(mit)[1]}` : mit === "ölelés" ? "🤗 Ölelés" : NEV_MIT.test(mit) ? `🏷️ Név: ${NEV_MIT.exec(mit)[1]}` : mit === "napi" ? "🎁 Napi jutalom" : mit === "vitrin" ? "Vitrinhely" : FELSZ_MIT.test(mit) ? felszNev(mit) : VITRIN_MIT.test(mit) ? vitrinNev(mit) : EXP_MIT.test(mit) ? "🧭 " + expNev(mit) : mit;
+const arOf = (mit) => (mit === "guardian etetés" ? PROFIL.guardian?.kajaAr ?? 0 : mit === "vitrin" ? PROFIL.vitrin?.ar ?? 0 : PROFIL.bolt?.find((a) => a.nev === mit)?.ar ?? 0);
 const idoSzoveg = (mp) => new Date(mp * 1000).toLocaleString("hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
 async function gondozasFrissit() {
@@ -1054,6 +1075,7 @@ function gondozasRajzol() {
   const fuggoLista = G.fuggo.map((f) => f.mit === TITKOS_TOJAS
     ? `<li>⏳ 🥚 Titkos tojás <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : f.mit === "ölelés" || NEV_MIT.test(f.mit) || NYILT_MIT.test(f.mit) || KISTARS_MIT.test(f.mit) ? `<li>⏳ ${vedd(gondNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
+    : GUARDIAN_MIT.test(f.mit) ? `<li>⏳ ${vedd(guardianNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span>${f.mit === "guardian ölelés" ? "" : `<button onclick="gondozasVissza('${f.id}')">Visszavonás</button>`}</li>`
     : f.mit === "napi" ? `<li>⏳ 🎁 Napi jutalom <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : EXP_MIT.test(f.mit) ? `<li>⏳ 🧭 ${vedd(expNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : FELSZ_MIT.test(f.mit) ? `<li>⏳ ${vedd(felszNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span><button onclick="gondozasVissza('${f.id}')">Visszavonás</button></li>`
@@ -1081,13 +1103,14 @@ function gondozasRajzol() {
   expedicioRajzol();
   napiFrissit();
   baratsagFrissit();
+  guardianFrissit();
   lathatoFrissit();
   kistarsFrissit();
   clearTimeout(G.ora);
   // függő kérésnél nézzük, elkészült-e: élő kapcsolattal csak tartaléknak (15 mp), nélküle 4 mp-enként (a bot 5 mp-enként
   // dolgoz fel); különben a visszaszámláló 30 mp-enként
   if (G.fuggo.length) G.ora = setTimeout(gondozasFrissit, eloVan() ? 15000 : 4000);
-  else if (varni || PROFIL.expedicio || PROFIL.baratsag?.ujra > Date.now()) G.ora = setTimeout(gondozasFrissit, 30000);
+  else if (varni || PROFIL.expedicio || PROFIL.baratsag?.ujra > Date.now() || PROFIL.guardian?.ujra > Date.now()) G.ora = setTimeout(gondozasFrissit, 30000);
 }
 
 // --- ⚔️ Felszerelés (felszereles.js): a felrakás / levétel a postaládán megy, mint a vitrinpakolás ---
@@ -1098,15 +1121,18 @@ const targyInfo = (nev) => {
   return t?.tipus ? { ero: t.ero, tipus: t.tipus } : null;
 };
 // a függő kérésekkel együtt (előre mutatjuk, amit a bot hamarosan teljesít)
-function felszFuggo() {
-  return new Map(G.fuggo.filter((f) => FELSZ_MIT.test(f.mit)).map((f) => { const m = FELSZ_MIT.exec(f.mit); return [m[2], m[1]]; }));
+// ki: "fo" = a Chovy, "guardian" = a Guardian (a Felszerelés doboz füle: G.felsz)
+const FELSZ_KERES = { fo: FELSZ_MIT, guardian: /^guardian (felrak|levesz) (.+)$/ };
+function felszFuggo(ki = "fo") {
+  return new Map(G.fuggo.filter((f) => FELSZ_KERES[ki].test(f.mit)).map((f) => { const m = FELSZ_KERES[ki].exec(f.mit); return [m[2], m[1]]; }));
 }
-function felszRajta() {
-  const fuggo = felszFuggo();
-  const rajta = new Set((PROFIL?.felszereles ?? []).map((t) => t.nev));
+function felszRajta(ki = "fo") {
+  const fuggo = felszFuggo(ki);
+  const rajta = new Set((ki === "fo" ? PROFIL?.felszereles ?? [] : PROFIL?.guardian?.targyak ?? []).map((t) => t.nev));
   for (const [nev, mi] of fuggo) mi === "felrak" ? rajta.add(nev) : rajta.delete(nev);
   return rajta;
 }
+const viseltDb = (nev) => felszRajta().has(nev) + felszRajta("guardian").has(nev); // hány példányt viselnek ketten
 const eroHTML = (nev) => { const i = targyInfo(nev); return i ? `<div class="ero-cimke">+${i.ero} erő</div>` : ""; };
 function szalagHTML(nev) {
   const i = targyInfo(nev);
@@ -1121,7 +1147,7 @@ function szettNyit(ev, gomb, tipus) {
   szettZar();
   if (nyitva) return;
   const [ikon, nev, hatas] = TIPUSOK[tipus];
-  const rajta = PROFIL ? felszRajta() : new Set();
+  const rajta = PROFIL ? felszRajta(gomb.closest("#felszereles") ? G.felsz : "fo") : new Set();
   const megvan = new Set((PROFIL?.targyak ?? []).map((t) => t.nev));
   const allapot = (n) => rajta.has(n) ? ["rajta", "✔ rajta"] : megvan.has(n) ? ["van", "megvan"] : ["nincs", "—"];
   const sorok = Object.entries(TARGY_INFO).filter(([, i]) => i[1] === tipus).map(([n]) => n);
@@ -1165,34 +1191,43 @@ function felszerelesRajzol() {
     doboz.innerHTML = '<div class="gondozas-fej"><h3>⚔️ Felszerelés</h3></div><p class="gondozas-info">Tárgyat csak kikelt Chovyra tehetsz.</p>';
     return;
   }
-  const fuggo = felszFuggo();
-  const rajta = felszRajta();
+  const gu = p.guardian?.van ? p.guardian : null;
+  if (!gu) G.felsz = "fo";
+  const ki = G.felsz, masik = ki === "fo" ? "guardian" : "fo", ove = ki === "fo" ? "" : "guardian ";
+  const fuggo = felszFuggo(ki);
+  const rajta = felszRajta(ki), masikon = felszRajta(masik);
   const uton = expedicioAllapot().tip !== "itthon";
   const tele = rajta.size >= FELSZ_HELYEK;
-  const kuld = (mi, nev) => `gondozasKuld('${encodeURIComponent(mi + " " + nev)}', true)`;
+  const kuld = (mi, nev) => `gondozasKuld('${encodeURIComponent(ove + mi + " " + nev)}', true)`;
   const targy = (nev) => p.targyak.find((t) => t.nev === nev) ?? { nev, darab: 1, ritkasag: p.felszereles?.find((t) => t.nev === nev)?.ritkasag };
   const helyek = [...rajta].map((nev) => targyNegyzet({ ...targy(nev), darab: 1 }, fuggo.has(nev) ? '<button disabled>⏳ Elküldve</button>'
     : uton ? '<button disabled>Úton</button>' : `<button class="ki" onclick="${kuld("levesz", nev)}">Levesz</button>`));
   while (helyek.length < FELSZ_HELYEK) helyek.push('<div class="ures">üres hely</div>');
   const felszEro = [...rajta].reduce((o, n) => o + (targyInfo(n)?.ero ?? 0), 0);
-  const bonusz = Math.min(EXP_MAX, felszEro);
+  const eroOssz = (nevek) => [...nevek].reduce((o, n) => o + (targyInfo(n)?.ero ?? 0), 0);
+  const bonusz = Math.min(EXP_MAX, eroOssz(felszRajta()) + (gu ? Math.round(eroOssz(felszRajta("guardian")) * gu.szazalek / 100) : 0));
   const tipusDb = {};
   for (const n of rajta) { const t = targyInfo(n)?.tipus; if (t) tipusDb[t] = (tipusDb[t] ?? 0) + 1; }
   const szettSor = Object.entries(tipusDb).map(([t, n]) => n >= SZETT_DB
-    ? `<span class="aktiv">${TIPUSOK[t][0]} ${TIPUSOK[t][1]} szett aktív</span>` : `<span>${TIPUSOK[t][0]} ${TIPUSOK[t][1]} ${n}/${SZETT_DB}</span>`).join("");
+    ? `<span class="aktiv">${TIPUSOK[t][0]} ${TIPUSOK[t][1]} szett aktív${ki === "guardian" ? ` (${gu.szazalek}%-on)` : ""}</span>` : `<span>${TIPUSOK[t][0]} ${TIPUSOK[t][1]} ${n}/${SZETT_DB}</span>`).join("");
   const tobbi = rendezettek(p.targyak.filter((t) => (!rajta.has(t.nev) || t.darab > 1) && targyInfo(t.nev))).map((t) => {
     // egy tárgyból egy lehet rajta: a többi példány itt marad, a viselt nélkül számolva
     if (rajta.has(t.nev)) return targyNegyzet({ ...t, darab: t.darab - 1 }, '<button disabled title="Egy tárgyból csak egy lehet rajta">Már viseled</button>');
-    const szabad = t.darab - (t.vitrinben ? 1 : 0);
+    const szabad = t.darab - (t.vitrinben ? 1 : 0) - (masikon.has(t.nev) ? 1 : 0);
     const gomb = fuggo.has(t.nev) ? '<button disabled>⏳ Elküldve</button>'
       : uton ? '<button disabled>Úton</button>'
+      : szabad < 1 && masikon.has(t.nev) ? `<button disabled title="Nincs több szabad példányod">${ki === "fo" ? "Guardianen" : "Chovydon"}</button>`
       : szabad < 1 ? '<button disabled title="Az egyetlen példány a vitrinben van">Vitrinben</button>'
       : tele ? '<button disabled title="Előbb vegyél le egyet">Tele</button>'
       : `<button onclick="${kuld("felrak", t.nev)}">⚔️ Felrak</button>`;
     return targyNegyzet(t, gomb);
   }).join("");
-  doboz.innerHTML = `<div class="gondozas-fej"><h3>⚔️ Felszerelés</h3>
-      <div class="egyenleg">Erő: ${p.allat.ero} <b style="color:#7dffa1">+ ${felszEro}</b> = <b>${p.allat.ero + felszEro}</b></div></div>
+  const gPlusz = gu?.plusz ?? 0;
+  const fulek = gu ? `<div class="fulek">${[["fo", "🐾 Chovy"], ["guardian", "🛡️ Guardian"]].map(([k, f]) => `<button class="ful ${ki === k ? "aktiv" : ""}" onclick="G.felsz='${k}';felszerelesRajzol()">${f}</button>`).join("")}</div>` : "";
+  const eroSor = ki === "fo" ? `Erő: ${p.allat.ero} <b style="color:#7dffa1">+ ${felszEro}</b>${gPlusz ? ` <b style="color:#7dffa1">+ ${gPlusz} 🛡️</b>` : ""} = <b>${p.allat.ero + felszEro + gPlusz}</b>`
+    : `(${gu.alap} <b style="color:#7dffa1">+ ${felszEro}</b>) × ${gu.szazalek}% = <b>+${Math.round((gu.alap + felszEro) * gu.szazalek / 100)} erő</b>`;
+  doboz.innerHTML = `<div class="gondozas-fej"><h3>⚔️ Felszerelés</h3>${fulek}
+      <div class="egyenleg">${eroSor}</div></div>
     <div class="felsz-helyek vitrin-targyak">${helyek.join("")}</div>
     <div class="felsz-osszeg"><span>🧭 Expedíció: <b>+${bonusz}%</b> coin, <b>${bonusz}%</b> esély extra tárgyra</span>${szettSor}</div>
     ${uton ? '<p class="gondozas-info">Expedíció alatt a felszerelés nem változtatható.</p>' : ""}
@@ -1216,7 +1251,7 @@ function vitrinPakolo() {
     const b = bentE(t), var_ = fuggo.has(t.nev);
     const gomb = var_ ? '<button disabled>⏳ Elküldve</button>'
       : b ? `<button class="ki" onclick="gondozasKuld('${encodeURIComponent("vitrinből " + t.nev)}', true)">Ki</button>`
-      : t.darab < 2 && felszRajta().has(t.nev) ? '<button disabled title="A Chovyd viseli, előbb vedd le">Viseli</button>'
+      : viseltDb(t.nev) && t.darab <= viseltDb(t.nev) ? '<button disabled title="A Chovyd vagy a Guardianed viseli, előbb vedd le">Viseli</button>'
       : bent >= hely ? '<button disabled title="Előbb vegyél ki egyet, vagy vegyél vitrinhelyet">Tele</button>'
       : `<button onclick="gondozasKuld('${encodeURIComponent("vitrinbe " + t.nev)}', true)">🛡️ Be</button>`;
     if (!b) return [{ b, html: kartya(t, false, t.darab, gomb) }];
@@ -1410,12 +1445,14 @@ async function masNyit(id) {
   const kep = faj ? `<div class="${a.shiny ? `shiny-kep${a.shinyKepVan ? "" : " szines"}` : ""}"><img class="allat-kep" src="${KEP_UT.faj}${a.shinyKepVan ? "shiny/" : ""}${encodeURIComponent(a.kep)}" alt=""></div>`
     : a?.jel ? `<div class="titok-kep" style="--szin:${szinRitk(a.ritkasag)}"><img class="allat-kep" src="kepek/allatok/tojas-overlay.png" alt=""><span>?</span></div>`
     : '<img class="allat-kep" src="kepek/allatok/tojas-overlay.png" alt="">';
+  const mg = m.guardian && feloldva({ jel: m.guardian.jel, faj: m.guardian.faj, kep: m.guardian.kep, ritkasag: m.guardian.ritkasag }), mgFaj = mg && (mg.faj ?? (mg.jel ? mg.nev : null));
   const nev = m.baratsag?.nev, plusz = a?.ritkasag ? a.teljesEro - a.ero : 0;
   ablak.innerHTML = `${fej(m.nev ?? "?")}<div class="mas-test"><div class="mas-chovy">${kep}
       <h3>${a?.shiny ? "🌟 " : ""}${vedd(nev ?? faj ?? (a?.jel ? "???" : a ? "Tojás" : "Nincs Chovyja"))}</h3>
       ${nev ? `<div>${vedd(faj ?? "???")}</div>` : ""}
       ${a?.ritkasag ? `<b style="color:${szinRitk(a.ritkasag)}">${vedd(a.ritkasag)}</b><p>${vedd(a.szint)} · ${a.ero} erő${plusz > 0 ? ` <span class="targyero">+${plusz}</span>` : ""}${a.hely ? ` · ${a.hely}. hely` : ""}</p>` : ""}
       ${m.baratsag?.oleles ? `<p>💞 ${m.baratsag.szint === "Még ismerkedtek" ? "" : vedd(m.baratsag.szint) + " · "}${m.baratsag.oleles} ölelés</p>` : ""}
+      ${mg ? `<div class="guardian guardian-fej">${mgFaj ? `<img src="${KEP_UT.faj}${encodeURIComponent(mg.kep)}" alt="">` : `<div class="titok-kep" style="--szin:${szinRitk(mg.ritkasag)};width:84px">${titokKep}</div>`}<div><b>🛡️ ${vedd(m.guardian.nev ?? mgFaj ?? "???")}</b><div style="color:${szinRitk(mg.ritkasag)}">${m.guardian.nev ? vedd(mgFaj ?? "???") : "Guardian"}</div><div class="targyero">+${m.guardian.plusz} erő</div><div style="color:var(--halvany);font-size:12px">${m.guardian.targyak.map((t) => vedd(feloldva(t).nev ?? "???")).join(", ") || "nincs rajta tárgy"}</div></div></div>` : ""}
       <p>🔥 ${m.sorozat.most} stream sorozat · 🪙 ${m.coin} coin</p>
       ${m.szettek.length ? `<p>${m.szettek.map((t) => `${TIPUSOK[t][0]} ${TIPUSOK[t][1]} szett`).join(" · ")}</p>` : ""}${masJelolGomb(NYILT.lista?.find((s) => s.id === id)?.azon)}</div>
     <div><div class="fulek">${[["targyak", "🎒 Tárgyai"], ["faj", "📖 Chovy-album"], ["targy", "📖 Tárgyalbum"]].map(([k, f]) =>
@@ -1486,6 +1523,60 @@ function baratsagFrissit() {
     ${kuldheto ? `<button class="oleles-gomb" ${tilt ? "disabled" : ""} onclick="this.disabled=true;gondozasKuld('ölelés', true)">${felirat}</button>${nevResz}` : ""}
     ${baj ? `<p class="baj">${vedd(baj)}</p>` : ""}</div>`;
 }
+
+// --- 🛡️ Guardian (guardian.js): a fő Chovy alatt; amíg nincs meg, a feltételek állása. A kiváltás csatornapontos jutalom
+// (adás alatt), itt csak etetni, ölelni, elnevezni lehet; a tárgyai a Felszerelés doboz Guardian fülén cserélhetők.
+const GNEV = { nyitva: false, szoveg: "" };
+const guardianIdo = (ms) => { const o = Math.ceil((ms - Date.now()) / 3600000); return o > 48 ? `${Math.floor(o / 24)} nap` : o > 1 ? `${o} óra` : "1 órán belül"; };
+function guardianFrissit() {
+  const hely = document.getElementById("guardian-hely"), g = PROFIL?.guardian;
+  if (!hely) return;
+  if (!g) { hely.innerHTML = ""; return; }
+  if (hely.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
+  if (!g.van) {
+    hely.innerHTML = `<div class="guardian"><b>🛡️ Guardian</b> <span style="color:var(--halvany)">még zárva</span>
+      <ul class="guardian-felt">${g.feltetelek.map((f) => `<li class="${f.kesz ? "kesz" : ""}"><span>${f.kesz ? "✅" : "⬜"} ${vedd(f.felirat)}</span><span>${f.kulcs === "nev" ? "" : `${Math.min(f.van, f.kell)} / ${f.kell}`}</span></li>`).join("")}</ul>
+      <p class="megj">Ha mind megvan, adás alatt a <b>Guardian</b> csatornapontos jutalommal váltható ki. ${g.ar} coint költ el, a többi marad etetésre.</p></div>`;
+    return;
+  }
+  const kuldheto = POSTALADA_URL && AKT_KOD;
+  const uton = (mit) => (G.fuggo ?? []).some((f) => f.mit.startsWith(mit));
+  const gomb = (mit, felirat, tilt) => `<button ${tilt ? "disabled" : ""} onclick="this.disabled=true;gondozasKuld('${mit}', true)">${felirat}</button>`;
+  const perc = Math.ceil((g.ujra - Date.now()) / 60000);
+  const etet = uton("guardian etetés") ? ["⏳ Úton…", true] : g.etetheto > Date.now() ? [`🍖 Jóllakott<br>még ${guardianIdo(g.etetheto)}`, true]
+    : PROFIL.coin < g.kajaAr ? [`🍖 ${g.kajaAr} coin kell`, true] : [`🍖 Megetetem<br>${g.kajaAr} coin`, false];
+  const olel = uton("guardian ölelés") ? ["⏳ Úton…", true] : PROFIL.expedicio ? ["🧭 Expedíción", true] : perc > 0 ? [`🤗 ${perc} perc<br>múlva újra`, true] : ["🤗 Megölelem", false];
+  const napok = Math.ceil((g.nevUjra - Date.now()) / 86400000);
+  const nevResz = !g.nevezheto ? `<p class="megj">${g.nevhez} ölelés után elnevezheted</p>`
+    : uton("guardian név") ? '<p class="megj">⏳ Úton az új név…</p>'
+    : napok > 0 ? `<p class="megj">🏷️ ${napok} nap múlva nevezheted át újra</p>`
+    : GNEV.nyitva ? `<form class="nev-urlap" onsubmit="guardianNevKuld(event)"><input maxlength="16" placeholder="A Guardianed neve" aria-label="A Guardianed neve"
+        value="${vedd(GNEV.szoveg)}" oninput="GNEV.szoveg=this.value"><button>Mehet</button></form>`
+    : `<button class="nev-gomb" onclick="GNEV.nyitva=true;guardianFrissit();document.querySelector('#guardian-hely input').focus()">🏷️ ${g.nev ? "Átnevezem" : "Elnevezem"}</button>`;
+  const vissza = (PROFIL.gondozas ?? []).find((x) => GUARDIAN_MIT.test(x.mit));
+  const baj = vissza && !vissza.siker && most() - vissza.erkezett < 600 ? vissza.szoveg : "";
+  const targyak = [...g.targyak.map((t) => `<div class="van" style="border-color:${szinRitk(t.ritkasag)}" title="${vedd(t.nev)} (+${t.ero} erő)"><img src="kepek/targyak/${encodeURIComponent(t.nev)}.png" alt="${vedd(t.nev)}"></div>`), ...Array(4 - g.targyak.length).fill("<div></div>")].join("");
+  hely.innerHTML = `<div class="guardian"><div class="guardian-fej"><img src="${KEP_UT.faj}${encodeURIComponent(g.kep)}" alt="">
+      <div><b>🛡️ ${vedd(g.nev ?? g.faj)}</b><div style="color:${szinRitk(g.ritkasag)};font-weight:700">${g.nev ? vedd(g.faj) + " · " : ""}${vedd(g.ritkasag)}</div>
+        <div style="color:var(--halvany)">${g.alap} + ${g.targyEro} tárgyerő</div><div class="targyero">${g.alszik ? "Új Chovydra vár" : `+${g.plusz} erőt ad (${g.szazalek}%)`}</div></div></div>
+    <div class="sav"><i style="width:${g.szazalek * 2}%"></i></div>
+    <p class="megj">${g.csokken ? `${guardianIdo(g.csokken)}${g.csokken - Date.now() > 3600000 ? " múlva" : ""} ${g.szazalek - 10}%-ra csökken, ha nem eteted` : "Éhes! Etesd meg, és újra 50%-on segít."}</p>
+    <div class="guardian-targyak">${targyak}</div>
+    ${kuldheto ? `<button class="nev-gomb" onclick="G.felsz='guardian';felszerelesRajzol();document.getElementById('felszereles').scrollIntoView({block:'center'})">⚔️ Tárgyai cseréje</button>
+    <div class="guardian-gombok">${gomb("guardian etetés", ...etet)}${gomb("guardian ölelés", ...olel)}</div>` : ""}
+    <p class="megj">💞 ${vedd(g.szint)} · ${g.oleles}${g.kovetkezo ? ` / ${g.kovetkezo.kell}` : ""} ölelés</p>
+    ${kuldheto ? nevResz : ""}${baj ? `<p class="baj">${vedd(baj)}</p>` : ""}</div>`;
+}
+async function guardianNevKuld(e) {
+  e.preventDefault();
+  const nev = GNEV.szoveg.normalize("NFC").replace(/\s+/g, " ").trim();
+  document.activeElement?.blur();
+  if (nev.length < 2) return;
+  GNEV.nyitva = false;
+  await gondozasKuld(encodeURIComponent(`guardian név ${nev}`), true); // a többi szabályt a bot nézi, a hibát kiírja
+  guardianFrissit();
+}
+
 async function nevKuld(e) {
   e.preventDefault();
   const nev = NEVURLAP.szoveg.normalize("NFC").replace(/\s+/g, " ").trim();
