@@ -477,7 +477,7 @@
     <div class="kartya"><div class="ikon">⚔️</div><h3>Párbaj</h3>
       <p>Hívj ki bárkit. A győztes tárgyat visz el – kivéve, ami a <b>vitrinben</b> van. A Chovyra tett ⚔️ <b>felszerelés</b> (a Profilomban) erősebbé teszi.</p></div>
     <div class="kartya"><div class="ikon">🐉</div><h3>Raid boss</h3>
-      <p>Néha megjelenik egy boss. <code>!join</code>, aztán üssétek együtt 3 percig!</p></div>
+      <p>Néha megjelenik egy boss. <code>!join</code>, aztán üssétek együtt, 2 perc 15 másodpercetek van!</p></div>
     <div class="kartya"><div class="ikon">📖</div><h3>Album</h3>
       <p>Gyűjtsd össze az összes fajt és tárgyat egy ritkaságból, és jutalmat kapsz érte. Új Chovyval párbajban és ritkán <b>expedíción</b> is találkozhatsz.</p></div>
     <div class="kartya"><div class="ikon">🤗</div><h3>Barátság</h3>
@@ -1468,6 +1468,8 @@ function jelvenyHTML(lista, sajat = false) {
   return `<div class="jelvenyek">${lista.map((j) => {
     const uj = sajat && bontott === j.id;
     if (uj) bontott = null;
+    const nap = new Date(j.ido).toLocaleDateString("hu-HU", { year: "numeric", month: "long", day: "numeric", timeZone: "Europe/Budapest" });
+    if (j.sub) return `<button type="button" class="jelveny" aria-label="${vedd(j.nev)} jelvény, amíg sub vagy">${jelvenyKep(j.id, j.ikon)}<span class="jelveny-info">${vedd(j.nev)}<small>Amíg aktív sub vagy</small></span></button>`;
     const nap = new Date(j.ido).toLocaleDateString("hu-HU", { year: "numeric", month: "long", day: "numeric", timeZone: "Europe/Budapest" });
     return `<button type="button" class="jelveny${uj ? " uj" : ""}" aria-label="${vedd(j.nev)} jelvény, ${nap}">${jelvenyKep(j.id, j.ikon)}<span class="jelveny-info">${vedd(j.nev)}<small>Megszerezve: ${nap}</small></span></button>`; }).join("")}</div>`;
 }
