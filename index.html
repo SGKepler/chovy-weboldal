@@ -1469,8 +1469,7 @@ function jelvenyHTML(lista, sajat = false) {
     const uj = sajat && bontott === j.id;
     if (uj) bontott = null;
     const nap = new Date(j.ido).toLocaleDateString("hu-HU", { year: "numeric", month: "long", day: "numeric", timeZone: "Europe/Budapest" });
-    if (j.sub) return `<button type="button" class="jelveny" aria-label="${vedd(j.nev)} jelvény, amíg sub vagy">${jelvenyKep(j.id, j.ikon)}<span class="jelveny-info">${vedd(j.nev)}<small>Amíg aktív sub vagy</small></span></button>`;
-    const nap = new Date(j.ido).toLocaleDateString("hu-HU", { year: "numeric", month: "long", day: "numeric", timeZone: "Europe/Budapest" });
+    if (j.sub) return `<button type="button" class="jelveny" aria-label="${vedd(j.nev)} jelvény, amíg sub vagy">${j.kep ? `<img src="${j.kep}" alt="" onerror="this.replaceWith('${j.ikon} ')">` : jelvenyKep(j.id, j.ikon)}<span class="jelveny-info">${vedd(j.nev)}<small>Amíg aktív sub vagy</small></span></button>`;
     return `<button type="button" class="jelveny${uj ? " uj" : ""}" aria-label="${vedd(j.nev)} jelvény, ${nap}">${jelvenyKep(j.id, j.ikon)}<span class="jelveny-info">${vedd(j.nev)}<small>Megszerezve: ${nap}</small></span></button>`; }).join("")}</div>`;
 }
 function ajandekFrissit() {
