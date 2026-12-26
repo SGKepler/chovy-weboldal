@@ -256,6 +256,7 @@
     font: inherit; font-size: 17px; color: #ffe9b8; border: 1px solid #ffb02e88; background: linear-gradient(135deg, #4a1822, #173d2a); }
   .jelveny:hover, .jelveny:focus { border-color: #ffd98a; box-shadow: 0 0 12px #ffb02e77; outline: none; }
   .jelveny img { width: 26px; height: 26px; object-fit: contain; }
+  .jelveny.rang img { width: 24px; height: 24px; } .jelveny.rang img, .kartya-jelvenyek img.rang { border-radius: 24%; } /* a mod- és VIP-jelvény telt négyzet */
   .jelveny-info { position: absolute; left: 50%; align-self: flex-start; translate: -50% calc(-100% - 9px); z-index: 20; visibility: hidden; opacity: 0; transition: opacity .15s;
     white-space: nowrap; pointer-events: none; padding: 7px 12px; border-radius: 10px; background: #14111f; border: 1px solid #ffb02e88; box-shadow: 0 8px 24px #000a; font-size: 13px; font-weight: 700; line-height: 1.35; }
   .jelveny-info small { display: block; font-size: 11px; font-weight: 500; color: var(--halvany); }
@@ -1513,7 +1514,7 @@ function jelvenyHTML(lista, sajat = false) {
     const uj = sajat && bontott === j.id;
     if (uj) bontott = null;
     const nap = new Date(j.ido).toLocaleDateString("hu-HU", { year: "numeric", month: "long", day: "numeric", timeZone: "Europe/Budapest" });
-    if (j.rang) return `<button type="button" class="jelveny" aria-label="${vedd(j.nev)} jelvény"><img src="${vedd(j.kep)}" alt="" onerror="this.replaceWith('${j.ikon} ')"><span class="jelveny-info">${vedd(j.nev)}<small>A Twitch-csatornán</small></span></button>`;
+    if (j.rang) return `<button type="button" class="jelveny rang" aria-label="${vedd(j.nev)} jelvény"><img src="${vedd(j.kep)}" alt="" onerror="this.replaceWith('${j.ikon} ')"><span class="jelveny-info">${vedd(j.nev)}<small>A Twitch-csatornán</small></span></button>`;
     if (j.sub) return `<button type="button" class="jelveny" aria-label="${vedd(j.nev)} jelvény, amíg sub vagy">${j.kep ? `<img src="${j.kep}" alt="" onerror="this.replaceWith('${j.ikon} ')">` : jelvenyKep(j.id, j.ikon)}<span class="jelveny-info">${vedd(j.nev)}<small>Amíg aktív sub vagy</small></span></button>`;
     return `<button type="button" class="jelveny${uj ? " uj" : ""}" aria-label="${vedd(j.nev)} jelvény, ${nap}">${jelvenyKep(j.id, j.ikon)}<span class="jelveny-info">${vedd(j.nev)}<small>Megszerezve: ${nap}</small></span></button>`; }).join("")}</div>`;
 }
@@ -1593,7 +1594,7 @@ function kartyaJelvenyHTML(p) {
   const mind = p.kartyaJelvenyek ?? []; if (!mind.length || !p.kartya) return "";
   const tele = mind.filter((j) => j.rajta).length >= KJ_MAX, uton = new Set(G.fuggo.map((f) => KJ_MIT.exec(f.mit)?.[2]));
   return `<p><b>🏅 Jelvények a kártyán</b> <span style="color:var(--halvany)">· legfeljebb ${KJ_MAX}, koppints rá a ki-be kapcsoláshoz</span></p><div class="kartya-jelvenyek">${mind.map((j) =>
-    `<button type="button" aria-pressed="${j.rajta}" ${uton.has(j.id) || (tele && !j.rajta) ? "disabled" : ""} onclick="gondozasKuld(encodeURIComponent('kartyajelveny ${j.rajta ? "ki" : "be"} ${j.id}'), true)"><img src="${/^https:/.test(j.kep) ? vedd(j.kep) : `kepek/jelveny/${j.kep}.png`}" alt="">${uton.has(j.id) ? "⏳ Úton…" : vedd(j.nev)}</button>`).join("")}</div>`;
+    `<button type="button" aria-pressed="${j.rajta}" ${uton.has(j.id) || (tele && !j.rajta) ? "disabled" : ""} onclick="gondozasKuld(encodeURIComponent('kartyajelveny ${j.rajta ? "ki" : "be"} ${j.id}'), true)"><img src="${/^https:/.test(j.kep) ? vedd(j.kep) : `kepek/jelveny/${j.kep}.png`}" alt=""${/^rang/.test(j.id) ? ' class="rang"' : ""}>${uton.has(j.id) ? "⏳ Úton…" : vedd(j.nev)}</button>`).join("")}</div>`;
 }
 const kozmNezett = (hely) => (Object.hasOwn(KM.proba, hely) ? KM.proba[hely] : PROFIL?.kozmetika?.find((h) => h.hely === hely)?.viselt) || null; // amit a kártya épp mutat
 function kozmProba(hely, id) { KM.proba[hely] = id || null; KM.biztos = null; kartyamFrissit(); if (!MOZGAS) kartyamKocka(performance.now()); }

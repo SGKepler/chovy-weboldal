@@ -177,6 +177,14 @@ const KartyaRajz = (() => {
     k.save(); k.translate(kx, ky - s * ki); k.rotate(Math.sin(TAU * t + fazis + 1) * 0.018); k.drawImage(kep, -iw / 2, -ih / 2, iw, ih); k.restore();
   }
 
+  // A Twitch mod- és VIP-jelvénye telt négyzet: lekerekített sarkokkal kerül a kártyára
+  const NEGYZETES = /3267646d-33f0-4b17-b3df-f923a41db1d0|b817aba4-fad8-49e2-b88a-7cc744dfa6ec/;
+  function kerekit(kep, vaszon) {
+    const v = vaszon(108, 108), k = v.getContext("2d");
+    doboz(k, 0, 0, 108, 108, 26); k.clip(); k.drawImage(kep, 0, 0, 108, 108);
+    return v;
+  }
+
   // kepek: { chovy, tars, targyak: [], jelvenyek: [], ikon: {} } (a hiányzó tárgy- vagy jelvénykép null); vaszon(w, h) → új canvas
   function keszit(a, kepek, vaszon) {
     const g = a.guardian && kepek.tars ? a.guardian : null, sz = SZIN[a.ritkasag] ?? SZIN["Közönséges"], keret = g ? ARANY : sz;
@@ -184,7 +192,7 @@ const KartyaRajz = (() => {
     if (a.shiny && !a.shinyKep) { // nincs saját shiny képe: színeltolás, mint a weboldalon
       const v = vaszon(chovy.width, chovy.height), k = v.getContext("2d"); k.filter = "hue-rotate(150deg) saturate(135%)"; k.drawImage(chovy, 0, 0); chovy = v;
     }
-    const kesz = { ...kepek, jelvenyek: kepek.jelvenyek.filter(Boolean).slice(0, MAX_JELVENY), targyak: kepek.targyak.map((x) => x && vagott(x, vaszon)) }, tars = g ? vagott(kepek.tars, vaszon) : null;
+    const kesz = { ...kepek, jelvenyek: kepek.jelvenyek.map((x, i) => (x && NEGYZETES.test(a.jelvenyek?.[i]) ? kerekit(x, vaszon) : x)).filter(Boolean).slice(0, MAX_JELVENY), targyak: kepek.targyak.map((x) => x && vagott(x, vaszon)) }, tars = g ? vagott(kepek.tars, vaszon) : null;
     const reteg = (f) => { const v = vaszon(W, H); f(v.getContext("2d"), { ...a, guardian: g }, kesz, keret, sz); return v; };
     const alap = reteg(alapReteg), felso = reteg(felsoReteg);
     // t: a lebegés (0–1, körbeér); p, q: a fólia fénye; dx, dy: dőlés (−0,5–0,5) a weboldalon; folia: a megmutatandó fólia
