@@ -290,6 +290,25 @@
   .aru button { margin-top: auto; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 13px;
     background: var(--lila); color: #fff; padding: 8px 10px; border-radius: 9px; }
   .aru button:disabled { background: var(--vonal); color: var(--halvany); cursor: default; }
+  /* 🃏 Kártyám: a Chovy-kártya és a kozmetikabolt */
+  #kartyam { margin: 18px 0; } .kartyam { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 26px; align-items: center; }
+  .kartyam-ter { perspective: 1100px; } .kartyam-ter canvas { display: block; width: 100%; height: auto; will-change: transform; }
+  .kartya-jelvenyek { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .kartya-jelvenyek button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 5px 14px 5px 8px; border: 2px solid transparent; border-radius: 12px;
+    background: #221d33; color: var(--halvany); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .kartya-jelvenyek img { width: 28px; height: 28px; object-fit: contain; filter: grayscale(1); opacity: .55; }
+  .kartya-jelvenyek [aria-pressed="true"] { border-color: var(--lila); color: var(--szoveg); } .kartya-jelvenyek [aria-pressed="true"] img { filter: none; opacity: 1; }
+  .kartya-jelvenyek button:disabled { cursor: default; opacity: .6; }
+  .kozm-lista { display: grid; gap: 8px; } .kozm-lista p { margin: 0 0 4px; }
+  .kozm-sor { display: flex; align-items: center; gap: 10px; background: #221d33; border: 2px solid transparent; border-radius: 12px; padding: 6px 8px 6px 6px; }
+  .kozm-sor.nezett { border-color: var(--lila); }
+  .kozm-sor button { font: inherit; cursor: pointer; border: 0; border-radius: 9px; }
+  .kozm-nev { flex: 1; min-width: 0; min-height: 44px; background: none; color: var(--szoveg); text-align: left; padding: 4px 8px; font-weight: 700 !important; }
+  .kozm-nev small { display: block; font-weight: 500; font-size: 13px; color: var(--halvany); } .kozm-nev small.ar { color: var(--legendas); }
+  .kozm-tesz { min-height: 40px; min-width: 118px; padding: 6px 12px; background: var(--lila); color: #fff; font-weight: 700 !important; font-size: 13px !important; }
+  .kozm-tesz:disabled { background: var(--vonal); color: var(--halvany); cursor: default; } .kozm-tesz.rajta:disabled { background: none; color: #7dffa1; }
+  .kozm-tesz.biztos { background: var(--legendas); color: #14111f; }
+  @media (max-width: 800px) { .kartyam { grid-template-columns: minmax(0, 1fr); } .kartyam-ter { max-width: 340px; margin: 0 auto; width: 100%; } }
   .gondozas-info { color: var(--halvany); font-size: 12px; margin: 8px 0 0; }
   .exp-gombok { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
   .exp-gombok button, .exp-haza { border: 1px solid var(--vonal); background: #221d33; color: var(--szoveg); border-radius: 12px;
@@ -488,6 +507,8 @@
       <p>Nem kell lecserélned a kedvencedet: ha elég erős, a <b>következő ritkaságba</b> léphet. A Legendás 20 alaperőt és 5 tárgyhelyet, az Ultra Legendás 40-et és 6-ot ad. A feltételeket a Profilomban látod.</p></div>
     <div class="kartya"><div class="ikon">🐾</div><h3>Kistársak és nyílt profilok</h3>
       <p>Belépve jelöld be a barátaidat <b>kistársnak</b>: látod, volt-e ma expedíción a Chovyjuk, és naponta egyszer megbökheted őket Discordon. Ha <b>nyíltra</b> állítod a profilodat, mások is megnézhetik a gyűjteményedet.</p></div>
+    <div class="kartya"><div class="ikon">🃏</div><h3>Chovy-kártya</h3>
+      <p>Mutasd meg a Chovydat egy mozgó kártyán a Discordon: <code>!kartya</code> vagy <code>/kartya</code>. A csillogó <b>holo fóliákat</b> coinért veheted meg a Profilomban, és örökre a tieid.</p></div>
     <div class="kartya"><div class="ikon">🍀</div><h3>Balszerencse ellen</h3>
       <p>Sokáig nem jött jó tárgy? Pár Közönséges után tárgyanként nő az esélyed: a 9. már biztosan <b>Ritka</b> vagy jobb, a 33. pedig <b>Epikus</b> vagy jobb. (Kaland, expedíció, napi jutalom)</p></div>
   </div>
@@ -595,6 +616,7 @@
     <tr><td><code>!album</code></td><td>A gyűjteményed összesítője.</td></tr>
     <tr><td><code>!kuldetes</code></td><td>Hol tartasz a <a href="#kuldetesek">mai 3 küldetéssel</a>.</td></tr>
     <tr><td><code>!oleles</code></td><td>Megöleled a Chovydat: óránként egyszer, nő a Barátság.</td></tr>
+    <tr><td><code>!kartya</code></td><td>A Chovyd gyűjtögetős kártyája a Discord chovy szobájába, 5 percenként. A holo fóliákat belépve, a Kártyám résznél veheted meg.</td></tr>
     <tr><td><code>!haza</code></td><td>Hazahívod a Chovydat az expedícióról (zsákmány nélkül).</td></tr>
     <tr><td><code>!udv</code></td><td>Raiddel jöttél? 10 percig azonnal kapsz egy kikelt Chovyt és 20 coint.</td></tr>
     <tr><td><code>!osszekot &lt;kód&gt;</code></td><td>A Discord-fiókod összekötése (a kódot Discordon a <code>/osszekot</code> adja).</td></tr>
@@ -612,6 +634,7 @@
     <tr><td><code>/bolt</code> · <code>/vesz</code></td><td>Kaják, erősítők és vitrinhely coinért.</td></tr>
     <tr><td><code>/elad</code></td><td>Eladod a tárgyat a botnak, mint a <code>!elad</code> (óránként egyszer, a chattel és ezzel az oldallal együtt).</td></tr>
     <tr><td><code>/mutat</code></td><td>Megmutatod a többieknek egy tárgyadat.</td></tr>
+    <tr><td><code>/kartya</code></td><td>A Chovyd gyűjtögetős kártyája mindenkinek, mint a <code>!kartya</code>.</td></tr>
     <tr><td><code>/ranglista</code></td><td>A legerősebb Chovyk és a te helyezésed.</td></tr>
     <tr><td><code>/piac</code> · <code>/keres</code></td><td>Tárgyak eladása és vételi hirdetés (bármelyik Chovy szobában). A <code>/keres</code> több darabot is kérhet.</td></tr>
     <tr><td><code>/csere</code></td><td>Tárgy- vagy coincsere egy másik játékossal, több darabbal is.</td></tr>
@@ -626,6 +649,7 @@
 
 <footer>Chovy · SGKepler streamjének játéka · minta, nem végleges</footer>
 
+<script src="kartya-rajz.js"></script>
 <script>
 const SZINEK = { "Közönséges": "--kozonseges", "Ritka": "--ritka", "Epikus": "--epikus",
                  "Legendás": "--legendas", "Ultra Legendás": "--ultra" };
@@ -658,7 +682,7 @@ const TARGYAK = {
 };
 // Felszerelés (a felszereles.json-ból; új tárgynál frissíteni kell). A titkos ritkaságok tárgyai nincsenek benne:
 // a néző saját titkos tárgyainak erejét és típusát a profil adja, a többi helyén típusonként csak a ritkaság (TITKOS_TIPUS).
-const TIPUSOK = {"utazo":["🧭","Utazó","Expedícióról +1 biztos tárgy"],"szerencse":["🍀","Szerencse","Ritkább tárgyak nagyobb eséllyel (kaland, napi, expedíció)"],"vedo":["🛡️","Védő","Ha téged támadnak meg, vesztve sem visznek el tárgyat. Ha te támadsz és vesztesz, csak a viselt tárgyaid vannak biztonságban"],"harcos":["⚔️","Harcos","Raidben +25% sebzés"],"kincs":["🪙","Kincsvadász","+25% coin (kaland, napi, expedíció, collect, raid)"]}; // típus -> [ikon, név, szetthatás]
+const TIPUSOK = {"utazo":["🧭","Utazó","Expedícióról +1 biztos tárgy"],"szerencse":["🍀","Szerencse","Ritkább tárgyak nagyobb eséllyel (kaland, napi, expedíció)"],"vedo":["🛡️","Védő","Párbajban a viselt tárgyaidat nem vihetik el. Ha téged támadnak meg és vesztesz, 50% eséllyel semmit nem visznek el"],"harcos":["⚔️","Harcos","Raidben +25% sebzés"],"kincs":["🪙","Kincsvadász","+25% coin (kaland, napi, expedíció, collect, raid)"]}; // típus -> [ikon, név, szetthatás]
 const TARGY_INFO = {"bot":[2,"harcos"],"kavics":[1,"harcos"],"lyukas zokni":[1,"vedo"],"fakanál":[2,"harcos"],"gumikacsa":[2,"szerencse"],"parafadugó":[1,"vedo"],"féltett gomb":[1,"szerencse"],"régi buszjegy":[1,"utazo"],"csorba bögre":[2,"vedo"],"madzag":[2,"utazo"],"toboz":[1,"kincs"],"papírhajó":[1,"utazo"],"rozsdás kulcs":[2,"kincs"],"halszálka":[1,"harcos"],"üveggolyó":[1,"szerencse"],"pattogós labda":[2,"szerencse"],"maradék pogácsa":[1,"kincs"],"egér alakú radír":[1,"kincs"],"hiányos puzzle":[2,"kincs"],"kósza pillecukor":[1,"vedo"],"gyűrött térkép":[2,"utazo"],"fél pár papucs":[1,"utazo"],"szappanbuborék-fújó":[1,"szerencse"],"törött ceruza":[1,"harcos"],"kartondoboz":[2,"vedo"],"piros masni":[3,"kincs"],"csengő":[3,"harcos"],"csíkos sál":[3,"vedo"],"bőr nyakörv":[4,"vedo"],"pörgettyű":[3,"szerencse"],"iránytű":[4,"utazo"],"mini hátizsák":[3,"utazo"],"bojtos sapka":[3,"vedo"],"szerencsepatkó":[4,"szerencse"],"zenélő doboz":[4,"kincs"],"nagyító":[3,"kincs"],"csillámos labda":[3,"szerencse"],"kalózkendő":[4,"harcos"],"horgászbot":[3,"utazo"],"varázskalap":[6,"szerencse"],"napszemüveg":[5,"szerencse"],"lovagi sisak":[7,"vedo"],"világító lámpás":[5,"kincs"],"repülő szőnyeg":[7,"utazo"],"sárkánytojás-héj":[7,"harcos"],"űrhajós sisak":[6,"vedo"],"arany horgony":[6,"kincs"],"időutazó zsebóra":[6,"utazo"]}; // tárgy -> [erő, típus]
 const TITKOS_TIPUS = {"kincs":["Legendás"],"utazo":["Legendás","Ultra Legendás"],"harcos":["Legendás","Ultra Legendás"],"szerencse":["Legendás","Ultra Legendás"],"vedo":["Legendás"]};
 const SZETT_DB = 3, EXP_MAX = 50;
@@ -962,6 +986,7 @@ function profilRajzol(p) {
   nyiltakLeker();
   if (POSTALADA_URL) {
     document.getElementById("profil-tartalom").insertAdjacentHTML("beforeend", '<div id="felszereles" class="kartya gondozas"></div><div id="expedicio" class="kartya gondozas"></div>');
+    kartyamHely();
     gondozasFrissit();
   }
   // belépve: nem kell a belépő doboz, a fő gyűjtemény átvált a saját gyűjteményre
@@ -1122,8 +1147,13 @@ const NYILT_MIT = /^profil (nyílt|privát)$/; // nyilt.js
 const KISTARS_MIT = /^kistárs (\S+) (.+)$/; // kistars.js
 const KISTARS_NEV = { jelöl: "jelölés", kód: "jelölés kóddal", töröl: "törlés", bök: "bökés", értesítés: "értesítés" };
 const JELVENY_MIT = /^jelvény (.+)$/; // jelveny.js
-const gondNev = (mit) => ELAD_MIT.test(mit) ? `💰 Eladás: ${ELAD_MIT.exec(mit)[1]}` : JELVENY_MIT.test(mit) ? "🎁 Ünnepi ajándék" : GUARDIAN_MIT.test(mit) ? guardianNev(mit) : KISTARS_MIT.test(mit) ? `🐾 Kistárs: ${KISTARS_NEV[KISTARS_MIT.exec(mit)[1]]}` : NYILT_MIT.test(mit) ? `👥 Profil: ${NYILT_MIT.exec(mit)[1]}` : mit === "ölelés" ? "🤗 Ölelés" : NEV_MIT.test(mit) ? `🏷️ Név: ${NEV_MIT.exec(mit)[1]}` : mit === "napi" ? "🎁 Napi jutalom" : mit === "vitrin" ? "Vitrinhely" : FELSZ_MIT.test(mit) ? felszNev(mit) : VITRIN_MIT.test(mit) ? vitrinNev(mit) : EXP_MIT.test(mit) ? "🧭 " + expNev(mit) : mit;
-const arOf = (mit) => (mit === "guardian etetés" ? PROFIL.guardian?.kajaAr ?? 0 : mit === "vitrin" ? PROFIL.vitrin?.ar ?? 0 : PROFIL.bolt?.find((a) => a.nev === mit)?.ar ?? 0);
+const KOZM_MIT = /^kozmetika (?:(vesz|visel) ([a-z]+) ([a-z0-9]+)|(levesz) ([a-z]+))$/; // kozmetika.js
+const KJ_MIT = /^kartyajelveny (be|ki) ([a-z0-9]+)$/; // kartya.js: melyik jelvény látsszon a kártyán
+const KJ_MAX = 5;
+const kozmAru = (hely, id) => PROFIL?.kozmetika?.find((h) => h.hely === hely)?.lista.find((a) => a.id === id);
+const kozmNev = (mit) => { const [, mi, hely, id] = KOZM_MIT.exec(mit); return mi ? `🃏 ${mi === "vesz" ? "Vásárlás" : "Kártyára"}: ${kozmAru(hely, id)?.nev ?? id}` : "🃏 Kártya: levétel"; };
+const gondNev = (mit) => KJ_MIT.test(mit) ? `🃏 Jelvény a kártyán: ${PROFIL?.kartyaJelvenyek?.find((j) => j.id === KJ_MIT.exec(mit)[2])?.nev ?? ""}` : KOZM_MIT.test(mit) ? kozmNev(mit) : ELAD_MIT.test(mit) ? `💰 Eladás: ${ELAD_MIT.exec(mit)[1]}` : JELVENY_MIT.test(mit) ? "🎁 Ünnepi ajándék" : GUARDIAN_MIT.test(mit) ? guardianNev(mit) : KISTARS_MIT.test(mit) ? `🐾 Kistárs: ${KISTARS_NEV[KISTARS_MIT.exec(mit)[1]]}` : NYILT_MIT.test(mit) ? `👥 Profil: ${NYILT_MIT.exec(mit)[1]}` : mit === "ölelés" ? "🤗 Ölelés" : NEV_MIT.test(mit) ? `🏷️ Név: ${NEV_MIT.exec(mit)[1]}` : mit === "napi" ? "🎁 Napi jutalom" : mit === "vitrin" ? "Vitrinhely" : FELSZ_MIT.test(mit) ? felszNev(mit) : VITRIN_MIT.test(mit) ? vitrinNev(mit) : EXP_MIT.test(mit) ? "🧭 " + expNev(mit) : mit;
+const arOf = (mit) => (KOZM_MIT.exec(mit)?.[1] === "vesz" ? kozmAru(KOZM_MIT.exec(mit)[2], KOZM_MIT.exec(mit)[3])?.ar ?? 0 : mit === "guardian etetés" ? PROFIL.guardian?.kajaAr ?? 0 : mit === "vitrin" ? PROFIL.vitrin?.ar ?? 0 : PROFIL.bolt?.find((a) => a.nev === mit)?.ar ?? 0);
 const idoSzoveg = (mp) => new Date(mp * 1000).toLocaleString("hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
 async function gondozasFrissit() {
@@ -1181,7 +1211,7 @@ function gondozasRajzol() {
     ? `<li>⏳ 🥚 Titkos tojás <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : f.mit === "ölelés" || NEV_MIT.test(f.mit) || NYILT_MIT.test(f.mit) || KISTARS_MIT.test(f.mit) ? `<li>⏳ ${vedd(gondNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : GUARDIAN_MIT.test(f.mit) ? `<li>⏳ ${vedd(guardianNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span>${f.mit === "guardian ölelés" ? "" : `<button onclick="gondozasVissza('${f.id}')">Visszavonás</button>`}</li>`
-    : ELAD_MIT.test(f.mit) || JELVENY_MIT.test(f.mit) ? `<li>⏳ ${vedd(gondNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
+    : ELAD_MIT.test(f.mit) || JELVENY_MIT.test(f.mit) || KOZM_MIT.test(f.mit) || KJ_MIT.test(f.mit) ? `<li>⏳ ${vedd(gondNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : f.mit === "napi" ? `<li>⏳ 🎁 Napi jutalom <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : EXP_MIT.test(f.mit) ? `<li>⏳ 🧭 ${vedd(expNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span></li>`
     : FELSZ_MIT.test(f.mit) ? `<li>⏳ ${vedd(felszNev(f.mit))} <span class="ido">${idoSzoveg(f.erkezett)}</span><button onclick="gondozasVissza('${f.id}')">Visszavonás</button></li>`
@@ -1207,6 +1237,7 @@ function gondozasRajzol() {
     <p class="gondozas-info">Annyit vehetsz, amennyire futja a coinodból. Pár másodperc alatt teljesül, stream nélkül is.</p>`;
   felszerelesRajzol();
   expedicioRajzol();
+  kartyamFrissit();
   napiFrissit();
   baratsagFrissit();
   guardianFrissit();
@@ -1486,6 +1517,101 @@ async function ajandekBont(gomb, id) {
   gomb.disabled = true;
   bontott = id;
   await gondozasKuld("jelvény " + id, true);
+}
+
+// --- 🃏 Kártyám: a Chovy-kártya (kartya-rajz.js, ugyanaz a rajzoló, mint a Discord-képé) és a fóliák boltja (kozmetika.js).
+// Bármelyik fólia vásárlás előtt is kipróbálható: a nevére kattintva a kártyán látszik. Az egérrel (ujjal) billegthető.
+const KM = { doboz: null, vaszon: null, rajz: null, kulcs: "", proba: {}, biztos: null, cel: null, dx: 0, dy: 0, feny: 0, utolso: 0, latszik: false, fut: false };
+const KM_UT = "kepek/kartya/";
+const kmKep = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+let kmBetuk = null, kmIkonok = null;
+async function kartyamBetolt(a) {
+  kmBetuk ??= Promise.all(KartyaRajz.BETUK.map((b) => new FontFace(b.nev, `url("${KM_UT}${b.fajl}")`).load().then((f) => document.fonts.add(f)).catch(() => {})));
+  kmIkonok ??= Promise.all(KartyaRajz.IKONOK.map(async (n) => [n, await kmKep(`${KM_UT}${n}.png`)])).then(Object.fromEntries);
+  const allat = (kep, shiny) => kmKep(`${KEP_UT.faj}${shiny ? "shiny/" : ""}${encodeURIComponent(kep)}`);
+  const [ikon, chovy, tars, targyak, jelvenyek] = await Promise.all([kmIkonok, allat(a.kep, a.shinyKep), a.guardian ? allat(a.guardian.kep) : null,
+    Promise.all(a.targyak.map((t) => kmKep(`${KEP_UT.targy}${encodeURIComponent(t.nev)}.png`))),
+    Promise.all(a.jelvenyek.map((j) => kmKep(/^https:/.test(j) ? j : `kepek/jelveny/${j}.png`))), kmBetuk]);
+  if (!chovy || Object.values(ikon).some((x) => !x)) throw new Error("hiányzó kép");
+  return KartyaRajz.keszit(a, { ikon, chovy, tars, targyak, jelvenyek }, (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }));
+}
+function kartyamHely() { // a profil újrarajzolása után ugyanaz a doboz kerül vissza, hogy a kártya ne villanjon
+  if (typeof KartyaRajz === "undefined" || !PROFIL.kozmetika) return;
+  if (!KM.doboz) {
+    KM.doboz = Object.assign(document.createElement("details"), { className: "kartya lenyilo", id: "kartyam", ontoggle: kartyamTolt }); // alapból csukva, hogy ne nyújtsa meg az oldalt
+    KM.doboz.innerHTML = '<summary><h2>🃏 Kártyám</h2><span>A Chovyd gyűjtögetős kártyája, jelvények és holo fóliák</span></summary><div class="kartyam"><div class="kartyam-ter"></div><div class="kozm-lista"></div></div>';
+    KM.vaszon = Object.assign(document.createElement("canvas"), { width: KartyaRajz.W, height: KartyaRajz.H });
+    KM.vaszon.setAttribute("role", "img"); KM.vaszon.setAttribute("aria-label", "A Chovy-kártyád");
+    const ter = KM.doboz.querySelector(".kartyam-ter"); ter.append(KM.vaszon);
+    ter.onpointermove = (e) => { const r = ter.getBoundingClientRect(); KM.cel = [(e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5]; if (!MOZGAS) kartyamKocka(performance.now()); };
+    ter.onpointerleave = ter.onpointercancel = () => { KM.cel = null; if (!MOZGAS) kartyamKocka(performance.now()); };
+    new IntersectionObserver(([x]) => { KM.latszik = x.isIntersecting; kartyamIndul(); }).observe(KM.vaszon);
+  }
+  document.getElementById("profil-tartalom").append(KM.doboz);
+  kartyamTolt();
+}
+function kartyamTolt() { // a képek csak akkor töltődnek le, ha a rész nyitva van
+  if (!KM.doboz.open || !PROFIL) return;
+  const a = PROFIL.kartya, kulcs = JSON.stringify(a && { ...a, kozmetika: null });
+  if (kulcs === KM.kulcs) return;
+  KM.kulcs = kulcs; KM.rajz = null; KM.vaszon.hidden = !a;
+  if (a) kartyamBetolt(a).then((r) => { if (KM.kulcs === kulcs) { KM.rajz = r; kartyamIndul(); } }).catch(() => { if (KM.kulcs === kulcs) KM.vaszon.hidden = true; });
+}
+function kartyamIndul() {
+  if (!MOZGAS) return kartyamKocka(performance.now());
+  if (KM.fut || !KM.latszik || !KM.rajz) return;
+  KM.fut = true; KM.utolso = performance.now(); requestAnimationFrame(kartyamKor);
+}
+function kartyamKor(ido) {
+  if (!KM.latszik || !KM.rajz || !KM.vaszon.isConnected) { KM.fut = false; return; }
+  kartyamKocka(ido); requestAnimationFrame(kartyamKor);
+}
+function kartyamKocka(ido) {
+  if (!KM.rajz) return;
+  const mp = Math.min(0.1, (ido - KM.utolso) / 1000), koz = MOZGAS ? 1 - Math.exp(-mp * 9) : 1; KM.utolso = ido;
+  KM.dx += ((KM.cel?.[0] ?? 0) - KM.dx) * koz; KM.dy += ((KM.cel?.[1] ?? 0) - KM.dy) * koz;
+  if (MOZGAS && !KM.cel) KM.feny += mp / 3.2; // magára hagyva körbejár a fény, mint a Discord-képen
+  KM.vaszon.style.transform = `rotateY(${KM.dx * 30}deg) rotateX(${-KM.dy * 24}deg)`;
+  KM.rajz(KM.vaszon.getContext("2d"), { t: MOZGAS ? (ido / 3200) % 1 : 0, p: KM.feny + KM.dx * 1.3, q: KM.dy, dx: KM.dx, dy: KM.dy, folia: kozmNezett("folia") });
+}
+function kartyaJelvenyHTML(p) {
+  const mind = p.kartyaJelvenyek ?? []; if (!mind.length || !p.kartya) return "";
+  const tele = mind.filter((j) => j.rajta).length >= KJ_MAX, uton = new Set(G.fuggo.map((f) => KJ_MIT.exec(f.mit)?.[2]));
+  return `<p><b>🏅 Jelvények a kártyán</b> <span style="color:var(--halvany)">· legfeljebb ${KJ_MAX}, koppints rá a ki-be kapcsoláshoz</span></p><div class="kartya-jelvenyek">${mind.map((j) =>
+    `<button type="button" aria-pressed="${j.rajta}" ${uton.has(j.id) || (tele && !j.rajta) ? "disabled" : ""} onclick="gondozasKuld(encodeURIComponent('kartyajelveny ${j.rajta ? "ki" : "be"} ${j.id}'), true)"><img src="${/^https:/.test(j.kep) ? vedd(j.kep) : `kepek/jelveny/${j.kep}.png`}" alt="">${uton.has(j.id) ? "⏳ Úton…" : vedd(j.nev)}</button>`).join("")}</div>`;
+}
+const kozmNezett = (hely) => (Object.hasOwn(KM.proba, hely) ? KM.proba[hely] : PROFIL?.kozmetika?.find((h) => h.hely === hely)?.viselt) || null; // amit a kártya épp mutat
+function kozmProba(hely, id) { KM.proba[hely] = id || null; KM.biztos = null; kartyamFrissit(); if (!MOZGAS) kartyamKocka(performance.now()); }
+function kozmTesz(hely, id, mi) {
+  KM.proba[hely] = id || null; // a kártya is ezt mutassa
+  if (mi === "vesz" && !(KM.biztos?.id === id && Date.now() - KM.biztos.ido < 4000)) { // a vásárlást meg kell erősíteni
+    KM.biztos = { id, ido: Date.now() }; kartyamFrissit(); return void setTimeout(kartyamFrissit, 4050);
+  }
+  if (mi === "vesz" && Date.now() - KM.biztos.ido < 500) return; // dupla kattintás ne vegyen
+  KM.biztos = null;
+  gondozasKuld(encodeURIComponent(mi === "levesz" ? `kozmetika levesz ${hely}` : `kozmetika ${mi} ${hely} ${id}`), true).then(() => { delete KM.proba[hely]; kartyamFrissit(); });
+}
+function kartyamFrissit() {
+  const lista = KM.doboz?.querySelector(".kozm-lista"), p = PROFIL;
+  if (!lista || !p?.kozmetika) return;
+  const coin = p.coin - G.fuggo.reduce((s, f) => s + arOf(f.mit), 0);
+  const vissza = (p.gondozas ?? []).find((x) => KOZM_MIT.test(x.mit) || KJ_MIT.test(x.mit)), baj = vissza && !vissza.siker && most() - vissza.erkezett < 600 ? vissza.szoveg : "";
+  const html = (p.kartya ? "" : '<p class="gondozas-info">A kártyádhoz előbb kikelt Chovy kell.</p>') + kartyaJelvenyHTML(p) + p.kozmetika.map((h) => {
+    const uton = G.fuggo.find((f) => { const m = KOZM_MIT.exec(f.mit); return m && (m[2] ?? m[5]) === h.hely; }), nezett = kozmNezett(h.hely);
+    const sor = (id, nev, alatta, gomb) => `<div class="kozm-sor${(nezett ?? "") === id ? " nezett" : ""}"><button type="button" class="kozm-nev" aria-pressed="${(nezett ?? "") === id}" onclick="kozmProba('${h.hely}','${id}')">${vedd(nev)}${alatta}</button>${gomb}</div>`;
+    const gomb = (felirat, id, mi, { tilt = false, oszt = "" } = {}) => `<button type="button" class="kozm-tesz ${oszt}" ${tilt || uton ? "disabled" : ""} onclick="kozmTesz('${h.hely}','${id}','${mi}')">${felirat}</button>`;
+    const ezUton = (id) => uton && (KOZM_MIT.exec(uton.mit)[3] ?? "") === id;
+    return `<p><b>${h.ikon} ${vedd(h.nev)}</b> <span style="color:var(--halvany)">· kattints a nevére, és megnézheted a kártyádon</span></p>` +
+      sor("", h.nelkul, "", ezUton("") ? gomb("⏳ Úton…", "", "levesz") : h.viselt ? gomb("Leveszem", "", "levesz") : gomb("✓ Most ez van", "", "levesz", { tilt: true, oszt: "rajta" })) +
+      h.lista.map((a) => sor(a.id, a.nev, a.megvan ? "<small>A tiéd</small>" : `<small class="ar">${a.ar} coin</small>`,
+        ezUton(a.id) ? gomb("⏳ Úton…", a.id, "visel") : h.viselt === a.id ? gomb("✓ Rajta van", a.id, "visel", { tilt: true, oszt: "rajta" }) : a.megvan ? gomb("Felteszem", a.id, "visel")
+          : !p.kartya ? "" : coin < a.ar ? gomb(`Még ${a.ar - coin} coin`, a.id, "vesz", { tilt: true })
+          : KM.biztos?.id === a.id && Date.now() - KM.biztos.ido < 4000 ? gomb(`Biztos? −${a.ar}`, a.id, "vesz", { oszt: "biztos" }) : gomb("Megveszem", a.id, "vesz"))).join("");
+  }).join("") + `${baj ? `<p style="color:var(--ultra)">${vedd(baj)}</p>` : ""}<p class="gondozas-info">Amit megveszel, örökre a tiéd, és ingyen váltogathatod. Erőt nem ad. A kártyádat a chatben a <code>!kartya</code>, Discordon a <code>/kartya</code> mutatja meg mindenkinek.</p>`;
+  if (lista.dataset.html === html) return;
+  const fokusz = [...lista.querySelectorAll("button")].indexOf(document.activeElement);
+  lista.innerHTML = lista.dataset.html = html;
+  if (fokusz >= 0) lista.querySelectorAll("button")[fokusz]?.focus();
 }
 
 // --- 👥 Nyílt profilok (nyilt.js). A lista és a profilok a postaládából jönnek, a saját profilban lévő közös kulccsal nyílnak,
