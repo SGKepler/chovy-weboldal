@@ -291,7 +291,16 @@
     background: var(--lila); color: #fff; padding: 8px 10px; border-radius: 9px; }
   .aru button:disabled { background: var(--vonal); color: var(--halvany); cursor: default; }
   /* 🃏 Kártyám: a Chovy-kártya és a kozmetikabolt */
-  #kartyam { margin: 18px 0; } .kartyam { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 26px; align-items: center; }
+  #kartyam { margin: 18px 0; }
+  /* a csukott Kártyám fül lüktet, amíg a néző egyszer ki nem nyitja (localStorage chovyKartyaLatta) */
+  #kartyam.hiv:not([open]) { position: relative; border-color: var(--lila); background: linear-gradient(100deg, rgba(155,107,255,.28), rgba(255,159,28,.14)), var(--kartya, #1b1628); }
+  #kartyam.hiv:not([open])::before { content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 0 2px var(--lila), 0 0 26px 4px rgba(155,107,255,.75); animation: kartyam-hiv 1.8s ease-in-out infinite; }
+  #kartyam.hiv:not([open]) > summary::before { content: "ÚJ"; order: 1; padding: 2px 9px; border-radius: 999px; background: var(--legendas); color: #14111f; font-size: 12px; font-weight: 800; }
+  #kartyam.hiv:not([open]) > summary::after { order: 2; }
+  @keyframes kartyam-hiv { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { #kartyam.hiv:not([open])::before { animation: none; opacity: .7; } }
+  .kartyam { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 26px; align-items: center; }
   .kartyam-ter { perspective: 1100px; } .kartyam-ter canvas { display: block; width: 100%; height: auto; will-change: transform; }
   .kartya-jelvenyek { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
   .kartya-jelvenyek button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 5px 14px 5px 8px; border: 2px solid transparent; border-radius: 12px;
@@ -1538,7 +1547,7 @@ async function kartyamBetolt(a) {
 function kartyamHely() { // a profil újrarajzolása után ugyanaz a doboz kerül vissza, hogy a kártya ne villanjon
   if (typeof KartyaRajz === "undefined" || !PROFIL.kozmetika) return;
   if (!KM.doboz) {
-    KM.doboz = Object.assign(document.createElement("details"), { className: "kartya lenyilo", id: "kartyam", ontoggle: kartyamTolt }); // alapból csukva, hogy ne nyújtsa meg az oldalt
+    KM.doboz = Object.assign(document.createElement("details"), { className: `kartya lenyilo${localStorage.getItem("chovyKartyaLatta") ? "" : " hiv"}`, id: "kartyam", ontoggle: kartyamTolt }); // alapból csukva, hogy ne nyújtsa meg az oldalt
     KM.doboz.innerHTML = '<summary><h2>🃏 Kártyám</h2><span>A Chovyd gyűjtögetős kártyája, jelvények és holo fóliák</span></summary><div class="kartyam"><div class="kartyam-ter"></div><div class="kozm-lista"></div></div>';
     KM.vaszon = Object.assign(document.createElement("canvas"), { width: KartyaRajz.W, height: KartyaRajz.H });
     KM.vaszon.setAttribute("role", "img"); KM.vaszon.setAttribute("aria-label", "A Chovy-kártyád");
@@ -1552,6 +1561,7 @@ function kartyamHely() { // a profil újrarajzolása után ugyanaz a doboz kerü
 }
 function kartyamTolt() { // a képek csak akkor töltődnek le, ha a rész nyitva van
   if (!KM.doboz.open || !PROFIL) return;
+  if (KM.doboz.classList.contains("hiv")) { KM.doboz.classList.remove("hiv"); localStorage.setItem("chovyKartyaLatta", "1"); }
   const a = PROFIL.kartya, kulcs = JSON.stringify(a && { ...a, kozmetika: null });
   if (kulcs === KM.kulcs) return;
   KM.kulcs = kulcs; KM.rajz = null; KM.vaszon.hidden = !a;
