@@ -208,6 +208,22 @@
   .profil .allat-kep { width: 100%; aspect-ratio: 1; object-fit: contain; }
   .profil .gondozas { margin-top: 0; }
   .profil-kis { color: var(--halvany); font-size: 14px; margin-top: 4px; }
+  /* A profilkártya felső része: szint · ritkaság · tárgyerő egy sorban (a ritkaság mindig középen); viselt fóliánál mögötte csillog (hosFolia) */
+  .hos-sor { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0 5px; align-items: baseline; font-size: 14px; white-space: nowrap; }
+  .hos-sor > :first-child { text-align: right; color: var(--halvany); } .hos-sor > :last-child { text-align: left; }
+  .hos-sor b { font-size: 16px; } .hos-sor .targyero { font-size: inherit; }
+  .hos-sor.hosszu { font-size: 12px; gap: 0 4px; letter-spacing: -.1px; } .hos-sor.hosszu b { font-size: 13.5px; } /* Ultra Legendás */
+  .hos-doboz .halk { color: var(--halvany); }
+  .hos-doboz { margin: 0 -14px; padding: 0 4px; }
+  .hos-doboz.folias { position: relative; isolation: isolate; padding: 4px 4px 14px; border-radius: 16px; box-shadow: 0 0 0 2px var(--keret), 0 0 22px -4px var(--keret); }
+  .hos-doboz.folias > canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; z-index: -1; }
+  .hos-doboz.folias .allat-kep { filter: drop-shadow(0 4px 10px #000a); }
+  .hos-doboz.folias > :not(canvas, .hos-feny, .shiny-kep, .jelvenyek) { text-shadow: 0 1px 3px #000, 0 0 6px #000c; }
+  .hos-doboz.folias .profil-kis, .hos-doboz.folias .halk, .hos-doboz.folias .hos-sor > :first-child { color: #ded8ee; }
+  .hos-feny { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+  .hos-feny::before { content: ""; position: absolute; inset: -20% 0; background: linear-gradient(105deg, transparent 42%, #ffffff3d 50%, transparent 58%); transform: translateX(-110%); animation: hos-feny 7s ease-in-out infinite; }
+  @keyframes hos-feny { 0%, 60% { transform: translateX(-110%); } 90%, 100% { transform: translateX(110%); } }
+  @media (prefers-reduced-motion: reduce) { .hos-feny { display: none; } }
   .frissitve { color: var(--halvany); font-size: 12px; margin: 10px 0 0; }
   .vitrin-cim { margin: 16px 0 8px; font-size: 15px; } .vitrin-cim span { color: var(--halvany); font-weight: 400; font-size: 13px; }
   .vitrin-targyak { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
@@ -365,7 +381,7 @@
     animation: pulzal 2.4s ease-out infinite; }
   .napi-gomb:hover { filter: brightness(1.12); }
   .napi-gomb:disabled { cursor: default; animation: none; filter: none; background: var(--kartya); color: var(--halvany);
-    border: 1px solid var(--vonal); font-weight: 600; font-size: 14px; }
+    border: 1px solid var(--vonal); font-weight: 600; font-size: 13px; padding: 7px 6px; text-wrap: balance; }
   /* 💞 Barátság a profilkártyán (baratsag.js, postaláda „ölelés” és „név ...”) */
   .baratsag { margin-top: 14px; padding: 12px 14px; background: #221d33; border-radius: 12px; font-size: 14px; }
   .baratsag-fej { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
@@ -971,16 +987,17 @@ function profilRajzol(p) {
   const kep = a?.shinyKep ? `kepek/allatok/shiny/${encodeURIComponent(a.shinyKep)}`
     : a?.kep ? `kepek/allatok/${encodeURIComponent(a.kep)}` : "kepek/allatok/tojas-overlay.png";
   const kepHTML = `<img class="allat-kep" src="${kep}" alt="">`;
+  const targyEro = a?.faj ? a.teljesEro - a.ero - (p.guardian?.plusz ?? 0) : 0;
   const fej = a?.faj
-    ? `<h3>${a.shiny ? "🌟 " : ""}${vedd(p.baratsag?.nev ?? a.faj)}</h3>${p.baratsag?.nev ? `<div>${vedd(a.faj)}</div>` : ""}${a.shiny ? '<div style="color:#9ff3ff;font-weight:700">Shiny!</div>' : ""}<div style="color:${szinRitk(a.ritkasag)};font-weight:700">${vedd(a.ritkasag)}</div>
-       <div style="color:var(--halvany)">${vedd(a.szint)} · ${a.ero} erő${a.hely ? ` · ${a.hely}. hely` : ""}</div>${a.teljesEro - a.ero > (p.guardian?.plusz ?? 0) ? `<div class="targyero">+${a.teljesEro - a.ero - (p.guardian?.plusz ?? 0)} tárgyerő</div>` : ""}${p.guardian?.plusz ? `<div class="targyero">+${p.guardian.plusz} a Guardiantól 🛡️</div>` : ""}`
+    ? `<h3>${a.shiny ? "🌟 " : ""}${vedd(p.baratsag?.nev ?? a.faj)}</h3>${p.baratsag?.nev ? `<div>${vedd(a.faj)}</div>` : ""}${a.shiny ? '<div style="color:#9ff3ff;font-weight:700">Shiny!</div>' : ""}<div class="hos-sor${a.ritkasag.length > 10 ? " hosszu" : ""}"><span>${vedd(a.szint)} ·</span><b style="color:${szinRitk(a.ritkasag)}">${vedd(a.ritkasag)}</b><span>${targyEro > 0 ? `· <span class="targyero">+${targyEro} tárgyerő</span>` : ""}</span></div>
+       <div class="halk">${a.ero} erő${a.hely ? ` · ${a.hely}. hely` : ""}</div>${p.guardian?.plusz ? `<div class="targyero">+${p.guardian.plusz} a Guardiantól 🛡️</div>` : ""}`
     : a ? `<h3>Tojás 🥚</h3><div style="color:var(--halvany)">${a.tojas} etetést kapott</div>`
     : `<h3>Még nincs Chovyd</h3><div style="color:var(--halvany)">Váltsd be az Új állat jutalmat!</div>`;
   // A tárgyak a gyűjteményben látszanak; itt a Chovy mellett a Gondozás doboz van (alatta az expedíció)
   const kis = a?.faj ? `<div class="profil-kis">🔥 ${p.sorozat.most} stream sorozat · ⚡ ${vedd(p.erosito ?? "nincs erősítő")}</div>` : "";
   document.getElementById("profil-tartalom").innerHTML = `
     <div class="profil">
-      <div class="kartya" style="text-align:center"><div id="ajandek-hely"></div><div id="napi-hely"></div>${a?.shiny ? `<div class="shiny-kep${a.shinyKep ? "" : " szines"}">${kepHTML}</div>` : kepHTML}${fej}${jelvenyHTML(p.jelvenyek, true)}${kis}<div id="baratsag-hely"></div>
+      <div class="kartya" style="text-align:center"><div id="ajandek-hely"></div><div id="napi-hely"></div><div class="hos-doboz">${a?.shiny ? `<div class="shiny-kep${a.shinyKep ? "" : " szines"}">${kepHTML}</div>` : kepHTML}${fej}${jelvenyHTML(p.jelvenyek, true)}${kis}</div><div id="baratsag-hely"></div>
         <p style="margin-top:14px">${vedd(p.nev ?? "")}</p>
         <a class="gomb" href="#gyujtemeny-cim" style="margin:6px 0 10px">📖 Gyűjteményem</a><br>
         <div id="lathato-hely"></div>
@@ -991,6 +1008,7 @@ function profilRajzol(p) {
     </div>
 `;
   PROFIL = p;
+  hosFolia();
   ajandekFrissit();
   napiFrissit();
   baratsagFrissit();
@@ -1589,6 +1607,53 @@ function kartyamKocka(ido) {
   if (MOZGAS && !KM.cel) KM.feny += mp / 3.2; // magára hagyva körbejár a fény, mint a Discord-képen
   KM.vaszon.style.transform = `rotateY(${KM.dx * 30}deg) rotateX(${-KM.dy * 24}deg)`;
   KM.rajz(KM.vaszon.getContext("2d"), { t: MOZGAS ? (ido / 3200) % 1 : 0, p: KM.feny + KM.dx * 1.3, q: KM.dy, dx: KM.dx, dy: KM.dy, folia: kozmNezett("folia") });
+}
+// A viselt fólia a profilkártya tetején is, a Chovy mögött: ugyanaz a minta, mint a kártyán, a szövegek mögött sötétítve
+const HF = { vaszon: null, folia: null, szin: null, cel: null, dx: 0, dy: 0, feny: 0, utolso: 0, latszik: false, fut: false };
+function hosFolia() {
+  const doboz = document.querySelector("#profil-tartalom .hos-doboz"), a = PROFIL.allat;
+  HF.folia = (a?.faj && PROFIL.kozmetika?.find((h) => h.hely === "folia")?.viselt) || null;
+  if (!doboz || !HF.folia || typeof KartyaRajz === "undefined" || !KartyaRajz.foliaz) { HF.folia = null; return; }
+  HF.szin = KartyaRajz.SZIN[a.ritkasag] ?? KartyaRajz.SZIN["Közönséges"];
+  if (!HF.vaszon) {
+    HF.vaszon = document.createElement("canvas"); HF.vaszon.setAttribute("aria-hidden", "true");
+    new ResizeObserver(() => { // a minta akkora, mint a kártyán: 460 képpont széles vászon a dobozra kicsinyítve
+      const { offsetWidth: w, offsetHeight: h } = HF.vaszon; if (!w || !h) return;
+      HF.vaszon.width = 460; HF.vaszon.height = Math.round(460 * h / w); hosRajz();
+    }).observe(HF.vaszon);
+    new IntersectionObserver(([x]) => { HF.latszik = x.isIntersecting; hosIndul(); }).observe(HF.vaszon);
+  }
+  doboz.classList.add("folias"); doboz.style.setProperty("--keret", HF.szin[1]);
+  doboz.prepend(HF.vaszon); doboz.insertAdjacentHTML("beforeend", '<span class="hos-feny" aria-hidden="true"></span>');
+  if (MOZGAS) {
+    doboz.onpointermove = (e) => { const r = doboz.getBoundingClientRect(); HF.cel = [(e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5]; };
+    doboz.onpointerleave = doboz.onpointercancel = () => { HF.cel = null; };
+  }
+  HF.cel = null; hosRajz(); hosIndul();
+}
+function hosIndul() {
+  if (!MOZGAS || HF.fut || !HF.latszik || !HF.folia) return;
+  HF.fut = true; HF.utolso = performance.now(); requestAnimationFrame(hosKor);
+}
+function hosKor(ido) {
+  if (!HF.latszik || !HF.folia || !HF.vaszon.isConnected) { HF.fut = false; return; }
+  requestAnimationFrame(hosKor);
+  if (ido - HF.utolso < 30) return; // kb. 30 kép másodpercenként, a telefonok kedvéért
+  const mp = Math.min(0.1, (ido - HF.utolso) / 1000), koz = 1 - Math.exp(-mp * 9); HF.utolso = ido;
+  HF.dx += ((HF.cel?.[0] ?? 0) - HF.dx) * koz; HF.dy += ((HF.cel?.[1] ?? 0) - HF.dy) * koz;
+  if (!HF.cel) HF.feny += mp / 6; // lassabban, mint a kártyán
+  hosRajz();
+}
+function hosRajz() {
+  if (!HF.folia) return;
+  const k = HF.vaszon.getContext("2d"), w = HF.vaszon.width, h = HF.vaszon.height, kep = Math.min(h, w * 0.95), [, alap, sotet] = HF.szin;
+  const g = k.createRadialGradient(w / 2, kep / 2, 20, w / 2, kep / 2, w * 0.8); g.addColorStop(0, alap); g.addColorStop(1, sotet);
+  k.fillStyle = g; k.fillRect(0, 0, w, h);
+  k.save(); k.beginPath(); k.rect(0, 0, w, h); k.clip();
+  if (HF.folia === "kullo") { k.translate(w / 2, kep / 2); k.scale(1.4, 1.4); k.translate(-w / 2, -h * 0.48); } // a küllők a Chovy közepéből indulnak, és a sarkokig érnek
+  KartyaRajz.foliaz(k, HF.folia, w, h, HF.feny + HF.dx * 1.3, HF.dy); k.restore();
+  const s = k.createLinearGradient(0, kep * 0.8, 0, Math.min(h, kep * 1.06)); s.addColorStop(0, "rgba(20,17,31,0)"); s.addColorStop(1, "rgba(20,17,31,.8)");
+  k.fillStyle = s; k.fillRect(0, kep * 0.8, w, h);
 }
 function kartyaJelvenyHTML(p) {
   const mind = p.kartyaJelvenyek ?? []; if (!mind.length || !p.kartya) return "";

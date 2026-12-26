@@ -219,6 +219,6 @@ const KartyaRajz = (() => {
       }
     };
   }
-  return { W, H, BETUK, IKONOK, MAX_JELVENY, keszit };
+  return { W, H, BETUK, IKONOK, MAX_JELVENY, SZIN, foliaz, keszit };
 })();
 if (typeof module !== "undefined") module.exports = KartyaRajz;
