@@ -598,7 +598,7 @@
     <button class="info-gomb" aria-expanded="false" aria-controls="gyujtemeny-info" title="Mi ez?"
       onclick="const n=this.getAttribute('aria-expanded')!=='true';this.setAttribute('aria-expanded',n);document.getElementById('gyujtemeny-info').hidden=!n">i</button></div>
   <p class="info-szoveg" id="gyujtemeny-info" hidden>56 Chovy-faj és 56 tárgy, öt ritkaságban. A Legendás és az Ultra Legendás Chovy több alaperőt és tárgyhelyet is ad.
-     A Legendás és Ultra Legendás titok marad, amíg meg nem szerzed! 🤫</p>
+     A tárgyakat mind megnézheted, de a Legendás és Ultra Legendás Chovyk titokban maradnak, amíg meg nem szerzed őket! 🤫</p>
   <div class="vezerlok">
     <div class="fulek" id="fulek"><button class="ful aktiv" data-ful="faj">🐾 Chovyk</button><button class="ful" data-ful="targy">🎁 Tárgyak</button></div>
     <label class="kapcsolo kiemelt"><input type="checkbox" id="sajat-mutat"><i></i>✨ Saját gyűjteményem</label>
@@ -700,21 +700,19 @@ for (const r in ESELY) {
   cimkek.insertAdjacentHTML("beforeend", `<span><b style="background:var(${SZINEK[r]})"></b>${r} ${ESELY[r]}%</span>`);
 }
 
-// A Legendás és Ultra Legendás fajok és tárgyak titkosak: se a nevük, se a képük nem kerül az oldalra,
-// csak a darabszámuk ("?"). A saját profilban a megszerzettek látszanak (a profil JSON-jából).
+// A Legendás és Ultra Legendás fajok titkosak: se a nevük, se a képük nem kerül az oldalra, csak a darabszámuk ("?").
+// A saját profilban a megszerzettek látszanak (a profil JSON-jából). A tárgyak mind nyilvánosak (cseréhez, kereséshez).
 const TITKOS = ["Legendás", "Ultra Legendás"];
 const TARGYAK = {
   "Közönséges": "bot|kavics|lyukas zokni|fakanál|gumikacsa|parafadugó|féltett gomb|régi buszjegy|csorba bögre|madzag|toboz|papírhajó|rozsdás kulcs|halszálka|üveggolyó|pattogós labda|maradék pogácsa|egér alakú radír|hiányos puzzle|kósza pillecukor|gyűrött térkép|fél pár papucs|szappanbuborék-fújó|törött ceruza|kartondoboz",
   "Ritka": "piros masni|csengő|csíkos sál|bőr nyakörv|pörgettyű|iránytű|mini hátizsák|bojtos sapka|szerencsepatkó|zenélő doboz|nagyító|csillámos labda|kalózkendő|horgászbot",
   "Epikus": "varázskalap|napszemüveg|lovagi sisak|világító lámpás|repülő szőnyeg|sárkánytojás-héj|űrhajós sisak|arany horgony|időutazó zsebóra",
-  "Legendás": "?|?|?|?|?",
-  "Ultra Legendás": "?|?|?"
+  "Legendás": "aranykorona|főnixtoll|egyszarvúszarv|csillagpor palack|sárkánypikkely pajzs",
+  "Ultra Legendás": "idővihar-iránytű|őskáosz jogara|Nullpont-kocka"
 };
-// Felszerelés (a felszereles.json-ból; új tárgynál frissíteni kell). A titkos ritkaságok tárgyai nincsenek benne:
-// a néző saját titkos tárgyainak erejét és típusát a profil adja, a többi helyén típusonként csak a ritkaság (TITKOS_TIPUS).
+// Felszerelés (a felszereles.json-ból; új tárgynál frissíteni kell; a weboldal.test.js ellenőrzi).
 const TIPUSOK = {"utazo":["🧭","Utazó","Expedícióról +1 biztos tárgy"],"szerencse":["🍀","Szerencse","Ritkább tárgyak nagyobb eséllyel (kaland, napi, expedíció)"],"vedo":["🛡️","Védő","Párbajban a viselt tárgyaidat nem vihetik el. Ha téged támadnak meg és vesztesz, "+ERTEKEK.szettVedo+" eséllyel semmit nem visznek el"],"harcos":["⚔️","Harcos","Raidben "+ERTEKEK.szettHarcos+" sebzés"],"kincs":["🪙","Kincsvadász",ERTEKEK.szettKincs+" coin (kaland, napi, expedíció, collect, raid)"]}; // típus -> [ikon, név, szetthatás]
-const TARGY_INFO = {"bot":[2,"harcos"],"kavics":[1,"harcos"],"lyukas zokni":[1,"vedo"],"fakanál":[2,"harcos"],"gumikacsa":[2,"szerencse"],"parafadugó":[1,"vedo"],"féltett gomb":[1,"szerencse"],"régi buszjegy":[1,"utazo"],"csorba bögre":[2,"vedo"],"madzag":[2,"utazo"],"toboz":[1,"kincs"],"papírhajó":[1,"utazo"],"rozsdás kulcs":[2,"kincs"],"halszálka":[1,"harcos"],"üveggolyó":[1,"szerencse"],"pattogós labda":[2,"szerencse"],"maradék pogácsa":[1,"kincs"],"egér alakú radír":[1,"kincs"],"hiányos puzzle":[2,"kincs"],"kósza pillecukor":[1,"vedo"],"gyűrött térkép":[2,"utazo"],"fél pár papucs":[1,"utazo"],"szappanbuborék-fújó":[1,"szerencse"],"törött ceruza":[1,"harcos"],"kartondoboz":[2,"vedo"],"piros masni":[3,"kincs"],"csengő":[3,"harcos"],"csíkos sál":[3,"vedo"],"bőr nyakörv":[4,"vedo"],"pörgettyű":[3,"szerencse"],"iránytű":[4,"utazo"],"mini hátizsák":[3,"utazo"],"bojtos sapka":[3,"vedo"],"szerencsepatkó":[4,"szerencse"],"zenélő doboz":[4,"kincs"],"nagyító":[3,"kincs"],"csillámos labda":[3,"szerencse"],"kalózkendő":[4,"harcos"],"horgászbot":[3,"utazo"],"varázskalap":[6,"szerencse"],"napszemüveg":[5,"szerencse"],"lovagi sisak":[7,"vedo"],"világító lámpás":[5,"kincs"],"repülő szőnyeg":[7,"utazo"],"sárkánytojás-héj":[7,"harcos"],"űrhajós sisak":[6,"vedo"],"arany horgony":[6,"kincs"],"időutazó zsebóra":[6,"utazo"]}; // tárgy -> [erő, típus]
-const TITKOS_TIPUS = {"kincs":["Legendás"],"utazo":["Legendás","Ultra Legendás"],"harcos":["Legendás","Ultra Legendás"],"szerencse":["Legendás","Ultra Legendás"],"vedo":["Legendás"]};
+const TARGY_INFO = {"bot":[2,"harcos"],"kavics":[1,"harcos"],"lyukas zokni":[1,"vedo"],"fakanál":[2,"harcos"],"gumikacsa":[2,"szerencse"],"parafadugó":[1,"vedo"],"féltett gomb":[1,"szerencse"],"régi buszjegy":[1,"utazo"],"csorba bögre":[2,"vedo"],"madzag":[2,"utazo"],"toboz":[1,"kincs"],"papírhajó":[1,"utazo"],"rozsdás kulcs":[2,"kincs"],"halszálka":[1,"harcos"],"üveggolyó":[1,"szerencse"],"pattogós labda":[2,"szerencse"],"maradék pogácsa":[1,"kincs"],"egér alakú radír":[1,"kincs"],"hiányos puzzle":[2,"kincs"],"kósza pillecukor":[1,"vedo"],"gyűrött térkép":[2,"utazo"],"fél pár papucs":[1,"utazo"],"szappanbuborék-fújó":[1,"szerencse"],"törött ceruza":[1,"harcos"],"kartondoboz":[2,"vedo"],"piros masni":[3,"kincs"],"csengő":[3,"harcos"],"csíkos sál":[3,"vedo"],"bőr nyakörv":[4,"vedo"],"pörgettyű":[3,"szerencse"],"iránytű":[4,"utazo"],"mini hátizsák":[3,"utazo"],"bojtos sapka":[3,"vedo"],"szerencsepatkó":[4,"szerencse"],"zenélő doboz":[4,"kincs"],"nagyító":[3,"kincs"],"csillámos labda":[3,"szerencse"],"kalózkendő":[4,"harcos"],"horgászbot":[3,"utazo"],"varázskalap":[6,"szerencse"],"napszemüveg":[5,"szerencse"],"lovagi sisak":[7,"vedo"],"világító lámpás":[5,"kincs"],"repülő szőnyeg":[7,"utazo"],"sárkánytojás-héj":[7,"harcos"],"űrhajós sisak":[6,"vedo"],"arany horgony":[6,"kincs"],"időutazó zsebóra":[6,"utazo"],"aranykorona":[10,"kincs"],"főnixtoll":[9,"utazo"],"egyszarvúszarv":[11,"harcos"],"csillagpor palack":[8,"szerencse"],"sárkánypikkely pajzs":[10,"vedo"],"idővihar-iránytű":[13,"utazo"],"őskáosz jogara":[15,"harcos"],"Nullpont-kocka":[14,"szerencse"]}; // tárgy -> [erő, típus]
 const SZETT_DB = 3, EXP_MAX = 50;
 // fajta -> ritkaság -> [[név, képfájl]]; titkosnál a név null
 const KATALOGUS = { faj: {}, targy: {} };
@@ -777,10 +775,10 @@ function katalogusHTML(fajta, sajat) {
   for (const r in KATALOGUS[fajta]) {
     const lista = KATALOGUS[fajta][r];
     const megvan = new Set(sajat?.[r]?.megvan ?? []);
-    if (TITKOS.includes(r)) {
-      // a megszerzett titkos darabok látszanak, a többi "?"
+    if (fajta === "faj" && TITKOS.includes(r)) {
+      // a megszerzett titkos fajok látszanak, a többi "?"
       const nevek = sajat ? [...megvan] : [];
-      for (const n of nevek) h += kartya(fajta, r, n, fajta === "faj" ? sajat[r].kepek?.[n] : n + ".png", "megvan", n);
+      for (const n of nevek) h += kartya(fajta, r, n, sajat[r].kepek?.[n], "megvan", n);
       for (let i = nevek.length; i < lista.length; i++) h += kartya(fajta, r, null, null, sajat ? "nincs" : "", `?${r}${i}`);
     } else {
       for (const [n, k] of lista) h += kartya(fajta, r, n, k, sajat ? (megvan.has(n) ? "megvan" : "nincs") : "", n);
@@ -1322,17 +1320,14 @@ function szettNyit(ev, gomb, tipus) {
   const megvan = new Set((PROFIL?.targyak ?? []).map((t) => t.nev));
   const allapot = (n) => rajta.has(n) ? ["rajta", "✔ rajta"] : megvan.has(n) ? ["van", "megvan"] : ["nincs", "—"];
   const sorok = Object.entries(TARGY_INFO).filter(([, i]) => i[1] === tipus).map(([n]) => n);
-  const sajatTitkos = (PROFIL?.targyak ?? []).filter((t) => t.tipus === tipus && !TARGY_INFO[t.nev]).map((t) => t.nev);
-  const titkosSorok = (TITKOS_TIPUS[tipus] ?? []).slice(sajatTitkos.length);
   const db = [...rajta].filter((n) => targyInfo(n)?.tipus === tipus).length;
   const div = document.createElement("div");
   div.className = "felugro";
   div.onclick = (e) => e.stopPropagation();
   div.innerHTML = `<h4>${ikon} ${vedd(nev)} szett</h4><p class="hatas-sor">${vedd(hatas)}</p>
     <p class="allas">${PROFIL ? `Felszerelve: ${Math.min(db, SZETT_DB)}/${SZETT_DB} · ` : ""}bármelyik ${SZETT_DB} ebből:</p>
-    <div class="lista">${[...sorok, ...sajatTitkos].map((n) => { const [o, sz] = allapot(n);
-      return `<div class="${o}"><span>${vedd(n)}</span><span>${PROFIL ? sz : "+" + targyInfo(n).ero}</span></div>`; }).join("")}
-    ${titkosSorok.map((r) => `<div class="nincs"><span>??? (${r})</span><span>—</span></div>`).join("")}</div>`;
+    <div class="lista">${sorok.map((n) => { const [o, sz] = allapot(n);
+      return `<div class="${o}"><span>${vedd(n)}</span><span>${PROFIL ? sz : "+" + targyInfo(n).ero}</span></div>`; }).join("")}</div>`;
   kartya.append(div);
   // ha fölötte nincs hely (a lap teteje vagy a fejléc), a tárgy alá nyílik; oldalt a képernyőn belül marad
   if (div.getBoundingClientRect().top < 70) div.classList.add("lent");
@@ -1696,7 +1691,7 @@ function kartyamFrissit() {
 }
 
 // --- 👥 Nyílt profilok (nyilt.js). A lista és a profilok a postaládából jönnek, a saját profilban lévő közös kulccsal nyílnak,
-// ezért csak belépve láthatók. A titkos (Legendás, Ultra) dolgok helyén jelölő van: a saját `jelek` alapján ismerjük fel,
+// ezért csak belépve láthatók. A titkos (Legendás, Ultra) fajok helyén jelölő van: a saját `jelek` alapján ismerjük fel,
 // ami nekünk is megvan; a többi "???", de a megszerzett kerettel.
 const NYILT = { lista: null, keres: "", album: "targyak", mas: null };
 const kulcsBajt = (h) => Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16));
