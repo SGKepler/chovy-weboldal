@@ -515,10 +515,11 @@
   .szint-jel { display: inline-block; margin-left: 3px; padding: 0 5px; border-radius: 99px; background: #4a3413; color: var(--legendas); font-size: 11px; font-weight: 800; white-space: nowrap; }
   .er-ero { font-size: 17px; font-weight: 700; color: #7dffa1; } .er-ero s { color: var(--halvany); font-weight: 400; text-decoration: none; }
   .er-gombok { display: grid; gap: 6px; margin-top: auto; } .er-gombok button { margin: 0; }
+  .pt-test [hidden] { display: none !important; } .pt-test .ful.hiv { animation: pulzal 2.4s ease-out infinite; } @media (prefers-reduced-motion: reduce) { .pt-test .ful.hiv { animation: none; } }
   .pt-allapot { padding: 10px 14px; margin-bottom: 14px; border: 1px solid var(--vonal); border-radius: 10px; background: #1a1628; }
   @media (max-width: 640px) {
     #piacter, #erosito { width: 100vw; max-width: 100vw; height: 100dvh; border: 0; border-radius: 0; } .pt-test { padding: 12px 12px 24px; } #piacter .mas-fej, #erosito .mas-fej { padding: 10px 12px; } .targy-gombok { gap: 8px; } .targy-gombok .bv-nyito { padding: 6px 14px; min-height: 48px; } .targy-gombok .bv-nyito small { display: none; } .targy-gombok .bv-ikon { font-size: 24px; line-height: 1; } .targy-gombok .bv-nyil { line-height: 1; }
-    .pt-test .fulek { display: grid; grid-template-columns: repeat(2, 1fr); } .pt-urlap .fulek { grid-template-columns: repeat(3, 1fr); } .pt-urlap .ful { padding: 9px 4px; } .pt-sor input { flex-basis: 100%; } .pt-lista:not(.csere) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .pt-lap { padding: 10px 8px; }
+    .pt-test .fulek { display: grid; grid-template-columns: repeat(6, 1fr); } #pt-fulek .ful { grid-column: span 3; padding: 9px 4px; } #pt-fulek .ful:nth-child(-n+3):nth-last-child(n+3) { grid-column: span 2; } #pt-fulek .ful { font-size: 14px; } .pt-urlap .fulek { grid-template-columns: repeat(3, 1fr); } .pt-urlap .ful { padding: 9px 4px; } .pt-sor input { flex-basis: 100%; } .pt-lista:not(.csere) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .pt-lap { padding: 10px 8px; }
     .pt-mezok { grid-template-columns: 56px repeat(2, minmax(0, 1fr)); } .pt-mezok img { width: 56px; height: 56px; } .pt-mezok label:first-of-type { grid-column: 2 / -1; } .pt-mezok label:nth-of-type(2) { grid-column: 1 / 3; }
   }
   /* 🐾 Kistársak (kistars.js) */
@@ -607,6 +608,8 @@
       <p>Adás közben meglepetések jönnek: <b>aranyóra</b> több coinnal, <b>kincsesláda</b>, amit közösen nyittok ki (<code>!nyit</code>), és <b>Chovy-futam</b> díjakkal (<code>!futam</code>).</p></div>
     <div class="kartya"><div class="ikon">🏪</div><h3>Piactér</h3>
       <p>A Profilomban, a Felszerelésnél: adj el, vegyél és cserélj tárgyakat a többi nézővel. Ugyanaz a piac, mint a Discordon, és akárhányszor kereskedhetsz.</p></div>
+    <div class="kartya"><div class="ikon">🧳</div><h3>Vándorkereskedő</h3>
+      <p>Néhány naponta más tárgyakat árul coinért, legfeljebb Epikusat. A Piactéren találod, a chatben pedig: <code>!vesz kereskedő</code>. Mindegyikből fejenként egy vehető.</p></div>
     <div class="kartya"><div class="ikon">🔨</div><h3>Tárgyerősítés</h3>
       <p>A Profilomban, a Felszerelésnél a tárgyaid háromszor erősíthetők, szintenként <span data-e="erositEro">+1</span> erővel: <span data-e="erositDarab">2</span> felesleges egyforma tárgyból, vagy coinért (<span data-e="erositCoin">50, 100, 200</span>). A szint a tiéd marad, ha a tárgyat eladod vagy elveszíted, akkor is.</p></div>
     <div class="kartya"><div class="ikon">⚗️</div><h3>Tárgybeváltás</h3>
@@ -714,7 +717,7 @@
     <tr><td><code class="jutalom">Evolválás</code></td><td>A Chovyd a következő ritkaságba lép, és ott véletlen új fajt kap; a neve, az ereje, a barátsága és a tárgyai megmaradnak. Ritkához <span data-e="evoRitka">40 erő és 5 ölelés</span>; Epikushoz <span data-e="evoEpikus">100 erő és 15 ölelés</span>; Legendáshoz <span data-e="evoLegendas">300 erő, 50 ölelés, 15 megnyert párbaj és 10 stream</span>; Ultrához <span data-e="evoUltra">600 erő, 40 megnyert párbaj és 25 stream</span> kell. Ha valami hiányzik, a pont visszajár.</td></tr>
     <tr><td><code class="jutalom">Támadás</code> · <code class="jutalom">Erős támadás</code></td><td>Ütés a raid bossra (a Támadás pontja mindig visszajár, az Erős <span data-e="erosSzorzo">háromszoros</span>, <span data-e="erosMp">20</span> mp-enként; ha még tölt, a pont visszajár).</td></tr>
     <tr><td><code>!leltar</code></td><td>Megnézheted, mid van.</td></tr>
-    <tr><td><code>!vesz &lt;név&gt;</code></td><td>Kaja, erősítő vagy vitrinhely vásárlása coinért. Kínálat: <code>!vesz kaja</code>, <code>!vesz erősítő</code>.</td></tr>
+    <tr><td><code>!vesz &lt;név&gt;</code></td><td>Kaja, erősítő, vitrinhely vagy a kereskedő tárgyainak vásárlása coinért. Kínálat: <code>!vesz kaja</code>, <code>!vesz erősítő</code>, <code>!vesz kereskedő</code>.</td></tr>
     <tr><td><code>!elad &lt;tárgy&gt;</code></td><td>Eladod a tárgyat a botnak: <span data-e="eladArak">5 / 20 / 75 / 300 / 1000</span> coin ritkaság szerint. Gyakorisága: <span data-e="eladIdo">óránként egyszer</span>, a weboldalon is: belépve a tárgy sarkában a 💰 gomb.</td></tr>
     <tr><td><code>!vitrin</code> · <code>!vitrin &lt;tárgy&gt;</code> · <code>!vitrin ki &lt;tárgy&gt;</code></td><td>Védett hely: párbajban nem lehet elvinni. Megnézés, betétel, kivétel.</td></tr>
     <tr><td><code>!collect</code></td><td>Elkapod a felbukkanó Chovyt: az első kapja a coint.</td></tr>
@@ -738,7 +741,7 @@
     <tr><td><code>/leltar</code></td><td>A Chovyd, a coinod és a tárgyaid (csak te látod).</td></tr>
     <tr><td><code>/album [ritkaság]</code></td><td>A gyűjteményed, ritkaságonként is (csak te látod).</td></tr>
     <tr><td><code>/vitrin</code></td><td>Tárgy védelembe helyezése (betesz, kivesz).</td></tr>
-    <tr><td><code>/bolt</code> · <code>/vesz</code></td><td>Kaják, erősítők és vitrinhely coinért.</td></tr>
+    <tr><td><code>/bolt</code> · <code>/vesz</code></td><td>Kaják, erősítők, vitrinhely és a vándorkereskedő tárgyai coinért.</td></tr>
     <tr><td><code>/elad</code></td><td>Eladod a tárgyat a botnak, mint a <code>!elad</code> (<span data-e="eladIdo">óránként egyszer</span>, a chattel és ezzel az oldallal együtt).</td></tr>
     <tr><td><code>/mutat</code></td><td>Megmutatod a többieknek egy tárgyadat.</td></tr>
     <tr><td><code>/kartya</code></td><td>A Chovyd gyűjtögetős kártyája mindenkinek, mint a <code>!kartya</code>.</td></tr>
@@ -1269,7 +1272,7 @@ const kozmAru = (hely, id) => PROFIL?.kozmetika?.find((h) => h.hely === hely)?.l
 const kozmNev = (mit) => { const [, mi, hely, id] = KOZM_MIT.exec(mit); return mi ? `🃏 ${mi === "vesz" ? "Vásárlás" : "Kártyára"}: ${kozmAru(hely, id)?.nev ?? id}` : "🃏 Kártya: levétel"; };
 const BEVALT_MIT = /^bevált (.+)$/; // bevaltas.js
 const ERO_MIT = /^erősít ([^|]+)\|(darab|coin)\|([123])$/; // erosites.js
-const gondNev = (mit) => ERO_MIT.test(mit) ? `🔨 Erősítés: ${ERO_MIT.exec(mit)[1]} +${ERO_MIT.exec(mit)[3]}` : PIAC_MIT.test(mit) ? "🏪 Piactér" : BEVALT_MIT.test(mit) ? "⚗️ Tárgybeváltás" : KJ_MIT.test(mit) ? `🃏 Jelvény a kártyán: ${PROFIL?.kartyaJelvenyek?.find((j) => j.id === KJ_MIT.exec(mit)[2])?.nev ?? ""}` : KOZM_MIT.test(mit) ? kozmNev(mit) : ELAD_MIT.test(mit) ? `💰 Eladás: ${ELAD_MIT.exec(mit)[1]}` : JELVENY_MIT.test(mit) ? "🎁 Ünnepi ajándék" : GUARDIAN_MIT.test(mit) ? guardianNev(mit) : KISTARS_MIT.test(mit) ? `🐾 Kistárs: ${KISTARS_NEV[KISTARS_MIT.exec(mit)[1]]}` : NYILT_MIT.test(mit) ? `👥 Profil: ${NYILT_MIT.exec(mit)[1]}` : mit === "ölelés" ? "🤗 Ölelés" : NEV_MIT.test(mit) ? `🏷️ Név: ${NEV_MIT.exec(mit)[1]}` : mit === "napi" ? "🎁 Napi jutalom" : mit === "vitrin" ? "Vitrinhely" : FELSZ_MIT.test(mit) ? felszNev(mit) : VITRIN_MIT.test(mit) ? vitrinNev(mit) : EXP_MIT.test(mit) ? "🧭 " + expNev(mit) : mit;
+const gondNev = (mit) => mit.startsWith("piac kereskedő|") ? `🧳 Kereskedő: ${mit.split("|")[1]}` : ERO_MIT.test(mit) ? `🔨 Erősítés: ${ERO_MIT.exec(mit)[1]} +${ERO_MIT.exec(mit)[3]}` : PIAC_MIT.test(mit) ? "🏪 Piactér" : BEVALT_MIT.test(mit) ? "⚗️ Tárgybeváltás" : KJ_MIT.test(mit) ? `🃏 Jelvény a kártyán: ${PROFIL?.kartyaJelvenyek?.find((j) => j.id === KJ_MIT.exec(mit)[2])?.nev ?? ""}` : KOZM_MIT.test(mit) ? kozmNev(mit) : ELAD_MIT.test(mit) ? `💰 Eladás: ${ELAD_MIT.exec(mit)[1]}` : JELVENY_MIT.test(mit) ? "🎁 Ünnepi ajándék" : GUARDIAN_MIT.test(mit) ? guardianNev(mit) : KISTARS_MIT.test(mit) ? `🐾 Kistárs: ${KISTARS_NEV[KISTARS_MIT.exec(mit)[1]]}` : NYILT_MIT.test(mit) ? `👥 Profil: ${NYILT_MIT.exec(mit)[1]}` : mit === "ölelés" ? "🤗 Ölelés" : NEV_MIT.test(mit) ? `🏷️ Név: ${NEV_MIT.exec(mit)[1]}` : mit === "napi" ? "🎁 Napi jutalom" : mit === "vitrin" ? "Vitrinhely" : FELSZ_MIT.test(mit) ? felszNev(mit) : VITRIN_MIT.test(mit) ? vitrinNev(mit) : EXP_MIT.test(mit) ? "🧭 " + expNev(mit) : mit;
 const arOf = (mit) => (KOZM_MIT.exec(mit)?.[1] === "vesz" ? kozmAru(KOZM_MIT.exec(mit)[2], KOZM_MIT.exec(mit)[3])?.ar ?? 0 : mit === "guardian etetés" ? PROFIL.guardian?.kajaAr ?? 0 : mit === "vitrin" ? PROFIL.vitrin?.ar ?? 0 : PROFIL.bolt?.find((a) => a.nev === mit)?.ar ?? 0);
 const idoSzoveg = (mp) => new Date(mp * 1000).toLocaleString("hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -1773,7 +1776,9 @@ function erositRajzol() {
 const PIAC_MIT = /^piac /;
 const PT = { ful: "elad", q: "", ritk: "", rend: "uj", urlap: null, biztos: null, latott: "" };
 const PT_RITK = new Map(Object.entries(TARGYAK).flatMap(([r, l]) => l.split("|").map((n) => [n, r])));
-const PT_FULEK = { elad: "🏷️ Eladó", keres: "🔍 Keresik", csere: "🔄 Csere", sajat: "📌 Sajátjaim" };
+const PT_FULEK = { elad: "🏷️ Eladó", keres: "🔍 Keresik", csere: "🔄 Csere", keresk: "🧳 Kereskedő", sajat: "📌 Sajátjaim" };
+// 🧳 Vándorkereskedő (kereskedo.js): új árunál a gomb és a fül is lüktet, amíg a néző meg nem nézi (localStorage chovyKereskLatta = a kínálat vége)
+const kereskUj = () => Boolean(PROFIL?.kereskedo) && PROFIL.kereskedo.veg > Date.now() && localStorage.getItem("chovyKereskLatta") !== String(PROFIL.kereskedo.veg);
 const ptUton = () => G.fuggo.some((f) => PIAC_MIT.test(f.mit));
 const ptUtolso = () => PROFIL?.gondozas?.find((g) => PIAC_MIT.test(g.mit));
 const ptKulcs = () => { const u = ptUtolso(); return u ? `${u.erkezett}|${u.mit}|${u.szoveg}` : ""; };
@@ -1784,7 +1789,7 @@ const ptSzabad = (nev) => { const t = PROFIL.targyak.find((x) => x.nev === nev);
 function piacNyito(p) {
   if (!p.piac) return "";
   const n = p.piac.lista.filter((h) => !h.enyem).length;
-  return `<button type="button" class="bv-nyito pt-nyito${localStorage.getItem("chovyPiacLatta") ? "" : " hiv"}" onclick="piacNyit()"><span class="bv-ikon">🏪</span><span><b>Piactér</b><small>${n ? `${n} hirdetés vár a többiektől` : "Adj el, vegyél és cserélj a többiekkel"}</small></span><span class="bv-nyil">›</span></button>`;
+  return `<button type="button" class="bv-nyito pt-nyito${localStorage.getItem("chovyPiacLatta") && !kereskUj() ? "" : " hiv"}" onclick="piacNyit()"><span class="bv-ikon">🏪</span><span><b>Piactér</b><small>${kereskUj() ? "🧳 Új áru van a kereskedőnél!" : n ? `${n} hirdetés vár a többiektől` : "Adj el, vegyél és cserélj a többiekkel"}</small></span><span class="bv-nyil">›</span></button>`;
 }
 const targyGombok = (p) => `<div class="targy-gombok">${piacNyito(p)}${erositNyito(p)}${bevaltNyito(p.bevaltas)}</div>`;
 function piacNyit() {
@@ -1815,7 +1820,7 @@ function piacKatt(f, id, mi) {
 function piacVaz() {
   document.getElementById("piacter").innerHTML = `<div class="mas-fej"><h2>🏪 Piactér</h2><div class="egyenleg" id="pt-coin"></div><button type="button" onclick="document.getElementById('piacter').close()" aria-label="Bezárás">✕</button></div>
     <div class="pt-test"><div class="fulek" id="pt-fulek"></div><div id="pt-allapot" role="status"></div>
-      <div class="pt-sor"><input type="search" id="pt-q" placeholder="Tárgy vagy néző keresése" aria-label="Keresés" value="${vedd(PT.q)}" oninput="PT.q=this.value;piacRajzol()">
+      <div class="pt-sor" id="pt-szuro"><input type="search" id="pt-q" placeholder="Tárgy vagy néző keresése" aria-label="Keresés" value="${vedd(PT.q)}" oninput="PT.q=this.value;piacRajzol()">
         <select aria-label="Ritkaság" onchange="PT.ritk=this.value;piacRajzol()"><option value="">Minden ritkaság</option>${Object.keys(TARGYAK).map((r) => `<option${PT.ritk === r ? " selected" : ""}>${r}</option>`).join("")}</select>
         <select aria-label="Rendezés" onchange="PT.rend=this.value;piacRajzol()">${[["uj", "Legújabb elöl"], ["olcso", "Legolcsóbb elöl"], ["draga", "Legdrágább elöl"]].map(([k, f]) => `<option value="${k}"${PT.rend === k ? " selected" : ""}>${f}</option>`).join("")}</select>
         <button type="button" class="pt-uj" id="pt-uj" onclick="piacUrlap(PT.ful === 'sajat' ? 'elad' : PT.ful)"></button></div>
@@ -1846,16 +1851,37 @@ function piacLap(h) {
   return `<div class="pt-lap" style="--szin:${szinRitk(PT_RITK.get(h.targy ?? h.ad.targy ?? h.ker.targy))}">${test}
     <div class="ki">${h.enyem ? `${fajta} · még ${marad} napig${h.szunet ? "<br>⏸️ Szünetel: most nem tudnád teljesíteni, a többiek nem látják" : ""}` : `${{ elad: "Eladó", keres: "Keresi", csere: "Ajánlja" }[h.f]}: ${vedd(h.nev)}`}</div>${gomb}</div>`;
 }
+function kereskRajzol() {
+  const { veg, aruk } = PROFIL.kereskedo, ora = Math.max(1, Math.ceil((veg - Date.now()) / 3600000)), varas = PT.kuldes || ptUton();
+  ptCsere("pt-lista", `<div class="pt-lista">${aruk.map((a, i) => {
+    const vart = PT.biztos?.kulcs === "keresk|" + a.nev && Date.now() - PT.biztos.ido < 5000, tilt = a.vett ? "✔ Megvetted" : a.ar > PROFIL.coin ? "Kevés a coinod" : "", van = sajatTargy(a.nev)?.darab ?? 0;
+    return `<div class="pt-lap" style="--szin:${szinRitk(a.ritkasag)}">${ptKep(a.nev)}<div class="nev">${vedd(a.nev)}</div>${eroHTML(a.nev, true)}<div class="ar">${a.ar} coin</div><div class="ki">${van ? `${van} db van belőle` : "Még nincs ilyened"}</div>
+      <button type="button" ${tilt || varas ? "disabled" : ""} ${vart ? "data-biztos" : ""} onclick="kereskKatt(${i})">${tilt || (vart ? "Biztos? Koppints még egyszer" : "Megveszem")}</button></div>`; }).join("")}</div>`);
+  document.getElementById("pt-lab").textContent = `🧳 A vándorkereskedő még ${ora > 48 ? `${Math.ceil(ora / 24)} napig` : `${ora} óráig`} marad, utána más árukkal jön. Mindegyikből fejenként egyet vehetsz. A chatben is megy: !vesz és a tárgy neve.`;
+}
+function kereskKatt(i) { // két koppintás, mint a hirdetéseknél
+  const nev = PROFIL.kereskedo.aruk[i].nev, kulcs = "keresk|" + nev;
+  if (PT.biztos?.kulcs === kulcs && Date.now() - PT.biztos.ido < 500) return;
+  if (PT.biztos?.kulcs === kulcs && Date.now() - PT.biztos.ido < 5000) return piacKuld("kereskedő|" + nev);
+  PT.biztos = { kulcs, ido: Date.now() };
+  setTimeout(piacRajzol, 5050);
+  piacRajzol();
+}
 function piacRajzol() {
   const ablak = document.getElementById("piacter"), p = PROFIL;
   if (!document.getElementById("pt-lista")) return;
   if (!p?.piac) return ablak.close();
   const { lista, max, ado, nap } = p.piac, enyem = lista.filter((h) => h.enyem), rolam = (k) => (k === "sajat" ? enyem : lista.filter((h) => h.f === k && !h.enyem));
   ptCsere("pt-coin", `🪙 <b>${p.coin}</b> coin`);
-  ptCsere("pt-fulek", Object.entries(PT_FULEK).map(([k, f]) => `<button type="button" class="ful ${PT.ful === k ? "aktiv" : ""}" aria-pressed="${PT.ful === k}" onclick="PT.ful='${k}';piacRajzol()">${f} <small>${k === "sajat" ? `${enyem.length}/${max}` : rolam(k).length}</small></button>`).join(""));
+  if (!p.kereskedo && PT.ful === "keresk") PT.ful = "elad";
+  const kereskFul = PT.ful === "keresk";
+  if (kereskFul && kereskUj()) { localStorage.setItem("chovyKereskLatta", p.kereskedo.veg); felszerelesRajzol(); }
+  ptCsere("pt-fulek", Object.entries(PT_FULEK).filter(([k]) => k !== "keresk" || p.kereskedo).map(([k, f]) => `<button type="button" class="ful ${PT.ful === k ? "aktiv" : ""}${k === "keresk" && kereskUj() ? " hiv" : ""}" aria-pressed="${PT.ful === k}" onclick="PT.ful='${k}';piacRajzol()">${f} <small>${k === "sajat" ? `${enyem.length}/${max}` : k === "keresk" ? p.kereskedo.aruk.length : rolam(k).length}</small></button>`).join(""));
   const u = ptUtolso();
   ptCsere("pt-allapot", PT.kuldes || ptUton() ? '<div class="pt-allapot">⏳ Úton van a kérésed… pár másodperc.</div>'
     : u && ptKulcs() !== PT.latott ? `<div class="pt-allapot">${u.siker ? "✅" : "❌"} ${vedd(u.szoveg)}</div>` : G.hibas && G.uzenet ? `<div class="pt-allapot">❌ ${vedd(G.uzenet)}</div>` : "");
+  document.getElementById("pt-szuro").hidden = document.getElementById("pt-urlap").hidden = kereskFul;
+  if (kereskFul) return kereskRajzol();
   const uj = document.getElementById("pt-uj");
   uj.disabled = enyem.length >= max || Boolean(PT.urlap);
   uj.textContent = enyem.length >= max ? `${max}/${max} hirdetésed kint van` : "+ Hirdetek";
