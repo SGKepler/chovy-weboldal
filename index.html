@@ -468,7 +468,12 @@
   .cn-lista { list-style: none; margin: 12px 0 0; padding: 0; font-size: 14px; }
   .cn-lista li { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 2px; border-bottom: 1px solid var(--vonal); }
   .cn-lista li > b { text-align: right; font-variant-numeric: tabular-nums; } .cn-lista small { display: block; color: var(--halvany); overflow-wrap: anywhere; } .cn-lista time { color: var(--halvany); font-size: 12px; white-space: nowrap; }
-  /* ⚗️ Tárgybeváltás (bevaltas.js): felugró ablak */
+  /* ⚗️ Tárgybeváltás (bevaltas.js): nyitógomb a Felszerelésnél és felugró ablak */
+  .bv-nyito { display: flex; align-items: center; gap: 12px; width: 100%; margin: 16px 0; padding: 12px 16px; border: 1px solid rgba(155,107,255,.6); border-radius: 14px; background: linear-gradient(100deg, #3b2a70, #1d4a5c); color: var(--szoveg); font: inherit; text-align: left; cursor: pointer; }
+  .bv-nyito:hover { filter: brightness(1.15); } .bv-nyito b { display: block; font-size: 17px; } .bv-nyito small { display: block; font-size: 13px; opacity: .85; }
+  .bv-nyito .bv-ikon { font-size: 28px; } .bv-nyito .bv-nyil { margin-left: auto; font-size: 24px; }
+  .bv-nyito.hiv { animation: pulzal 2.4s ease-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .bv-nyito.hiv { animation: none; } }
   .fej-gombok { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; } .gondozas-fej .fej-gombok .egyenleg { margin-left: 0; }
   #bevaltas { width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--vonal); border-radius: 18px; background: var(--hatter, #100e1a); color: var(--szoveg); overflow: hidden auto; }
   #bevaltas::backdrop { background: #07060ccc; backdrop-filter: blur(3px); }
@@ -1296,7 +1301,7 @@ function gondozasRajzol() {
   doboz.innerHTML = `
     <div class="gondozas-fej"><h3>🍖 Gondozás</h3>
       <div class="fulek${localStorage.getItem("chovyFulLatta") ? "" : " hiv"}">${ful("kaja", "🍖 Kaja")}${ful("erosito", "⚡ Erősítő")}${ful("vitrin", "🏆 Vitrin")}</div>
-      <div class="fej-gombok">${p.bevaltas ? '<button type="button" class="coin-gomb" onclick="bevaltNyit()">⚗️ Tárgybeváltás</button>' : ""}${p.coinNaplo ? '<button type="button" class="egyenleg coin-gomb" title="Coin-napló: miből jött, mire ment" onclick="coinNaploNyit()">🪙 ' : '<div class="egyenleg">'}Elkölthető: <b>${coin}</b> coin${fuggoAr ? ` <span>(${fuggoAr} függőben)</span>` : ""}${p.coinNaplo ? " ›</button>" : "</div>"}</div></div>
+      <div class="fej-gombok">${p.coinNaplo ? '<button type="button" class="egyenleg coin-gomb" title="Coin-napló: miből jött, mire ment" onclick="coinNaploNyit()">🪙 ' : '<div class="egyenleg">'}Elkölthető: <b>${coin}</b> coin${fuggoAr ? ` <span>(${fuggoAr} függőben)</span>` : ""}${p.coinNaplo ? " ›</button>" : "</div>"}</div></div>
     <div class="aruk">${kartyak}</div>${G.ful === "vitrin" ? vitrinPakolo() : ""}
     <p class="gondozas-uzenet" style="color:${G.hibas ? "var(--ultra)" : "var(--zold, #4ade80)"}">${vedd(G.uzenet)}</p>
     ${fuggoLista ? `<h3 style="margin-top:14px">Függőben</h3><ul class="gondozas-lista">${fuggoLista}</ul>` : ""}
@@ -1393,7 +1398,7 @@ function felszerelesRajzol() {
   if (!doboz || !PROFIL) return;
   const p = PROFIL;
   if (!p.allat?.faj) {
-    doboz.innerHTML = '<div class="gondozas-fej"><h3>⚔️ Felszerelés</h3></div><p class="gondozas-info">Tárgyat csak kikelt Chovyra tehetsz.</p>';
+    doboz.innerHTML = '<div class="gondozas-fej"><h3>⚔️ Felszerelés</h3></div><p class="gondozas-info">Tárgyat csak kikelt Chovyra tehetsz.</p>' + bevaltNyito(p.bevaltas);
     return;
   }
   const gu = p.guardian?.van ? p.guardian : null;
@@ -1437,6 +1442,7 @@ function felszerelesRajzol() {
     <div class="felsz-helyek vitrin-targyak" style="--db:${helySzam};--mob:${helySzam > 4 ? 3 : 4}">${helyek.join("")}</div>
     <div class="felsz-osszeg"><span>🧭 Expedíció: <b>+${bonusz}%</b> coin, <b>${bonusz}%</b> esély extra tárgyra</span>${szettSor}</div>
     ${uton ? '<p class="gondozas-info">Expedíció alatt a felszerelés nem változtatható.</p>' : ""}
+    ${bevaltNyito(p.bevaltas)}
     ${tobbi ? `<h4 class="vitrin-cim">Tárgyaid <span>– legfeljebb ${helySzam} lehet rajta; 3 azonos típus = szetthatás (kattints a szalagra)</span></h4>
       ${rendezoHTML()}<div class="vitrin-targyak" id="felsz-targyaid">${tobbi}</div>` : '<p class="gondozas-info">Nincs több felrakható tárgyad.</p>'}`;
   ketSor(document.getElementById("felsz-targyaid"), "targyaid");
@@ -1587,7 +1593,11 @@ function coinNaploRajzol() {
 
 // --- ⚗️ Tárgybeváltás (bevaltas.js, postaláda „bevált <tárgy>|<tárgy>…”): azonos ritkaságú tárgyakból egy véletlen, eggyel ritkább
 const BV = { ritk: "Közönséges", be: [], biztos: 0, kezdet: null };
+// A Felszerelésnél, a „Tárgyaid” lista fölött; lüktet, amíg a néző egyszer meg nem nyitja (localStorage chovyBevaltLatta)
+const bevaltNyito = (b) => !b ? "" : `<button type="button" class="bv-nyito${localStorage.getItem("chovyBevaltLatta") ? "" : " hiv"}" onclick="bevaltNyit()"><span class="bv-ikon">⚗️</span><span><b>Tárgybeváltás</b><small>${b.nap === maiNap() ? "Ma már beváltottál, holnap újra lehet" : "Felesleges tárgyaidból egy ritkább, naponta egyszer"}</small></span><span class="bv-nyil">›</span></button>`;
 function bevaltNyit() {
+  localStorage.setItem("chovyBevaltLatta", "1");
+  document.querySelector(".bv-nyito")?.classList.remove("hiv");
   Object.assign(BV, { be: [], biztos: 0, kezdet: null });
   bevaltRajzol();
   document.getElementById("bevaltas").showModal();
