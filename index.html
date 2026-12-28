@@ -455,7 +455,22 @@
   .mas-galeria .allat:hover { transform: none; } .mas-galeria .cimke { font-size: 11px; color: var(--halvany); margin-top: 3px; }
   @media (max-width: 800px) { .mas-test { grid-template-columns: 1fr; padding: 16px; } .mas-chovy .allat-kep, .mas-chovy .titok-kep { max-width: 200px; margin: 0 auto; }
     .mas-galeria { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } #mas .fulek { display: flex; } #mas .ful { flex: 1; padding: 9px 6px; font-size: 14px; } }
+  /* 🪙 Coin-napló (coinnaplo.js): felugró ablak, hogy az oldal ne legyen hosszabb */
+  .coin-gomb { border: 1px solid var(--vonal); border-radius: 999px; background: #221d33; color: var(--halvany); font: inherit; font-size: 14px; padding: 7px 14px; min-height: 40px; cursor: pointer; }
+  .coin-gomb:hover { border-color: var(--legendas); }
+  #coinnaplo { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--vonal); border-radius: 18px; background: var(--hatter, #100e1a); color: var(--szoveg); overflow: hidden auto; }
+  #coinnaplo::backdrop { background: #07060ccc; backdrop-filter: blur(3px); }
+  .cn-test { padding: 16px 18px 18px; }
+  .cn-ossz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; text-align: center; }
+  .cn-ossz div { background: #221d33; border-radius: 12px; padding: 10px 6px; font-size: 13px; color: var(--halvany); } .cn-ossz b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+  #coinnaplo .fulek { margin-bottom: 0; }
+  .cn-be { color: var(--zold, #4ade80); } .cn-ki { color: #ff8fa3; }
+  .cn-lista { list-style: none; margin: 12px 0 0; padding: 0; font-size: 14px; }
+  .cn-lista li { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 2px; border-bottom: 1px solid var(--vonal); }
+  .cn-lista li > b { text-align: right; font-variant-numeric: tabular-nums; } .cn-lista small { display: block; color: var(--halvany); overflow-wrap: anywhere; } .cn-lista time { color: var(--halvany); font-size: 12px; white-space: nowrap; }
   /* 🐾 Kistársak (kistars.js) */
+  .kt-bok { border: 1px solid var(--lila); border-radius: 12px; background: #221d33; margin-bottom: 8px; font-size: 14px; } .kt-bok summary { cursor: pointer; padding: 10px 14px; font-weight: 700; }
+  .kt-bok ul { list-style: none; margin: 0; padding: 0 14px 10px; } .kt-bok li { padding: 3px 0; }
   #kistarsak { margin-top: 18px; } #kistarsak:empty { display: none; }
   .kt-sor { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #221d33; border: 1px solid var(--vonal); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }
   .kt-sor.hiv { border-color: var(--lila); } .kt-sor > .ki { flex: 1 1 170px; min-width: 0; } .kt-sor .ki > * { display: block; overflow-wrap: anywhere; } .kt-sor .ki span { color: var(--halvany); font-size: 13px; }
@@ -526,7 +541,7 @@
     <div class="kartya"><div class="ikon">📖</div><h3>Album</h3>
       <p>Gyűjtsd össze az összes fajt és tárgyat egy ritkaságból, és jutalmat kapsz érte. Új Chovyval párbajban és ritkán <b>expedíción</b> is találkozhatsz.</p></div>
     <div class="kartya"><div class="ikon">🤗</div><h3>Barátság</h3>
-      <p>Öleld meg <span data-e="olelesIdo">óránként egyszer</span>: <code>!oleles</code>, Discordon <code>/oleles</code>, vagy itt a profilodban. Erőt nem ad, de nő a Barátság, és <b><span data-e="nevhez">50</span> ölelés</b> után <b>elnevezheted</b>. Új Chovynál elölről indul.</p></div>
+      <p>Öleld meg <span data-e="olelesIdo">óránként egyszer</span>: <code>!oleles</code>, Discordon <code>/oleles</code>, vagy itt a profilodban. Erőt nem ad, de nő a Barátság, és <b><span data-e="nevhez">50</span> ölelés</b> után <b>elnevezheted</b>. Utána is megéri: <span data-e="olelesJutalom">minden 10. ölelésért 20 coin és magasabb szintek</span> várnak. Új Chovynál elölről indul.</p></div>
     <div class="kartya"><div class="ikon">🛡️</div><h3>Guardian</h3>
       <p>Az erős, elnevezett Chovy mellé társ kelhet ki. Saját 4 tárgya van, és ha rendszeresen <b>eteted</b>, <span data-e="guardianSegit">az ereje felével</span> segít a Chovydnak. A feltételeket a Profilomban látod.</p></div>
     <div class="kartya"><div class="ikon">⭐</div><h3>Evolválás</h3>
@@ -594,6 +609,7 @@
     <div class="kartya gondozas" id="kistarsak"></div>
     <details class="kartya nyiltak" id="nyiltak"><summary>👥 Nyílt profilok<span id="nyiltak-db"></span></summary><div id="nyiltak-test"></div></details></div>
   <dialog id="mas" aria-label="Nyílt profil"></dialog>
+  <dialog id="coinnaplo" aria-label="Coin-napló"></dialog>
   <div class="cim-sor"><h2 id="gyujtemeny-cim">Gyűjtemény</h2>
     <button class="info-gomb" aria-expanded="false" aria-controls="gyujtemeny-info" title="Mi ez?"
       onclick="const n=this.getAttribute('aria-expanded')!=='true';this.setAttribute('aria-expanded',n);document.getElementById('gyujtemeny-info').hidden=!n">i</button></div>
@@ -678,7 +694,7 @@
 <script src="kartya-rajz.js?v=cb0edef3"></script>
 <script>
 // Az állítható számok szövegei (ertekszoveg.js web()): itt az alapértékek vannak, feltöltéskor a weboldal.js cseréli ki ezt a sort.
-const ERTEKEK = {"pity":"a 9. már biztosan Ritka vagy jobb, a 33. pedig Epikus vagy jobb","kikeles":"2","k_simogat":"+10","k_chat10":"+10","k_album":"+10","k_elad":"+10","k_kaland":"+20","k_parbaj":"+20","k_bolt":"+35","k_chat30":"+20","k_nyert":"+30","k_collect":"+30","k_ket":"+30","k_erosebb":"+40","k_chat10_cel":"10","k_chat30_cel":"30","simogatEro":"+1","simogatIdo":"óránként egyszer","raidHossz":"2 perc 15 másodperc","olelesIdo":"óránként egyszer","nevhez":"50","nevIdo":"hetente","guardianSegit":"az ereje felével","kuldetesSzunet":"Üzenetből 20 másodpercenként egy számít","kalandIdo":"óránként","tet":"20","guardianEro":"200","guardianLegendas":"4","guardianGyozelem":"25","guardianCoin":"3000","guardianAr":"2000","evoRitka":"40 erő és 5 ölelés","evoEpikus":"100 erő és 15 ölelés","evoLegendas":"300 erő, 50 ölelés, 15 megnyert párbaj és 10 stream","evoUltra":"600 erő, 40 megnyert párbaj és 25 stream","erosSzorzo":"háromszoros","erosMp":"20","eladArak":"5 / 20 / 75 / 300 / 1000","eladIdo":"óránként egyszer","eladGyak":"óránként","kartyaIdo":"5 percenként","udvPerc":"10","udvCoin":"20","szettVedo":"50%","szettHarcos":"+25%","szettKincs":"+25%","exp4":"20–80 coin + 1 tárgy","exp6":"30–100 coin + 1–2 tárgy","exp8":"40–120 coin + 2 tárgy, és esély egy ritka+ tárgyra","talalCoin":"15"};
+const ERTEKEK = {"pity":"a 9. már biztosan Ritka vagy jobb, a 33. pedig Epikus vagy jobb","kikeles":"2","k_simogat":"+10","k_chat10":"+10","k_album":"+10","k_elad":"+10","k_kaland":"+20","k_parbaj":"+20","k_bolt":"+35","k_chat30":"+20","k_nyert":"+30","k_collect":"+30","k_ket":"+30","k_erosebb":"+40","k_chat10_cel":"10","k_chat30_cel":"30","simogatEro":"+1","simogatIdo":"óránként egyszer","raidHossz":"2 perc 15 másodperc","olelesIdo":"óránként egyszer","nevhez":"50","olelesJutalom":"minden 10. ölelésért 20 coin és magasabb szintek","nevIdo":"hetente","guardianSegit":"az ereje felével","kuldetesSzunet":"Üzenetből 20 másodpercenként egy számít","kalandIdo":"óránként","tet":"20","guardianEro":"200","guardianLegendas":"4","guardianGyozelem":"25","guardianCoin":"3000","guardianAr":"2000","evoRitka":"40 erő és 5 ölelés","evoEpikus":"100 erő és 15 ölelés","evoLegendas":"300 erő, 50 ölelés, 15 megnyert párbaj és 10 stream","evoUltra":"600 erő, 40 megnyert párbaj és 25 stream","erosSzorzo":"háromszoros","erosMp":"20","eladArak":"5 / 20 / 75 / 300 / 1000","eladIdo":"óránként egyszer","eladGyak":"óránként","kartyaIdo":"5 percenként","udvPerc":"10","udvCoin":"20","szettVedo":"50%","szettHarcos":"+25%","szettKincs":"+25%","exp4":"20–80 coin + 1 tárgy","exp6":"30–100 coin + 1–2 tárgy","exp8":"40–120 coin + 2 tárgy, és esély egy ritka+ tárgyra","talalCoin":"15"};
 for (const e of document.querySelectorAll("[data-e]")) e.textContent = ERTEKEK[e.dataset.e] ?? e.textContent;
 const nagyKezdo = (s) => s[0].toUpperCase() + s.slice(1);
 const SZINEK = { "Közönséges": "--kozonseges", "Ritka": "--ritka", "Epikus": "--epikus",
@@ -1129,6 +1145,7 @@ function kilep() {
   savokFrissit();
   document.getElementById("profil-tartalom").innerHTML = "";
   NYILT.lista = null;
+  document.getElementById("coinnaplo").close();
   document.getElementById("kistarsak").innerHTML = KT.html = KT.kod = KT.hiba = "";
   KT.elozo = undefined;
   document.getElementById("nyiltak").open = false;
@@ -1259,12 +1276,13 @@ function gondozasRajzol() {
   doboz.innerHTML = `
     <div class="gondozas-fej"><h3>🍖 Gondozás</h3>
       <div class="fulek${localStorage.getItem("chovyFulLatta") ? "" : " hiv"}">${ful("kaja", "🍖 Kaja")}${ful("erosito", "⚡ Erősítő")}${ful("vitrin", "🏆 Vitrin")}</div>
-      <div class="egyenleg">Elkölthető: <b>${coin}</b> coin${fuggoAr ? ` <span>(${fuggoAr} függőben)</span>` : ""}</div></div>
+      ${p.coinNaplo ? '<button type="button" class="egyenleg coin-gomb" title="Coin-napló: miből jött, mire ment" onclick="coinNaploNyit()">🪙 ' : '<div class="egyenleg">'}Elkölthető: <b>${coin}</b> coin${fuggoAr ? ` <span>(${fuggoAr} függőben)</span>` : ""}${p.coinNaplo ? " ›</button>" : "</div>"}</div>
     <div class="aruk">${kartyak}</div>${G.ful === "vitrin" ? vitrinPakolo() : ""}
     <p class="gondozas-uzenet" style="color:${G.hibas ? "var(--ultra)" : "var(--zold, #4ade80)"}">${vedd(G.uzenet)}</p>
     ${fuggoLista ? `<h3 style="margin-top:14px">Függőben</h3><ul class="gondozas-lista">${fuggoLista}</ul>` : ""}
     ${regiek}
     <p class="gondozas-info">Annyit vehetsz, amennyire futja a coinodból. Pár másodperc alatt teljesül, stream nélkül is.</p>`;
+  if (document.getElementById("coinnaplo").open) coinNaploRajzol();
   felszerelesRajzol();
   expedicioRajzol();
   kartyamFrissit();
@@ -1518,6 +1536,34 @@ async function napiKer(gomb) {
   napiFrissit();
 }
 
+// --- 🪙 Coin-napló (coinnaplo.js): az „Elkölthető” coinra koppintva; csak a saját profil adatában van benne
+let cnSzuro = "mind";
+const cnNap = (ms) => new Date(ms).toLocaleDateString("sv-SE", { timeZone: "Europe/Budapest" });
+function cnIdo(ms) {
+  const ora = new Date(ms).toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Budapest" });
+  const nap = cnNap(ms), elozoNap = cnNap(Date.parse(maiNap() + "T12:00:00Z") - 86400000);
+  return nap === maiNap() ? `ma ${ora}` : nap === elozoNap ? `tegnap ${ora}` : idoSzoveg(ms / 1000);
+}
+function coinNaploNyit() {
+  coinNaploRajzol();
+  document.getElementById("coinnaplo").showModal();
+}
+function coinNaploRajzol() {
+  const ablak = document.getElementById("coinnaplo"), c = PROFIL?.coinNaplo;
+  if (!c) return ablak.close();
+  const delben = Date.parse(maiNap() + "T12:00:00Z"); // a nap közepétől számolva az óraátállítás sem csúsztat
+  const ossz = (napok) => Array.from({ length: napok }, (_, i) => c.napok[cnNap(delben - i * 86400000)] ?? [0, 0]).reduce(([b, k], [x, y]) => [b + x, k + y], [0, 0]);
+  const doboz = (felirat, napok) => { const [be, ki] = ossz(napok); return `<div>${felirat}<b class="cn-be">+${be}</b><b class="cn-ki">−${ki}</b></div>`; };
+  const ful = (k, felirat) => `<button type="button" class="ful ${cnSzuro === k ? "aktiv" : ""}" aria-pressed="${cnSzuro === k}" onclick="cnSzuro='${k}';coinNaploRajzol()">${felirat}</button>`;
+  const sorok = c.lista.filter((s) => cnSzuro === "mind" || (cnSzuro === "be") === (s.n > 0));
+  ablak.innerHTML = `<div class="mas-fej"><h2>🪙 Coin-napló</h2><button type="button" onclick="document.getElementById('coinnaplo').close()" aria-label="Bezárás">✕</button></div>
+    <div class="cn-test"><div class="cn-ossz">${doboz("Ma", 1)}${doboz("7 nap", 7)}${doboz("30 nap", 30)}</div>
+    <div class="fulek">${ful("mind", "Mind")}${ful("be", "Bevétel")}${ful("ki", "Kiadás")}</div>
+    ${sorok.length ? `<ul class="cn-lista">${sorok.map((s) => `<li><b class="${s.n > 0 ? "cn-be" : "cn-ki"}">${s.n > 0 ? "+" : "−"}${Math.abs(s.n)}</b><span>${s.ikon} ${vedd(s.nev)}${s.reszlet ? `<small>${vedd(s.reszlet)}</small>` : ""}</span><time>${cnIdo(s.ido)}</time></li>`).join("")}</ul>`
+      : '<p class="gondozas-info">Itt még nincs semmi. A napló az indulása óta gyűjti a coinjaidat, a régebbiek nem látszanak.</p>'}
+    <p class="gondozas-info">A legutóbbi 50 tétel látszik, az összegek 30 napra mennek vissza. Csak te látod.</p></div>`;
+}
+
 // --- 🎄 Ünnepi ajándék (jelveny.js, postaláda „jelvény <id>”): a megadott napig bontható ki, örök jelvényt ad és egy ételt a kikelt Chovynak
 const jelvenyKep = (id, ikon) => `<img src="kepek/jelveny/${id}.png" alt="" onerror="this.replaceWith('${ikon} ')">`;
 let bontott = null; // most bontotta ki: a jelvény egyszer beugrik
@@ -1748,7 +1794,7 @@ function kistarsKep(a) {
 function kistarsFrissit() {
   const hely = document.getElementById("kistarsak"), k = PROFIL?.kistarsak;
   if (!POSTALADA_URL || !AKT_KOD || !k) { hely.innerHTML = KT.html = ""; return; }
-  const fuggo = kistarsFuggo(), nap = maiNap();
+  const fuggo = kistarsFuggo(), nap = maiNap(), bokesek = k.bokesek.filter((b) => b.nap === nap);
   const gomb = (szoveg, mi, azon, halk) => `<button type="button" class="kt-gomb${halk ? " halk" : ""}" ${fuggo.has(azon) ? "disabled" : ""} onclick="kistarsKuld('${mi}','${azon}',this)">${szoveg}</button>`;
   const valasz = KT.elozo !== undefined && (k.valasz?.erkezett ?? 0) > KT.elozo ? k.valasz : null;
   const kesz = (jo, igen, nem) => `<span>${jo ? "✅ " + igen : "▫️ " + nem}</span>`;
@@ -1764,7 +1810,7 @@ function kistarsFrissit() {
   const html = `<div class="gondozas-fej"><h3>🐾 Kistársaim${k.lista.length ? ` (${k.lista.length})` : ""}</h3>
       ${k.discord ? `<label class="kapcsolo"><input type="checkbox" ${k.ertesites ? "checked" : ""} ${fuggo.has("be") || fuggo.has("ki") ? "disabled" : ""} onchange="kistarsKuld('értesítés',this.checked?'be':'ki',this)"><i></i> Discord-értesítés</label>` : ""}</div>
     ${valasz ? `<p class="gondozas-info${valasz.siker ? "" : " kt-hiba"}" role="status">${vedd(valasz.szoveg)}</p>` : fuggo.size ? '<p class="gondozas-info" role="status">⏳ Elküldve…</p>' : ""}
-    ${k.bokesek.filter((b) => b.nap === nap).map((b) => `<div class="kt-sor hiv"><div class="ki"><b>👉 ${vedd(b.nev)} megbökött: ${BOKES[b.ok] ?? ""}</b></div></div>`).join("")}
+    ${bokesek.length ? `<details class="kt-bok" ${KT.bokNyitva ? "open" : ""} ontoggle="KT.bokNyitva=this.open"><summary>👉 Ma ${bokesek.length === 1 ? `${vedd(bokesek[0].nev)} bökött meg` : `${bokesek.length} kistársad bökött meg`}</summary><ul>${bokesek.map((b) => `<li><b>${vedd(b.nev)}</b>: ${BOKES[b.ok] ?? ""}</li>`).join("")}</ul></details>` : ""}
     ${k.kapott.map((t) => `<div class="kt-sor hiv"><div class="ki"><b>${vedd(t.nev)}</b><span>Kistársnak jelölt téged</span></div>${gomb("Elfogadom", "jelöl", t.azon)}${gomb("Elutasítom", "töröl", t.azon, true)}</div>`).join("")}
     ${sorok ? `<div id="kt-lista">${sorok}</div>` : (k.kapott.length ? "" : '<p class="gondozas-info">Még nincs kistársad. Jelölj be valakit a nyílt profilok közül, vagy a kistárskódjával!</p>')}
     ${k.kuldott.map((t) => `<div class="kt-sor"><div class="ki"><b>${vedd(t.nev)}</b><span>⏳ A válaszára vár</span></div>${gomb("Visszavonom", "töröl", t.azon, true)}</div>`).join("")}
@@ -1773,7 +1819,7 @@ function kistarsFrissit() {
       <form onsubmit="event.preventDefault();kistarsKod(this)"><input name="kod" placeholder="ABCD-EFGH" maxlength="16" autocomplete="off" spellcheck="false" aria-label="A másik kistárskódja" value="${vedd(KT.kod)}" oninput="KT.kod=this.value"><button class="kt-gomb">Bejelölöm</button></form>
       ${KT.hiba ? `<p class="kt-hiba" role="alert" style="margin-top:10px">${KT.hiba}</p>` : ""}
       ${k.discord ? "" : '<p style="margin-top:10px">Ha szeretnél Discordon értesítést a jelölésekről és bökésekről, kösd össze a fiókodat: <code>/osszekot</code></p>'}</div></details>`;
-  const kulcs = html.replace(/ value="[^"]*" oninput/, "").replace(/<details class="kt-uj" (open)? ?/, ""); // gépelés közben ne rajzoljuk újra
+  const kulcs = html.replace(/ value="[^"]*" oninput/, "").replace(/<details class="kt-(uj|bok)" (open)? ?/g, "$1"); // gépelés közben ne rajzoljuk újra
   if (kulcs === KT.html && !hely.querySelector("[data-biztos], button:disabled:not([title])")) return;
   KT.html = kulcs;
   const irt = hely.contains(document.activeElement) && document.activeElement.name === "kod" ? document.activeElement.selectionStart : null;
@@ -1886,7 +1932,7 @@ function baratsagFrissit() {
   const b = PROFIL?.baratsag;
   if (!hely || !b) return;
   if (hely.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
-  const elozo = [50, 30, 15, 5, 0].find((n) => b.oleles >= n);
+  const elozo = b.elozo ?? 0;
   const arany = b.kovetkezo ? ((b.oleles - elozo) / (b.kovetkezo.kell - elozo)) * 100 : 100;
   const kuldheto = POSTALADA_URL && AKT_KOD;
   const perc = Math.ceil((b.ujra - Date.now()) / 60000);
@@ -1906,7 +1952,8 @@ function baratsagFrissit() {
   hely.innerHTML = `<div class="baratsag">
     <div class="baratsag-fej"><b>💞 ${vedd(b.szint)}</b><span>${b.oleles}${b.kovetkezo ? ` / ${b.kovetkezo.kell}` : ""} ölelés</span></div>
     <div class="sav"><i style="width:${arany.toFixed(0)}%"></i></div>
-    ${b.kovetkezo ? `<p class="megj">Következő: ${vedd(b.kovetkezo.nev)}</p>` : ""}
+    ${b.kovetkezo ? `<p class="megj">Következő: ${vedd(b.kovetkezo.nev)}${b.kovetkezo.jelveny ? " + jelvény" : ""}</p>` : ""}
+    ${b.jutalom ? `<p class="megj">🪙 ${b.jutalom.kell}. ölelés: +${b.jutalom.coin} coin</p>` : ""}
     ${kuldheto ? `<button class="oleles-gomb" ${tilt ? "disabled" : ""} onclick="this.disabled=true;gondozasKuld('ölelés', true)">${felirat}</button>${nevResz}` : ""}
     ${baj ? `<p class="baj">${vedd(baj)}</p>` : ""}</div>`;
 }
