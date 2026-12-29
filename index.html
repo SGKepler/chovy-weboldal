@@ -245,6 +245,9 @@
     border: 0; font-family: inherit; width: 100%; }
   .szalag:hover, .szalag.nyitva { background: var(--lila); color: #fff; }
   .targy, .allat { position: relative; }
+  /* nyitott szett-buboréknál az egész kártya a többi fölé kerül: az opacity és a hover-transform külön rétegbe zárja, a .felugro z-indexe onnan nem ér ki */
+  .targy:has(> .felugro), .allat:has(> .felugro) { z-index: 20; }
+  .allat.nincs:has(> .felugro) { opacity: 1; transition: none; } /* különben a buborék is áttetsző */
   .felugro { position: absolute; z-index: 20; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: 250px; text-align: left;
     background: #14111f; border: 1px solid var(--lila); border-radius: 12px; padding: 12px; box-shadow: 0 8px 30px #000a; font-size: 13px; cursor: default; }
   .felugro::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -7px; border: 7px solid transparent; border-top-color: var(--lila); }
