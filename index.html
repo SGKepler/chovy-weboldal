@@ -35,7 +35,7 @@
   a { color: var(--lila2); }
   .belso { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
-  nav { position: sticky; top: 0; z-index: 5; background: rgba(15,13,23,.85);
+  nav { position: sticky; top: 0; z-index: 21; background: rgba(15,13,23,.85);
         backdrop-filter: blur(8px); border-bottom: 1px solid var(--vonal); }
   nav .belso { display: flex; align-items: center; gap: 24px; height: 60px; }
   nav .logo { font-weight: 800; font-size: 20px; display: flex; align-items: center; gap: 10px; }
@@ -246,7 +246,7 @@
   .szalag:hover, .szalag.nyitva { background: var(--lila); color: #fff; }
   .targy, .allat { position: relative; }
   /* nyitott szett-buboréknál az egész kártya a többi fölé kerül: az opacity és a hover-transform külön rétegbe zárja, a .felugro z-indexe onnan nem ér ki */
-  .targy:has(> .felugro), .allat:has(> .felugro) { z-index: 20; }
+  .targy:has(> .felugro), .allat:has(> .felugro), .pt-lap:has(.felugro) { z-index: 20; }
   .allat.nincs:has(> .felugro) { opacity: 1; transition: none; } /* különben a buborék is áttetsző */
   .felugro { position: absolute; z-index: 20; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: 250px; text-align: left;
     background: #14111f; border: 1px solid var(--lila); border-radius: 12px; padding: 12px; box-shadow: 0 8px 30px #000a; font-size: 13px; cursor: default; }
@@ -444,7 +444,7 @@
   .nyilt-lista .ki span { color: var(--halvany); font-size: 13px; }
   #mas { width: min(1040px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--vonal); border-radius: 18px; background: var(--hatter, #100e1a); color: var(--szoveg); overflow: hidden auto; }
   #mas::backdrop { background: #07060ccc; backdrop-filter: blur(3px); }
-  .mas-fej { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; background: var(--kartya); border-bottom: 1px solid var(--vonal); }
+  .mas-fej { position: sticky; top: 0; z-index: 21; display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; background: var(--kartya); border-bottom: 1px solid var(--vonal); }
   .mas-fej h2 { margin: 0; font-size: 20px; }
   .mas-fej button { border: 0; background: none; color: var(--szoveg); font-size: 22px; line-height: 1; cursor: pointer; padding: 6px 10px; }
   .mas-test { display: grid; grid-template-columns: 250px 1fr; gap: 22px; padding: 22px; align-items: start; }
@@ -508,6 +508,7 @@
   .pt-lap > img { width: 88px; height: 88px; object-fit: contain; margin: 0 auto; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--szin) 55%, transparent)); }
   .pt-lap .nev { font-weight: 700; color: var(--szin); } .pt-lap .ar { font-size: 18px; font-weight: 700; color: var(--legendas); } .pt-lap .ki { font-size: 13px; color: var(--halvany); }
   .pt-lap button { margin-top: auto; min-height: 44px; border: 0; border-radius: 10px; background: var(--lila); color: #fff; font: inherit; font-weight: 700; cursor: pointer; } .pt-lap button:disabled { background: #2a2540; color: var(--halvany); cursor: default; }
+  .pt-lap, .pt-ketto > div { position: relative; } .pt-lap button.szalag { margin-top: 0; min-height: 28px; border-radius: 6px; background: #2f2847; color: var(--lila2); font-size: 12px; font-weight: 400; } .pt-lap button.szalag:hover, .pt-lap button.szalag.nyitva { background: var(--lila); color: #fff; }
   .pt-lap button[data-biztos] { background: var(--ultra); } .pt-lap button.halk { background: var(--vonal); color: var(--szoveg); }
   .pt-ketto { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; } .pt-ketto small { display: block; color: var(--halvany); } .pt-ketto img { width: 64px; height: 64px; object-fit: contain; }
   .pt-urlap { padding: 16px; margin-bottom: 16px; border: 1px solid var(--lila); border-radius: 14px; background: #221d33; } .pt-urlap h3 { margin: 0 0 10px; }
@@ -1493,7 +1494,7 @@ function szalagHTML(nev) {
 }
 function szettNyit(ev, gomb, tipus) {
   ev.stopPropagation();
-  const kartya = gomb.closest(".targy, .allat");
+  const kartya = gomb.closest(".targy, .allat, .pt-ketto > div, .pt-lap");
   const nyitva = kartya.querySelector(".felugro");
   szettZar();
   if (nyitva) return;
@@ -1512,10 +1513,12 @@ function szettNyit(ev, gomb, tipus) {
       return `<div class="${o}"><span>${vedd(n)}</span><span>${PROFIL ? sz : "+" + targyInfo(n).ero}</span></div>`; }).join("")}</div>`;
   kartya.append(div);
   // ha fölötte nincs hely (a lap teteje vagy a fejléc), a tárgy alá nyílik; oldalt a képernyőn belül marad
-  if (div.getBoundingClientRect().top < 70) div.classList.add("lent");
-  const b = div.getBoundingClientRect();
-  if (b.left < 8) div.style.transform = `translateX(calc(-50% + ${8 - b.left}px))`;
-  else if (b.right > innerWidth - 8) div.style.transform = `translateX(calc(-50% - ${b.right - innerWidth + 8}px))`;
+  if (div.getBoundingClientRect().top < (gomb.closest("dialog")?.querySelector(".mas-fej")?.getBoundingClientRect().bottom ?? 70)) div.classList.add("lent");
+  const b = div.getBoundingClientRect(), ablak = gomb.closest("dialog"); // a felugró ablak (piactér) levágná, ami kilóg belőle
+  const bal = ablak ? ablak.getBoundingClientRect().left + ablak.clientLeft : 0, jobb = ablak ? bal + ablak.clientWidth : innerWidth;
+  if (b.left < bal + 8) div.style.transform = `translateX(calc(-50% + ${bal + 8 - b.left}px))`;
+  else if (b.right > jobb - 8) div.style.transform = `translateX(calc(-50% - ${b.right - jobb + 8}px))`;
+  if (ablak) div.scrollIntoView({ block: "nearest" });
   gomb.classList.add("nyitva");
 }
 function szettZar() {
@@ -1858,7 +1861,7 @@ function erositRajzol() {
 
 // --- 🏪 Piactér (piacter.js, postaláda „piac …”): eladó, keresett és cserére kínált tárgyak, közösen a Discorddal ---
 const PIAC_MIT = /^piac /;
-const PT = { ful: "elad", q: "", ritk: "", rend: "uj", urlap: null, biztos: null, latott: "" };
+const PT = { ful: "elad", q: "", ritk: "", szett: "", rend: "uj", urlap: null, biztos: null, latott: "" };
 const PT_RITK = new Map(Object.entries(TARGYAK).flatMap(([r, l]) => l.split("|").map((n) => [n, r])));
 const PT_FULEK = { elad: "🏷️ Eladó", keres: "🔍 Keresik", csere: "🔄 Csere", keresk: "🧳 Kereskedő", sajat: "📌 Sajátjaim" };
 // 🧳 Vándorkereskedő (kereskedo.js): új árunál a gomb és a fül is lüktet, amíg a néző meg nem nézi (localStorage chovyKereskLatta = a kínálat vége)
@@ -1906,13 +1909,14 @@ function piacVaz() {
     <div class="pt-test"><div class="fulek" id="pt-fulek"></div><div id="pt-allapot" role="status"></div>
       <div class="pt-sor" id="pt-szuro"><input type="search" id="pt-q" placeholder="Tárgy vagy néző keresése" aria-label="Keresés" value="${vedd(PT.q)}" oninput="PT.q=this.value;piacRajzol()">
         <select aria-label="Ritkaság" onchange="PT.ritk=this.value;piacRajzol()"><option value="">Minden ritkaság</option>${Object.keys(TARGYAK).map((r) => `<option${PT.ritk === r ? " selected" : ""}>${r}</option>`).join("")}</select>
+        <select aria-label="Szett" onchange="PT.szett=this.value;piacRajzol()"><option value="">Minden szett</option>${Object.entries(TIPUSOK).map(([k, [ikon, nev]]) => `<option value="${k}"${PT.szett === k ? " selected" : ""}>${ikon} ${nev}</option>`).join("")}</select>
         <select aria-label="Rendezés" onchange="PT.rend=this.value;piacRajzol()">${[["uj", "Legújabb elöl"], ["olcso", "Legolcsóbb elöl"], ["draga", "Legdrágább elöl"]].map(([k, f]) => `<option value="${k}"${PT.rend === k ? " selected" : ""}>${f}</option>`).join("")}</select>
         <button type="button" class="pt-uj" id="pt-uj" onclick="piacUrlap(PT.ful === 'sajat' ? 'elad' : PT.ful)"></button></div>
       <div id="pt-urlap"></div><div id="pt-lista"></div><p class="gondozas-info" id="pt-lab"></p></div>`;
   piacRajzol();
 }
 const ptCsere = (id, html) => { const e = document.getElementById(id); if (e && e.dataset.html !== html) { e.dataset.html = html; e.innerHTML = html; } };
-const ptOldal = (o) => `${o.targy ? `${ptKep(o.targy)}<div style="color:${szinRitk(PT_RITK.get(o.targy))};font-weight:700">${o.darab > 1 ? `${o.darab}× ` : ""}${vedd(o.targy)}</div>` : ""}${o.coin ? `<div class="ar">${o.targy ? "+ " : "🪙 "}${o.coin} coin</div>` : ""}`;
+const ptOldal = (o) => `${o.targy ? `${ptKep(o.targy)}<div style="color:${szinRitk(PT_RITK.get(o.targy))};font-weight:700">${o.darab > 1 ? `${o.darab}× ` : ""}${vedd(o.targy)}</div>${szalagHTML(o.targy)}` : ""}${o.coin ? `<div class="ar">${o.targy ? "+ " : "🪙 "}${o.coin} coin</div>` : ""}`;
 function piacLap(h) {
   const p = PROFIL, kulcs = `${h.f}|${h.id}`, vart = PT.biztos?.kulcs === kulcs && Date.now() - PT.biztos.ido < 5000;
   const marad = Math.max(1, Math.ceil((h.ido + p.piac.nap * 86400000 - Date.now()) / 86400000));
@@ -1924,7 +1928,7 @@ function piacLap(h) {
     if (h.ker.targy && ptSzabad(h.ker.targy) < h.ker.darab) tilt = "Nincs hozzá tárgyad";
     else if (fizet > p.coin) tilt = "Kevés a coinod";
   } else {
-    test = `${ptKep(h.targy)}<div class="nev">${vedd(h.targy)}</div>${eroHTML(h.targy, true)}<div class="ar">${h.ar} coin</div>${h.darab > 1 ? `<div class="ki">darabonként, még ${h.darab} db</div>` : ""}`;
+    test = `${ptKep(h.targy)}<div class="nev">${vedd(h.targy)}</div>${eroHTML(h.targy, true)}${szalagHTML(h.targy)}<div class="ar">${h.ar} coin</div>${h.darab > 1 ? `<div class="ki">darabonként, még ${h.darab} db</div>` : ""}`;
     felirat = h.f === "elad" ? "Megveszem" : `Eladom, +${h.ar - ptAdo(h.ar)} coin`;
     if (h.f === "elad" ? h.ar > p.coin : ptSzabad(h.targy) < 1) tilt = h.f === "elad" ? "Kevés a coinod" : "Nincs szabad példányod";
   }
@@ -1939,7 +1943,7 @@ function kereskRajzol() {
   const { veg, aruk } = PROFIL.kereskedo, ora = Math.max(1, Math.ceil((veg - Date.now()) / 3600000)), varas = PT.kuldes || ptUton();
   ptCsere("pt-lista", `<div class="pt-lista">${aruk.map((a, i) => {
     const vart = PT.biztos?.kulcs === "keresk|" + a.nev && Date.now() - PT.biztos.ido < 5000, tilt = a.vett ? "✔ Megvetted" : a.ar > PROFIL.coin ? "Kevés a coinod" : "", van = sajatTargy(a.nev)?.darab ?? 0;
-    return `<div class="pt-lap" style="--szin:${szinRitk(a.ritkasag)}">${ptKep(a.nev)}<div class="nev">${vedd(a.nev)}</div>${eroHTML(a.nev, true)}<div class="ar">${a.ar} coin</div><div class="ki">${van ? `${van} db van belőle` : "Még nincs ilyened"}</div>
+    return `<div class="pt-lap" style="--szin:${szinRitk(a.ritkasag)}">${ptKep(a.nev)}<div class="nev">${vedd(a.nev)}</div>${eroHTML(a.nev, true)}${szalagHTML(a.nev)}<div class="ar">${a.ar} coin</div><div class="ki">${van ? `${van} db van belőle` : "Még nincs ilyened"}</div>
       <button type="button" ${tilt || varas ? "disabled" : ""} ${vart ? "data-biztos" : ""} onclick="kereskKatt(${i})">${tilt || (vart ? "Biztos? Koppints még egyszer" : "Megveszem")}</button></div>`; }).join("")}</div>`);
   document.getElementById("pt-lab").textContent = `🧳 A vándorkereskedő még ${ora > 48 ? `${Math.ceil(ora / 24)} napig` : `${ora} óráig`} marad, utána más árukkal jön. Mindegyikből fejenként egyet vehetsz. A chatben is megy: !vesz és a tárgy neve.`;
 }
@@ -1972,7 +1976,7 @@ function piacRajzol() {
   const egyszeru = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), q = egyszeru(PT.q.trim());
   const targyai = (h) => (h.f === "csere" ? [h.ad.targy, h.ker.targy] : [h.targy]).filter(Boolean);
   const ara = (h) => h.ar ?? h.ker.coin;
-  const jo = rolam(PT.ful).filter((h) => (!q || [...targyai(h), h.nev].some((s) => egyszeru(s).includes(q))) && (!PT.ritk || targyai(h).some((t) => PT_RITK.get(t) === PT.ritk)))
+  const jo = rolam(PT.ful).filter((h) => (!q || [...targyai(h), h.nev].some((s) => egyszeru(s).includes(q))) && (!PT.ritk || targyai(h).some((t) => PT_RITK.get(t) === PT.ritk)) && (!PT.szett || targyai(h).some((t) => targyInfo(t)?.tipus === PT.szett)))
     .sort((a, b) => (PT.rend === "olcso" ? ara(a) - ara(b) : PT.rend === "draga" ? ara(b) - ara(a) : 0) || b.ido - a.ido);
   const ures = rolam(PT.ful).length ? "Nincs a szűrésnek megfelelő hirdetés." : { elad: "Most senki nem árul semmit. Legyél te az első!", keres: "Most senki nem keres semmit. Ha neked kell valami, hirdesd meg!",
     csere: "Most nincs csereajánlat. Tegyél ki egyet!", sajat: "Még nincs kint hirdetésed." }[PT.ful];
