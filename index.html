@@ -411,8 +411,9 @@
   .guardian { margin-top: 14px; padding: 14px; background: #221d33; border-radius: 12px; font-size: 14px; }
   .guardian-fej { display: flex; gap: 12px; align-items: center; text-align: left; } .guardian-fej img { width: 84px; height: 84px; object-fit: contain; flex: none; }
   .guardian-fej b { font-size: 17px; } .guardian .megj { color: var(--halvany); font-size: 13px; margin: 8px 0 0; } .guardian .baj { color: var(--ultra); font-size: 13px; margin: 8px 0 0; }
-  .guardian-targyak { display: grid; grid-template-columns: repeat(var(--db, 4), 1fr); gap: 6px; margin-top: 12px; }
-  .guardian-targyak div { aspect-ratio: 1; border-radius: 9px; border: 1px dashed #5d5672; display: grid; place-items: center; }
+  .guardian-targyak { display: grid; grid-template-columns: repeat(var(--db, 4), minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  /* a minmax(0, …) kell: különben a kép saját mérete szétfeszíti a keretet, és az utolsó tárgy kilóg */
+  .guardian-targyak div { aspect-ratio: 1; min-width: 0; min-height: 0; border-radius: 9px; border: 1px dashed #5d5672; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
   .guardian-targyak .van { border-style: solid; } .guardian-targyak img { width: 80%; height: 80%; object-fit: contain; }
   .guardian .sav { background: #ffffff14; margin-top: 10px; } .guardian .sav i { background: linear-gradient(90deg, #ffb02e, #ffe08a); border-radius: 99px; }
   .guardian-gombok { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
